@@ -41,7 +41,7 @@ Survival Mode, the gallery and Practice vs AI also work without the server: open
 
 Breaking free takes eight quick clicks, about a second and a half. After escaping, nobody can hold you again for 2.5 seconds.
 
-Schools are random every round. First to three wins.
+Schools are random every round in Quick Match. In a private room each player can choose a character and keep it for the whole match, or stay on random. The two players cannot take the same one. Choices can be changed on the result screen before a rematch. First to three wins.
 
 ## Folders
 

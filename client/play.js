@@ -1,11 +1,11 @@
-let loaded=0,demoHold=.83,demoEnd=3,ws,session,state,local,me=0,wait=0,prevPhase='',yaw=0,pitch=.16,keys={},held=false,castKey,seq=0,ping=0,seen=0,prior=null,queue=[],events=[],lastCall=0,lastPing=0,fps=0,frames=0,frameAt=0,animTime=0,combo=0,lastHit=-1,injury=-1,practicePick=-1,retry,initialized=false
+let room=null,loaded=0,demoHold=.83,demoEnd=3,ws,session,state,local,me=0,wait=0,prevPhase='',yaw=0,pitch=.16,keys={},held=false,castKey,seq=0,ping=0,seen=0,prior=null,queue=[],events=[],lastCall=0,lastPing=0,fps=0,frames=0,frameAt=0,animTime=0,combo=0,lastHit=-1,injury=-1,practicePick=-1,retry,initialized=false
 // Public game address. A copy opened from START_GAME.bat uses it too, so its rooms are joinable from anywhere
 const ONLINE='https://skybound-51en.onrender.com'
 function home_url(){return ONLINE&&(location.protocol=='file:'||/^(127\.0\.0\.1|localhost)$/.test(location.hostname))?ONLINE:location.origin}
 function send(m){if(ws?.readyState==1)ws.send(JSON.stringify(m))}
 function quit(){
 clearTimeout(retry);document.exitPointerLock?.();if(ws){send({action:'leave'});ws.onclose=ws.onmessage=null;ws.close()}
-ws=session=local=state=prior=example=null;events=[];queue=[];prevPhase='';me=0;keys={};held=false;castKey=null;hud.innerHTML=popup.innerHTML='';hud.className='';SFX.clear()}
+ws=session=room=local=state=prior=example=null;events=[];queue=[];prevPhase='';me=0;keys={};held=false;castKey=null;hud.innerHTML=popup.innerHTML='';hud.className='';SFX.clear()}
 function online(kind,code){
 unlock()
 if(location.protocol=='file:'&&!ONLINE){note('Online play is not set up');return}
@@ -18,8 +18,9 @@ w.onopen=()=>send(first)
 w.onmessage=e=>{
 let m=JSON.parse(e.data)
 if(m.error){note(m.error);if(first.action=='resume'&&m.error=='Session expired')home();else if(!state&&m.error!='Opponent left')home();return}
+if(m.notice){note(m.notice);return}
 if(m.pong){ping=Date.now()-m.pong;return}
-if(m.room){if(first.action=='resume')note('Reconnected');me=m.id;session={code:m.room,token:m.token};sound(m.players.length+me,1);lobby(m);if(m.again[me])note('Rematch requested');return}
+if(m.room){if(first.action=='resume')note('Reconnected');me=m.id;session={code:m.room,token:m.token};sound(m.players.length+me,1);let asked=room?.again[me];room=m;lobby(m);refreshPick();if(m.again[me]&&!asked)note('Rematch requested');return}
 if(m.s){prior=state;state=m.s;seen=performance.now();events.push(...m.events);if(view!='battle')enter()}
 }
 w.onclose=()=>{if(w!==ws)return

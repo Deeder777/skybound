@@ -47,15 +47,27 @@ SFX.clear();let g=Duel.game(['Preview','Target'],0,chosen);g.s.phase='fight';g.s
 let q=g.s.p[1];q.hp=1e4;Object.assign(q,Duel.at(p,[4.4,7,9,8,7,3.4,9,7,7,8][chosen]));if(!Heroes.ready(q.i))q.i=Heroes.NAMES.findIndex((_,i)=>i!=chosen&&Heroes.ready(i));demoHold=k?[.1,2.2,.1,.1,.1,.1,.1,.1,1.6,.1][chosen]:[.1,1,1.15,.1,.1,1.1,.1,.1,1,.1][chosen];demoEnd=k==4?3:k?4.4:[1.6,2.2,2.4,1.8,2.2,2.2,1.8,1.8,2.2,1.8][chosen]
 g.input(0,{cast:k,yaw:spin,range:Duel.dist(p,q),hold:k==0&&[1,2,5,8].includes(chosen),hold2:k==1});example=g;debt=0;awake=k==4
 let [n,r,c,cd]=Duel.kit[chosen][k];$('detail').textContent=R[chosen].moves[k]+' · '+(n?n+' damage · ':'')+c+' MP'+(cd?' · '+cd+'s cooldown':'')}
+// Character choice for private rooms, in the lobby and again after a match. -1 is random every round
+function choose(m){
+let mine=m.picks[me],other=m.picks[1-me]??-1,fixed=m.playing?m.again[me]:m.players[me][1]
+return '<div class="picks choose">'+R.map((o,j)=>'<button '+(fixed||j==other?'disabled ':'')+'class="'+(j==mine?'on':j==other?'taken':'')+'" title="'+o.name+' · '+o.school+'" onclick="pick('+j+')"><img src='+portraits[j]+' alt="'+o.name+'"><span>'+(j==other?'Rival':o.name)+'</span></button>').join('')+'</div><button '+(fixed?'disabled ':'')+'class="random '+(mine<0?'on':'')+'" onclick="pick(-1)">Random every round</button>'}
+function chosenName(i){return i>=0?R[i].name:'Random'}
+function pick(i){send({action:'pick',pick:i})}
+function pickDialog(){popup.innerHTML='<div class=card id=repick></div>';refreshPick()}
+function refreshPick(){
+if(!room)return
+if($('repick'))$('repick').innerHTML='<small>Next match</small><h2>Choose your character</h2>'+choose(room)+'<br>'+btn('Done','popup.innerHTML=\'\'','gold')
+if($('next'))$('next').textContent='Next match: '+room.players.map(([name],i)=>name+' · '+chosenName(room.picks[i])).join('　/　')}
 function lobby(m){
 if(m.playing)return
-panel.innerHTML=card('<small>Private room　 /　 Invite a rival</small><h2>'+m.room+'</h2>'+btn('Copy invitation','invite()')+'<p>'+m.players.map(([name,ok,here])=>name+'　 ·　 '+(here===false?'Reconnecting':ok?'Ready':'Preparing')).join('</p><p>')+(m.players.length==1?'</p><p>Waiting for opponent…':'')+'</p>'+btn(m.players[me][1]?'Unready':'Ready','send({action:\'ready\'})','gold')+back())}
+let mine=m.picks?.[me]??-1;if(mine>=0&&chosen!=mine){chosen=mine;spin=-.25;Heroes.load(mine);stageMap=[2,1,0,2,0,2,0,3,1,3][mine]}zoom=2.9
+panel.innerHTML='<nav class=lobby><small>Private room　 /　 Invite a rival</small><h2>'+m.room+'</h2>'+btn('Copy invitation','invite()')+'<div class=seats>'+[0,1].map(i=>{let p=m.players[i];return '<p>'+(p?'<b>'+p[0]+'</b>'+(m.open?' · '+chosenName(m.picks[i]):'')+'<em>'+(p[2]===false?'Reconnecting':p[1]?'Ready':'Preparing')+'</em>':'Waiting for opponent…')+'</p>'}).join('')+'</div>'+(m.open?'<small>Choose your character</small>'+choose(m)+'<p class=about>'+(mine<0?'You get a different character each round.':'<b>'+R[mine].name+'</b> · '+R[mine].school+'<br>'+Duel.slots(mine).map(k=>R[mine].moves[k]).join(' · '))+'</p>':'')+btn(m.players[me][1]?'Unready':'Ready','send({action:\'ready\'})','gold')+back()+'</nav>'}
 async function invite(){let link=home_url()+'/?room='+session.code;try{await navigator.clipboard.writeText(link);note('Invitation copied')}catch{prompt('Copy invitation',link)}}
 function result(s){
 let w=s.winner,a=s.stats[me]
-panel.innerHTML=card('<small>Match complete　 /　 '+Math.floor(s.elapsed/60)+'m '+Math.floor(s.elapsed%60)+'s</small><h2>'+s.names[w]+' wins</h2><h3>'+s.names[0]+'　 '+s.score.join(' – ')+'　 '+s.names[1]+'</h3><p>'+a.damage+' dealt　 /　 '+s.stats[1-me].damage+' received<br>'+a.hits+' hits　 /　 '+a.ults+' awakenings</p><p>'+a.played.map(i=>R[i].name).join('　·　')+'</p>'+btn('Rematch','rematch()','gold')+btn('Find another opponent','home();online(0)')+back())}
+panel.innerHTML=card('<small>Match complete　 /　 '+Math.floor(s.elapsed/60)+'m '+Math.floor(s.elapsed%60)+'s</small><h2>'+s.names[w]+' wins</h2><h3>'+s.names[0]+'　 '+s.score.join(' – ')+'　 '+s.names[1]+'</h3><p>'+a.damage+' dealt　 /　 '+s.stats[1-me].damage+' received<br>'+a.hits+' hits　 /　 '+a.ults+' awakenings</p><p>'+a.played.map(i=>R[i].name).join('　·　')+'</p>'+(room?.open?'<p id=next></p>':'')+btn('Rematch','rematch()','gold')+(room?.open?btn('Change character','pickDialog()'):'')+btn('Find another opponent','home();online(0)')+back());refreshPick()}
 function reel(s,step){
-return '<div class=backdrop style="background-color:#04051a'+(step<0?'00':'cc')+'"></div><div class=vs>VS</div>'+s.p.map((p,j)=>{let i=step<0?p.i:(step+5*j)%10,r=R[i];return '<div class=reel style="left:'+(j?75:25)+'%;--c:'+r.color+'">'+(step<0?'':'<img src='+portraits[i]+'>')+'<br><small>'+s.names[j]+'　 /　 '+r.school+'</small><h2>'+r.name+'</h2>'+(step<0?r.moves.filter(Boolean).join(' · '):'')+'</div>'}).join('')}
+return '<div class=backdrop style="background-color:#04051a'+(step<0?'00':'cc')+'"></div><div class=vs>VS</div>'+s.p.map((p,j)=>{let i=step<0||s.pick?.[j]>=0?p.i:(step+5*j)%10,r=R[i];return '<div class=reel style="left:'+(j?75:25)+'%;--c:'+r.color+'">'+(step<0?'':'<img src='+portraits[i]+'>')+'<br><small>'+s.names[j]+'　 /　 '+r.school+'</small><h2>'+r.name+'</h2>'+(step<0?r.moves.filter(Boolean).join(' · '):'')+'</div>'}).join('')}
 function bars(s){
 let p=s.p[me],r=R[p.i]
 let side=id=>{let q=s.p[id],c=R[q.i];return '<div class=fighter style="--c:'+c.color+'"><img src='+portraits[q.i]+'><div><b>'+s.names[id]+'</b> <small>'+c.name+' · '+c.school+'</small><div class=health><span id=h'+id+'></span></div><div class=mana><span id=m'+id+'></span></div><small id=b'+id+'></small></div></div>'}

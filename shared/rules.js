@@ -36,12 +36,14 @@ if(b.fly){p.vy=0;p.y=Math.max(Math.min(2.8,p.y+14*dt),Math.min(14,p.y+(u.up?6:u.
 else if(!p.leap){if(u.up&&!p.y)p.vy=10;p.vy-=25*dt;p.y=Math.max(0,p.y+p.vy*dt);if(!p.y)p.vy=0}
 }
 
+// pick: a school for knight 0, or one per knight. -1 means a new random school every round
 function game(names,bot=0,pick=-1){
-let s={names,bot,round:0,score:[0,0],stats:names.map(()=>({damage:0,hits:0,ults:0,played:[]})),elapsed:0,seq:0,uid:0},inputs=[{},{}],hist=[[],[]],events=[],ai=0
+pick=[].concat(pick,-1).slice(0,2)
+let s={names,bot,pick,round:0,score:[0,0],stats:names.map(()=>({damage:0,hits:0,ults:0,played:[]})),elapsed:0,seq:0,uid:0},inputs=[{},{}],hist=[[],[]],events=[],ai=0
 function phase(k,t){s.phase=k;s.left=t}
 function round(){
 let pairs=[]
-for(let i=0;i<10;i++)for(let j=0;j<10;j++)if(i!=j&&(pick>=0?i==pick:i!=s.p?.[0].i)&&j!=s.p?.[1].i)pairs.push([i,j])
+for(let i=0;i<10;i++)for(let j=0;j<10;j++)if(i!=j&&[i,j].every((c,k)=>pick[k]>=0?c==pick[k]:c!=s.p?.[k].i))pairs.push([i,j])
 let pair=pairs[Math.floor(Math.random()*pairs.length)]
 s.round++;s.map=Math.floor(Math.random()*4);s.radius=20;s.shots=[];s.zones=[];s.blocks=[-1,1].flatMap(x=>[-1,1].map(z=>({x:x*9,z:z*7,hp:125,lift:0})))
 s.p=pair.map((i,id)=>{s.stats[id].played.push(i);return {id,i,x:0,z:id?9:-9,y:0,yaw:id?Math.PI:0,hp:1000,mp:100,u:0,cd:[0,0,0,0,0,0],buff:{},gates:[],shield:0,vy:0,n:0,charge:0,survival:true,dx:0,dz:0,kx:0,kz:0,held:0,grip:0,clicks:0,by:''}})

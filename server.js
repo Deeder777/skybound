@@ -16,11 +16,11 @@ fs.readFile(__dirname+'/'+file,(err,data)=>{if(err)return res.writeHead(404).end
 zip?zlib.gzip(data,{level:6},(e,z)=>e?res.writeHead(500).end():done(z)):done(data)})})})
 const wss=new WebSocketServer({server,maxPayload:2048}),rooms=new Map(),queue=new Set(),token=()=>crypto.randomBytes(20).toString('hex')
 function send(w,msg){if(w?.readyState==1&&w.bufferedAmount<200000)w.send(JSON.stringify(msg))}
-function notify(r){r.members.forEach((p,id)=>send(p.w,{room:r.code,id,token:p.token,players:r.members.map(m=>[m.name,m.ready,!!m.w]),again:r.members.map(m=>m.again),playing:!!r.g}))}
-function add(w,r){queue.delete(w);w.r=r;w.p={w,name:w.username,token:token(),ready:false,again:false};r.members.push(w.p);notify(r)}
+function notify(r){r.members.forEach((p,id)=>send(p.w,{room:r.code,id,token:p.token,players:r.members.map(m=>[m.name,m.ready,!!m.w]),again:r.members.map(m=>m.again),picks:r.members.map(m=>m.pick),open:!!r.open,playing:!!r.g}))}
+function add(w,r){queue.delete(w);w.r=r;w.p={w,name:w.username,token:token(),ready:false,again:false,pick:-1};r.members.push(w.p);notify(r)}
 function create(w){let code;do code=crypto.randomBytes(3).toString('hex').toUpperCase();while(rooms.has(code))
 let r={code,members:[]};rooms.set(code,r);add(w,r);return r}
-function start(r){r.g=D.game(r.members.map(p=>p.name));r.members.forEach(p=>p.again=false);r.until=0;notify(r)}
+function start(r){r.g=D.game(r.members.map(p=>p.name),0,r.members.map(p=>p.pick));r.members.forEach(p=>p.again=false);r.until=0;notify(r)}
 function drop(r,p){r.members.splice(r.members.indexOf(p),1);if(!r.members.length)rooms.delete(r.code);else notify(r)}
 function leave(w,explicit=false){
 queue.delete(w);let r=w.r,p=w.p;if(!r||p.w!==w)return
@@ -39,6 +39,9 @@ if(m.ping)return send(w,{pong:m.ping})
 if(m.action=='leave'){leave(w,true);return}
 if(r){
 if(m.action=='ready'&&!r.g){p.ready=!p.ready;notify(r);if(r.members.length==2&&r.members.every(a=>a.ready&&a.w))start(r)}
+// Private rooms: choose a character in the lobby or between matches. Each one can be taken once
+if(m.action=='pick'&&r.open&&Number.isInteger(m.pick)&&m.pick>=-1&&m.pick<10&&(r.g?r.g.s.phase=='result'&&!p.again:!p.ready)){
+if(m.pick>=0&&r.members.some(a=>a!==p&&a.pick==m.pick))send(w,{notice:'Your rival already has that character'});else{p.pick=m.pick;notify(r)}}
 if(m.action=='again'&&r.g?.s.phase=='result'){if(r.members.some(a=>!a.w))return err('Opponent left');p.again=true;notify(r);if(r.members.every(a=>a.again))start(r)}
 if(m.action=='input'&&r.g&&!r.g.s.pause)r.g.input(r.members.indexOf(p),{...m,lag:Math.round((w.rtt||0)*.03)})
 return}
@@ -47,7 +50,7 @@ if(m.action=='resume'){let room=rooms.get(m.code),user=room?.members.find(a=>a.t
 if(!user||user.until<Date.now())return err('Session expired')
 if(user.w)user.w.terminate();user.w=w;user.until=null;w.r=room;w.p=user;if(room.g&&room.members.every(a=>a.w))room.g.s.pause='';notify(room);return}
 if(rooms.size>=300&&m.action!='join')return err('Server is full, try again soon')
-if(m.action=='create')create(w)
+if(m.action=='create'){let room=create(w);room.open=true;notify(room)}
 if(m.action=='join'){let room=rooms.get(m.code);if(!room)return err('Invalid code');if(room.members.length>=2)return err('Room full');add(w,room)}
 if(m.action=='quick'){queue.delete(w);let other=queue.values().next().value;if(other){let room=create(other);add(w,room);start(room)}else{queue.add(w);send(w,{waiting:true})}}
 })
