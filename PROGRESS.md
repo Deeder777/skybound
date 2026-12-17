@@ -1,5 +1,8 @@
 # Build notes, 18 December 2026
 
+## Online release
+- Public server on Render, see DEPLOYMENT.md. Lobbies survive a dropped connection for 90 s, files are compressed at build time, and at most 300 rooms can be open.
+
 ## Second update: escapes and reworked abilities
 - Rapid left clicks break cyclones, puppet threads and stopped time. The server counts clicks, at most fifteen a second. No hold outlasts three seconds or so, and an escape grants 2.5 s of immunity. The AI struggles too, faster on harder levels.
 - Reworked schools: Wind, Time, Spatial and Thread. Survival has the same changes so both modes still match. Rewind moved to E. A shatter now ends stopped time.

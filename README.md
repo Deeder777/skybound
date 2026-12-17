@@ -6,7 +6,7 @@
 2. Install Node.js 22 or newer if you do not have it (nodejs.org).
 3. Double-click START_GAME.bat and leave its window open. Your browser opens the game, usually at http://127.0.0.1:8080. Nothing is downloaded: the one server library is included.
 4. To try multiplayer on one PC, open that address in two windows. Create a private room in one, join with the code in the other, then press Ready in both. Quick Match pairs two waiting players.
-5. To play with friends on other networks, see DEPLOYMENT.md.
+5. Online rooms, invitations and Quick Match use the public server at https://skybound-51en.onrender.com, so friends can join from anywhere. The first connection can take a minute. See DEPLOYMENT.md.
 
 Survival Mode, the gallery and Practice vs AI also work without the server: open Skybound.html or Skybound/index.html directly.
 

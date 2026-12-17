@@ -1,14 +1,15 @@
-# Hosting a game for friends
+# Online game
 
-The Windows launcher serves only this PC. To play over the internet, deploy the same game as a single persistent Node.js web service. Both players need to use the same public URL.
+Address: https://skybound-51en.onrender.com
 
-1. Create a project with a host that supports long-running Node.js processes and WebSocket upgrades. Choose a region near both players.
-2. Use the Skybound directory as the project root. Include package.json, package-lock.json, server.js, shared, client, assets, index.html and Survival.html. Skip node_modules when uploading source.
-3. Select Node.js 22 or newer. Set the install command to `npm ci --omit=dev` and the start command to `npm start`. The service reads the host's PORT variable and defaults to 8080.
-4. Run one instance. Route HTTPS and WebSocket upgrades for the root path to the same service. Allow long-lived connections. A GET of / returns the menu. Static-only hosting cannot run the combat server.
-5. Open the assigned HTTPS address. Create a room and copy the invitation from that page. Have a friend on a different network open it, enter a name, confirm the room code and press Ready.
-6. Check that each side sees the same schools, moves and HP. Disconnect one client briefly and check that the match resumes.
+- Code: https://github.com/Deeder777/skybound, branch main. Every push to main redeploys, which ends running matches.
+- Host: Render service "skybound", free plan, Frankfurt. Settings are in render.yaml.
+- Build: `npm ci --omit=dev && npm run build`. Start: `npm start`. Node 22.
+- The free server sleeps after 15 quiet minutes and takes about a minute to wake. Rooms live in memory, so sleeping or redeploying clears them.
+- Run one instance only. Two instances would not see each other's rooms.
 
-Players use temporary names. Rooms, reconnect tokens, match results and queues are in memory. Restarts clear all sessions. The socket recovery flow works in the open page. Reloading loses that page's token. Keep the deployment private to your test group until you have set up access controls, abuse protection, monitoring and load testing.
+## Playing with a friend
+Create Private Room, then Copy invitation, and send the link. Both press Ready. A lobby stays open for 90 seconds if a connection drops, a match for 20.
 
-No public deployment or cross-network test was performed in this build.
+## Windows copy
+START_GAME.bat runs the game from this PC, and its online buttons use the address above. The address is `ONLINE` at the top of client/play.js. Set it to '' to play only on the local server. Keep the copy up to date with the website, since both must use the same rules.

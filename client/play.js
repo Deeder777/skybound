@@ -1,6 +1,6 @@
 let loaded=0,demoHold=.83,demoEnd=3,ws,session,state,local,me=0,wait=0,prevPhase='',yaw=0,pitch=.16,keys={},held=false,castKey,seq=0,ping=0,seen=0,prior=null,queue=[],events=[],lastCall=0,lastPing=0,fps=0,frames=0,frameAt=0,animTime=0,combo=0,lastHit=-1,injury=-1,practicePick=-1,retry,initialized=false
 // Public game address. A copy opened from START_GAME.bat uses it too, so its rooms are joinable from anywhere
-const ONLINE=''
+const ONLINE='https://skybound-51en.onrender.com'
 function home_url(){return ONLINE&&(location.protocol=='file:'||/^(127\.0\.0\.1|localhost)$/.test(location.hostname))?ONLINE:location.origin}
 function send(m){if(ws?.readyState==1)ws.send(JSON.stringify(m))}
 function quit(){
@@ -8,7 +8,7 @@ clearTimeout(retry);document.exitPointerLock?.();if(ws){send({action:'leave'});w
 ws=session=local=state=prior=example=null;events=[];queue=[];prevPhase='';me=0;keys={};held=false;castKey=null;hud.innerHTML=popup.innerHTML='';hud.className='';SFX.clear()}
 function online(kind,code){
 unlock()
-if(location.protocol=='file:'&&!ONLINE){note('Open START_GAME.bat to connect online');return}
+if(location.protocol=='file:'&&!ONLINE){note('Online play is not set up');return}
 let name=username();localStorage.knightName=name;popup.innerHTML='';view='online';wait=performance.now();sound(2)
 panel.innerHTML=card('<small>Ten Sigils　 /　 Online</small><h2>'+(kind?'Connecting':'Finding a rival')+'</h2><p id=waiting>Connecting to server…</p>'+back())
 connect({action:['quick','create','join'][kind],code:code?.toUpperCase().trim(),name})}
