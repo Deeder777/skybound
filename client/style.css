@@ -29,3 +29,4 @@ footer{position:absolute;bottom:7%;right:7%;text-align:right}footer h2{font-styl
 button:disabled{cursor:default;opacity:.5}button.on:disabled{opacity:1}.choose .taken{opacity:.4;filter:grayscale(1)}button:disabled:active{transform:none}
 .random{width:100%}.card .random{width:100%;margin:0}.seats p{margin:0 0 5px;padding:6px 10px;background:#12132699;border-left:2px solid #e9c382}.seats{margin:10px 0}.seats em{float:right;color:#e9c382}.lobby .about{font-size:14px;margin:8px 0;min-height:40px}
 @media(max-height:670px){.lobby .choose{grid-template-columns:repeat(10,1fr)}.lobby .choose span{font-size:8px;letter-spacing:0}.lobby .seats p{padding:3px 8px}}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0 12px}.levels button{margin:0;padding-left:0;padding-right:0}

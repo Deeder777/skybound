@@ -5,8 +5,8 @@
 1. Extract the whole archive and keep the folders together.
 2. Install Node.js 22 or newer if you do not have it (nodejs.org).
 3. Double-click START_GAME.bat and leave its window open. Your browser opens the game, usually at http://127.0.0.1:8080. Nothing is downloaded: the one server library is included.
-4. To try multiplayer on one PC, open that address in two windows. Create a private room in one, join with the code in the other, then press Ready in both. Quick Match pairs two waiting players.
-5. Online rooms, invitations and Quick Match use the public server at https://skybound-51en.onrender.com, so friends can join from anywhere. The first connection can take a minute. See DEPLOYMENT.md.
+4. To try multiplayer on one PC, open that address in two windows. Create a private room in one, join with the code in the other, then press Ready in both.
+5. Online rooms and invitations use the public server at https://skybound-51en.onrender.com, so friends can join from anywhere. The first connection can take a minute. See DEPLOYMENT.md.
 
 Survival Mode, the gallery and Practice vs AI also work without the server: open Skybound.html or Skybound/index.html directly.
 
@@ -41,7 +41,7 @@ Survival Mode, the gallery and Practice vs AI also work without the server: open
 
 Breaking free takes eight quick clicks, about a second and a half. After escaping, nobody can hold you again for 2.5 seconds.
 
-Schools are random every round in Quick Match. In a private room each player can choose a character and keep it for the whole match, or stay on random. The two players cannot take the same one. Choices can be changed on the result screen before a rematch. First to three wins.
+In Practice vs AI and in private rooms you can choose a character and keep it for the whole match, or stay on random and get a different one each round. The AI is always random. Two players in a room cannot take the same one. Choices can be changed on the result screen before a rematch. First to three wins.
 
 ## Folders
 

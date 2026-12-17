@@ -1,7 +1,7 @@
 # Build notes, 18 December 2026
 
 ## Online release
-- Private rooms have character choice, checked by the server: lobby and result screen, locked once Ready. Quick Match stays random.
+- Private rooms have character choice, checked by the server: lobby and result screen, locked once Ready. Practice vs AI has the same choice. Quick Match was removed from the menu; the server still supports it.
 - Public server on Render, see DEPLOYMENT.md. Lobbies survive a dropped connection for 90 s, files are compressed at build time, and at most 300 rooms can be open.
 
 ## Second update: escapes and reworked abilities
