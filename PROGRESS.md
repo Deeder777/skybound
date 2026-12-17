@@ -1,0 +1,35 @@
+# Build notes, 18 December 2026
+
+## Second update: escapes and reworked abilities
+- Rapid left clicks break cyclones, puppet threads and stopped time. The server counts clicks, at most fifteen a second. No hold outlasts three seconds or so, and an escape grants 2.5 s of immunity. The AI struggles too, faster on harder levels.
+- Reworked schools: Wind, Time, Spatial and Thread. Survival has the same changes so both modes still match. Rewind moved to E. A shatter now ends stopped time.
+- Nox: rift 74 to 48, Eclipse 74 to 55.
+- Kael's sweep cuts bolts, rifts, burning ground, cyclones, portals and threads, also for 0.22 s after the swing lands, and strips wards and clones from whoever it hits.
+- V and the middle mouse button show the knight from the front or any side, in both modes. Aiming is unaffected.
+- A rival standing where Lyra arrives is no longer pulled through her portal.
+
+## Combat
+shared/rules.js was audited line by line against Survival.html and corrected:
+- Added Kael's and Ignis's lunges, Ignis's third-hit ember, knockback and stagger for every school.
+- Rifts cut scenery, hit each foe once per cast and cannot be reflected.
+- Bolts and lances fly in three dimensions, pass through gates, and strike pillars and ground.
+- Flings stop at walls and break them. Clones reflect on every cast. Strong impacts destroy scenery within 5.3 m, as in Survival.
+- Camera, zoom, field of view, mouse speed and crosshair lock are Survival's.
+
+tests/record-survival.mjs plays 109 scripted attacks and 16 scenery checks inside the real Survival.html and stores the results. tests/parity.test.cjs replays them in the Arena. All 125 match in damage, mana and durations, and in hit timing except for wind, where only damage is compared.
+
+### Where a duel deliberately differs
+- A locked bolt or lance leads a running rival by its flight time. Survival aims at the foe's current spot, which never hit a strafing player.
+- Stagger roots a player for Survival's duration but then gives half a second of immunity, so Volt cannot lock someone in place forever. Staggered players can still cast. A held player can use specials, but left click is for struggling.
+- Kael pushes rivals away from himself. Survival measures from the blade tip, which can drag a close foe behind him.
+- Duellists have solid bodies. Cyclone damage arrives four times a second at the same rate. Pillars keep their 125 HP, so repeated bolts wear them down.
+- Damage numbers are Survival's against 1,000 HP. Awakening keeps the Arena's existing 1.14x damage and 0.89x damage taken for ten seconds.
+
+## Tested
+- npm test: rules, click escapes, magic cutting, 90 pairings, network protection, 125 parity checks.
+- Complete matches between two separate Chrome processes using real key and mouse events. In the last one 2,936 snapshots were identical on both sides, with seven click escapes. Rematch, reconnect and Quick Match passed with no console errors.
+- All gallery previews, all ten awakenings, every knight against the Master AI, and Survival, gallery and practice opened straight from disk.
+
+## Not tested
+- Frame rate on a real graphics card. The test machine renders in software. Measured cost with two knights: about 150 draw calls, 0.8 million triangles and under 1 ms of script per frame at High. Low reduces that to 60 to 133 draws and 0.3 to 0.6 million triangles.
+- The batch file on Windows itself (its launcher script was run on Linux), play between two networks, and balance with human players. The new attacks and the escape speed are first settings: see kit and ESCAPE at the top of shared/rules.js.

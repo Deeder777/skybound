@@ -1,0 +1,282 @@
+const Duel=(()=>{
+const roster=[
+['Kael','Anti-Magic','ff365b','Voidbreaker','Fearless rebel • Breaks spells at close range / short reach','958325','Greatsword Sweep|Null Field|Void Dash|Magic Breaker|Oblivion Cleave'],
+['Aeris','Wind','5cffc5','Sky Dancer','Playful spirit envoy • Air control / fragile on landing','649884','Gale Blades|Cyclone Flight|Wind Blade|Air Burst|Hurricane Domain'],
+['Neris','Water','44caff','Tidecaller','Disciplined noble • Layered protection / slow charge','785865','Water Lance|Tide Armor|Aqua Prison|Tidal Surge|Leviathan Wave'],
+['Nox','Darkness','ac74ff','Abyss Walker','Silent veteran • Flanking burst / exposed after stepping','958566','Dark Rift|Eclipse|Shadow Step|Abyss Pull|Endless Night'],
+['Chronis','Time','ffda71','Timekeeper','Precise scholar • Reverses injuries / timing dependent','655999','Returning Hand|Stasis|Acceleration|Temporal Echo|Frozen Eternity'],
+['Ignis','Flame','ff672f','Inferno Fist','Competitive brawler • Relentless combos / needs pursuit','976434','Blazing Fists|Firefall|Fireball|Burning Dash|Volcanic Cataclysm'],
+['Volt','Lightning','fff957','Storm Runner','Restless duelist • Rapid strikes / low guard','849746','Thunderbolt|Overdrive|Arc Claws|Lightning Step|Thunderstorm Barrage'],
+['Lyra','Spatial','938cff','Dimension Weaver','Cunning strategist • Gate ambushes / setup time','656998','Spatial Rend|Gate Step|Spatial Slash|Gravity Rift|Dimensional Collapse'],
+['Silka','Thread','ff78bf','Fate Weaver','Enigmatic puppeteer • Locks down paths / weak under pressure','545998','Needle Dance|Fate Puppet|Thread Trap|Razor Strings|Web of Destiny'],
+['Lucent','Mirror','a6faff','Mirror Knight','Deceptive courtier • Turns shots back / vulnerable between counters','786777','Refraction|Looking Glass|Crystal Barrage|Mirror Counter|Palace of Reflections']
+].map(([name,school,color,title,bio,stats,moves])=>({name,school,color:'#'+color,title,bio,stats,moves:moves.split('|')}))
+const windups=[.19,.12,.11,.16,.13,.086,.055,.094,.09,.135]
+// kit[school][button] = [damage, range, mana, cooldown]. Buttons: 0 left, 1 right, 2 Q, 3 E (Chronis only), 4 awakening
+const kit=roster.map((r,i)=>{
+r.moves=[r.moves[0],r.moves[1],i==4?'Haste':null,i==4?'Rewind':null,r.moves[4]]
+if(i==6)r.moves[0]='Arc Bolt'
+return [[[66,20,35,48,24,25,39,34,20,23][i],[5.8,19,52,52,14,3.6,52,18,30,35][i],0,[.51,.4,.14,.79,.7,.305,.34,.5,.34,.53][i]],
+[[52,0,0,55,52,58,0,55,73,0][i],35,22,[8,7,9,5,9,6,9,5,10,10][i]],[0,0,0,9],i==4?[0,0,22,9]:null,[0,0,0,0]]})
+const slots=i=>i===4?[0,1,3,2,4]:[0,1,4]
+// Escaping a hold: clicks needed, and the longest a hold can last without one
+const ESCAPE={clicks:8,hold:3,immune:2.5}
+const maps=['The Sky Temple','Emerald Valley','The Obsidian Crater','Crystal Sanctuary'],dt=1/60,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=(a,r=0,t=a.yaw||0)=>({x:a.x+Math.sin(t)*r,z:a.z+Math.cos(t)*r}),angle=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z)
+function bound(a,r=19.4){let l=Math.hypot(a.x,a.z);if(l>r){a.x*=r/l;a.z*=r/l}return a}
+// Movement is shared with the client so prediction follows exactly the same path.
+function stride(p,u){
+let b=p.buff,l=Math.max(1,Math.hypot(u.x||0,u.z||0)),v=(b.dash?33:b.volt?21:b.fast?16:b.fly?12:u.sprint?11:u.walk?3:6.8)/l
+if(b.stagger&&!b.dash)v=0
+let blend=1-Math.exp(-dt*(b.dash?43:18)),forward=b.dash&&!u.x&&!u.z
+p.dx+=((forward?Math.sin(p.yaw):u.x||0)*v-p.dx)*blend;p.dz+=((forward?Math.cos(p.yaw):u.z||0)*v-p.dz)*blend
+if(p.held>0){p.held-=dt;p.dx=p.dz=0}
+p.x+=p.dx*dt;p.z+=p.dz*dt
+if(p.kx||p.kz){p.x+=p.kx*dt;p.z+=p.kz*dt;let f=Math.exp(-6*dt);p.kx*=f;p.kz*=f;if(Math.hypot(p.kx,p.kz)<.05)p.kx=p.kz=0}
+if(b.fly){p.vy=0;p.y=Math.max(Math.min(2.8,p.y+14*dt),Math.min(14,p.y+(u.up?6:u.down?-6:0)*dt))}
+else if(!p.leap){if(u.up&&!p.y)p.vy=10;p.vy-=25*dt;p.y=Math.max(0,p.y+p.vy*dt);if(!p.y)p.vy=0}
+}
+
+function game(names,bot=0,pick=-1){
+let s={names,bot,round:0,score:[0,0],stats:names.map(()=>({damage:0,hits:0,ults:0,played:[]})),elapsed:0,seq:0,uid:0},inputs=[{},{}],hist=[[],[]],events=[],ai=0
+function phase(k,t){s.phase=k;s.left=t}
+function round(){
+let pairs=[]
+for(let i=0;i<10;i++)for(let j=0;j<10;j++)if(i!=j&&(pick>=0?i==pick:i!=s.p?.[0].i)&&j!=s.p?.[1].i)pairs.push([i,j])
+let pair=pairs[Math.floor(Math.random()*pairs.length)]
+s.round++;s.map=Math.floor(Math.random()*4);s.radius=20;s.shots=[];s.zones=[];s.blocks=[-1,1].flatMap(x=>[-1,1].map(z=>({x:x*9,z:z*7,hp:125,lift:0})))
+s.p=pair.map((i,id)=>{s.stats[id].played.push(i);return {id,i,x:0,z:id?9:-9,y:0,yaw:id?Math.PI:0,hp:1000,mp:100,u:0,cd:[0,0,0,0,0,0],buff:{},gates:[],shield:0,vy:0,n:0,charge:0,survival:true,dx:0,dz:0,kx:0,kz:0,held:0,grip:0,clicks:0,by:''}})
+hist=[[],[]];inputs=[{},{}];phase('reveal',5)
+}
+round()
+function input(id,v){if(s.phase!='fight'||!v||typeof v!='object')return
+let old=inputs[id],f=k=>Number.isFinite(v[k])?Math.max(-1,Math.min(1,v[k])):0
+inputs[id]={x:f('x'),z:f('z'),yaw:Number.isFinite(v.yaw)?v.yaw%6.283185307:0,range:Math.max(2,Math.min(35,Number(v.range)||15)),up:!!v.up,down:!!v.down,sprint:!!v.sprint,walk:!!v.walk,hold:!!v.hold,hold2:!!v.hold2,taps:v.taps>>>0,cast:Number.isInteger(v.cast)&&v.cast>=0&&v.cast<=5?v.cast:old.cast,ax:Number.isFinite(v.ax)?Math.max(-40,Math.min(40,v.ax)):undefined,az:Number.isFinite(v.az)?Math.max(-40,Math.min(40,v.az)):undefined,sel:v.sel==null?undefined:!!v.sel,lag:Math.min(8,Math.max(0,v.lag|0)),seq:v.seq>>>0}
+let p=s.p[id],n=inputs[id].taps-(old.taps??inputs[id].taps);if(n>0)p.clicks=Math.min(4,(p.clicks||0)+n)}
+function emit(type,p,q=p,more){events.push({type,id:p.id,i:p.i,...at(q),y:q.y||0,yaw:p.yaw,...more})}
+// Survival constants, indexed by school.
+const PUSH=[14,1,24,7,1,10,5,19,0,6],STAGGER=[.24,.04,.23,.28,.29,.17,.68,.24,.12,.16]
+function hit(p,q,n,from=p,by=p.i){
+let b=q.buff;if(!n||!q.hp||b.dash||b.veil)return false
+let raw=n,strong=Math.min(1,Math.max(.3,raw/86)),t=dist(from,q)<.1?p.yaw:angle(from,q)
+n=Math.round(n*(p.buff.awake?1.14:1)*(b.awake?.89:1))
+let absorb=Math.min(q.shield,n);q.shield-=absorb;n=Math.min(q.hp,n-absorb);q.hp-=n;if(!q.shield)delete b.armor
+let a=s.stats[p.id];a.damage+=n;a.hits++
+if(raw>=10){q.kx=Math.sin(t)*PUSH[by]*strong;q.kz=Math.cos(t)*PUSH[by]*strong
+// Enemies in Survival stay staggered; against a player a short recovery window stops endless locks.
+if(!b.steady){b.stagger=STAGGER[by];b.steady=STAGGER[by]+.5}}
+if(!p.buff.awake)p.u=Math.min(100,p.u+n*.138+(raw>=10?3:.9))
+if(!b.awake)q.u=Math.min(100,q.u+n*.08)
+emit('hit',q,q,{i:by,n,absorb,w:strong,t,dead:q.hp?0:1});return true}
+function transit(o){if(o.lock>0)return;if(o.gated&&s.p.some(p=>p.gates.some(g=>dist(o,g)<1.6)))return;o.gated=0;for(let p of s.p)if(p.gates.length==2)for(let j=0;j<2;j++)if(dist(o,p.gates[j])<1.45&&Math.abs(1.54-o.y)<1.8){let g=p.gates[1-j];o.x=g.x;o.z=g.z;o.lock=.65;if(o.buff)o.gated=1;emit('transit',p,o);return true}}
+function collide(p){bound(p);for(let b of s.blocks)if(b.hp&&dist(b,p)<1.55&&p.y<2.9)Object.assign(p,at(b,1.56,angle(b,p)))}
+function solid(o,r=.32){return s.blocks.find(b=>b.hp&&dist(b,o)<1.13+r&&o.y<2.8)}
+function crush(b,p,t=p.yaw){if(!b.hp)return;b.hp=0;b.lift=0;emit('break',p,b,{t})}
+// Survival impacts above this power bring down scenery within 5.3 metres.
+function smash(p,o,power,t){if(power>.74)for(let b of s.blocks)if(b.hp&&dist(b,o)<5.3)crush(b,p,t)}
+function dispel(p,r,o=p,all=false){s.shots=s.shots.filter(e=>{if(e.id==p.id||e.kind=='rift'&&!all||dist(e,o)>r)return true;emit('dispel',p,e);return false})}
+// Kael's blade severs any hostile magic it reaches: shots, rifts, burning ground, cyclones, portals and puppet threads.
+function sever(p,r){
+let q=s.p[1-p.id];dispel(p,r,p,true)
+s.zones=s.zones.filter(z=>{if(z.id==p.id||dist(z,p)>r+z.size)return true;emit('dispel',p,{...z,y:.8});return false})
+if(q.storm&&dist(q.storm,p)<r+2){emit('dispel',p,{...q.storm,y:1.4});letGo(p)}
+if(q.puppet){emit('dispel',p,{...at(p),y:1.4});letGo(p)}
+if(q.gates.some(g=>dist(g,p)<r)){for(let g of q.gates)emit('dispel',p,{...g,y:1.5});q.gates=[];delete q.buff.gate}}
+function letGo(p){let q=s.p[1-p.id];if(q.storm){emit('stormEnd',q,q.storm);delete q.storm}if(q.puppet){delete q.puppet;q.cd[0]=.42}p.held=0;p.grip=0}
+function caught(p){return p.buff.stun?'time':s.p[1-p.id].puppet?'thread':p.held>0&&s.p[1-p.id].storm?'wind':''}
+// Rapid left clicks break a hold. Every click counts once, at no more than fifteen a second.
+function struggle(p){
+let by=p.hp?caught(p):'';p.by=by;p.wait=Math.max(0,(p.wait||0)-dt)
+if(!by){p.clicks=0;p.grip=0;return}
+if(p.clicks&&!p.wait){p.clicks--;p.wait=1/15;p.grip=(p.grip||0)+1/ESCAPE.clicks;emit('struggle',p)}
+else p.grip=Math.max(0,(p.grip||0)-.25*dt)
+if(p.grip>.999){letGo(p);delete p.buff.stun;delete p.buff.stagger;p.by='';p.clicks=0;p.buff.free=ESCAPE.immune;p.buff.veil=Math.max(p.buff.veil||0,.35);p.kx=p.kz=0;emit('escape',p)}}
+function reflect(p,r,o=p){for(let e of s.shots)if(e.id!=p.id&&e.kind!='rift'&&dist(e,o)<r){let t=angle(e,s.p[e.id]);Object.assign(e,{t,id:p.id,i:9,n:68,vx:Math.sin(t)*31,vy:0,vz:Math.cos(t)*31,width:1.5,ttl:7,kind:'glass',seen:0});emit('reflect',p,e)}}
+function target(p,u){return bound(Number.isFinite(u.ax)&&Number.isFinite(u.az)?{x:u.ax,z:u.az}:at(p,u.range||15,p.yaw))}
+// Aim assist is chosen by the crosshair, then checked here so a client cannot lock a foe behind it.
+function locks(p,u){let q=s.p[1-p.id],off=Math.acos(Math.max(-1,Math.min(1,Math.cos((p.yaw||0)-angle(p,q)))));return u.sel==null?off<.1266:u.sel&&(off<.32+Math.atan2(1.7,dist(p,q))||dist(p,q)<4)}
+function area(p,o,r,n,{power=.54,t=p.yaw,by=p.i,show=true}={}){
+let q=s.p[1-p.id];if(dist(o,q)<r)hit(p,q,n,o,by)
+if(show)emit('burst',p,o,{n:r,i:by,w:power,t,g:n>20?1:0});if(n>20)smash(p,o,power,t)}
+// Advance in short steps and stop at scenery or the arena edge.
+function sweep(o,t,l,r=.32){let y=o.y||0;for(let x=0;x<l;x+=.22){let n=at(o,Math.min(.22,l-x),t);n.y=y;bound(n);if(y<2.9&&s.blocks.some(b=>b.hp&&dist(b,n)<1.13+r))return s.blocks.find(b=>b.hp&&dist(b,n)<1.13+r);o.x=n.x;o.z=n.z}}
+function cast(p,k,u){
+let b=p.buff,i=p.i,q=s.p[1-p.id]
+let shatter=i===4&&k===1&&q.buff.stun>0
+if(k==null||b.stun||p.cd[k]>1e-6&&!shatter||k===0&&p.by&&i!==0||(k===3||k===2)&&i!==4)return
+if(k===5){b.dash=.18;b.veil=Math.max(b.veil||0,.32);delete b.stagger;p.cd[5]=1.25;emit('cast',p,p,{k});return}
+if(k===4){if(p.u<100||b.awake)return;b.awake=10;p.u=0;s.stats[p.id].ults++;emit('cast',p,p,{k});return}
+if(k===2){b.fast=5;p.cd[2]=9;emit('cast',p,p,{k});return}
+if(p.pending||p.leap||p.charge||p.storm||p.puppet)return
+if(!shatter&&p.mp<kit[i][k][2])return
+p.n=!k&&b.chain?(p.n+1)%3:0;b.chain=.89
+let windup=shatter?.12:k?.21:windups[i]
+p.pending={k,windup,left:windup};p.anim=k?1:0;p.wind=0
+if(!k){p.cd[0]=kit[i][0][3];if(i===2)p.charge=.01}
+emit('start',p,p,{k,n:p.n})
+}
+function animateCast(p,u){
+let q=s.p[1-p.id],b=p.buff,a=p.pending,i=p.i
+if(!a)return
+a.left-=dt;p.wind=Math.min(1,1-a.left/a.windup)
+if(i===2&&!a.k){p.charge=Math.min(1,p.charge+dt*.94);if(u.hold)return}
+if(a.left>1e-7)return
+let k=a.k,aim=target(p,u),locked=locks(p,u),t=locked&&i!==3?angle(p,q):p.yaw,power=k?1:i===2?.29+.71*p.charge:.54
+delete p.pending;b.strike=k?.62:.4;p.strikeMax=b.strike;p.anim=k?1:0
+let shatter=i===4&&k===1&&q.buff.stun>0
+if(locked&&i!==3&&!(k&&(i===7||i===8)))aim={...at(q),y:q.y}
+p.casts=(p.casts||0)+1
+emit('cast',p,p,{k,n:p.n,t,ax:aim.x,az:aim.z,ay:aim.y||0,l:locked?1:0,w:power,c:b.copies?1:0,f:shatter?1:0})
+if(k){
+if(!shatter){p.mp-=kit[i][k][2];p.cd[k]=kit[i][k][3]}
+switch(i){
+case 0:b.null=4;sever(p,9);area(p,p,6,52,{power});break
+case 1:b.fly=6;p.vy=0;p.storm={x:aim.x,z:aim.z,left:ESCAPE.hold,min:.5};p.bank=p.ticks=0;break
+case 2:b.armor=8;p.shield=70;break
+case 3:for(let j=0;j<8;j++)rift(p.yaw+j*Math.PI/4);break
+case 4:
+if(k===3){let h=hist[p.id][0];if(h){letGo(p);p.hp=h.hp;p.x=h.x;p.z=h.z;p.y=h.y;p.vy=0;p.kx=p.kz=0;b.veil=1;hist[p.id]=[];collide(p)}}
+else if(shatter){delete q.buff.stun;if(dist(q,aim)<5)hit(p,q,52,aim);dispel(p,5,aim)}
+else if(q.buff.free)emit('resist',q);else q.buff.stun=3.2
+break
+case 5:p.leap={start:at(p),y:p.y,aim,left:.48};b.veil=.74;break
+case 6:b.volt=7;break
+case 7:{ // step through space and leave both ends of the journey linked
+let from={...at(p),yaw:p.yaw};letGo(p);Object.assign(p,{x:aim.x,z:aim.z,y:0,vy:0});collide(p);p.gates=dist(from,p)>3.2?[from,{...at(p),yaw:p.yaw}]:[];if(p.gates.length)b.gate=5;p.gated=q.gated=1;area(p,p,6,55,{power});b.veil=.45;break}
+case 8:b.fate=8 // the weave guards Silka while its loose ends seize the rival
+if(locked&&q.hp){if(q.buff.free)emit('resist',q);else if(!q.buff.veil&&!q.buff.dash){hit(p,q,12);if(u.hold2)p.puppet={left:ESCAPE.hold};else fling(p)}}
+break
+case 9:b.copies=8;break
+}return}
+function rift(t){s.shots.push({u:++s.uid,...at(p),ox:p.x,oz:p.z,l:0,id:p.id,i,c:p.casts,t,y:p.y,kind:'rift',n:k?55:48,delay:0})}
+function missile(n,speed,o={}){
+// Duellists run two to three times faster than Survival foes, so a locked shot leads them by its flight time.
+let y=p.y+1.35,turn=o.turn||0,lead=locked&&!q.buff.stun?dist(p,q)/speed:0,d={x:aim.x+q.dx*lead-p.x,y:(locked?q.y+1.35:.3)-y,z:aim.z+q.dz*lead-p.z},c=Math.cos(turn),e=Math.sin(turn);[d.x,d.z]=[d.x*c+d.z*e,d.z*c-d.x*e]
+let l=Math.hypot(d.x,d.y,d.z)||1
+s.shots.push({u:++s.uid,...at(p),y,vx:d.x/l*speed,vy:d.y/l*speed,vz:d.z/l*speed,id:p.id,i,t:Math.atan2(d.x,d.z),width:o.width||1.19,kind:o.kind||(i===2?'water':'bolt'),n,w:power,ttl:o.ttl||2.5,...o.more,r:i===2?.105+.105*p.charge:.145,chain:b.volt?1:0})}
+switch(i){
+case 0:{
+sweep(p,t,1.65)
+// Judge the swing against where the rival stood on the attacker's screen as well.
+let near=o=>dist(p,o)<5.8&&dist(p,o)*Math.cos(t-angle(p,o))>-1,old=hist[q.id].at(-1-(u.lag||0))||q
+if(near(q)||near(old)){let w=q.buff;if(w.armor||w.fate||w.copies){q.shield=0;delete w.armor;delete w.fate;delete w.copies;emit('dispel',p,{...at(q),y:q.y+1.2})}hit(p,q,66)}
+sever(p,6);b.cut=.22;smash(p,at(p,3,t),.83,t);break}
+case 1:for(let j of [-1,0,1])missile(j?10:20,38,{turn:j*.15,kind:'gale',width:1.1,ttl:.5});break
+case 2:missile((35+p.charge*82)*(b.armor?1.5:1),24+p.charge*9);p.charge=0;p.cd[0]=.42;break
+case 3:rift(t);break
+case 4:missile(24,34,{kind:'hand',width:1.3,ttl:3,more:{far:14}});break // flies out, then rewinds to its owner
+case 5:{sweep(p,t,1.55);let end=p.n===2;area(p,p,end?6:3.6,end?59:25,{t})
+if(end)s.zones.push({u:++s.uid,...bound(at(p,10,t)),sx:p.x,sz:p.z,size:3.4,delay:.52,kind:'ember',count:1,n:26,id:p.id,i:5,w:.54});break}
+case 6:missile(39,47);break
+case 7:{let o=dist(p,aim)>18?bound(at(p,18,angle(p,aim))):aim;s.zones.push({u:++s.uid,x:o.x,z:o.z,size:2.3,delay:.24,kind:'rend',count:1,n:34,id:p.id,i:7,w:.54,yaw:t});break}
+case 8:for(let j of p.n===2?[-1,0,1]:[0])missile(p.n===2?16:20,44,{turn:j*.11,kind:'needle',width:1,ttl:.7});break
+case 9:{let from=b.copies?[p,...[-1,1].map(j=>({...at(p,j*3,p.yaw+Math.PI/2)}))]:[p]
+for(let o of from){reflect(p,9,o);if(locked)hit(p,q,23,o)}break}
+}}
+function fling(p){
+let q=s.p[1-p.id];delete p.puppet;p.cd[0]=.42;q.held=0;q.grip=0;if(!q.hp)return
+let from=at(q),wall=sweep(q,p.yaw,12,.54);collide(q);emit('fling',p,q,{sx:from.x,sz:from.z});if(wall)crush(wall,p)
+area(p,q,6,73,{power:.85})}
+function channels(p,u){
+let q=s.p[1-p.id],b=p.buff,aim=target(p,u)
+if(p.leap){let l=p.leap;l.left-=dt;let v=Math.min(1,1-l.left/.48)
+p.x=l.start.x+(l.aim.x-l.start.x)*v;p.z=l.start.z+(l.aim.z-l.start.z)*v;p.y=l.y*(1-v)+Math.sin(v*Math.PI)*5;p.vy=0
+if(v>=1){delete p.leap;p.y=0;collide(p);area(p,p,6,58,{power:1});s.zones.push({u:++s.uid,...at(p),size:5,delay:.24,kind:'fire',count:7,gap:.378,n:14,id:p.id,i:5,w:.54})}}
+if(p.storm){
+let o=p.storm
+o.left-=dt;o.min-=dt
+if(o.left<=0||!u.hold2&&o.min<=0||!q.hp){emit('stormEnd',p,o);delete p.storm;q.held=0}
+else{let v=Math.min(1,dt*6);o.x+=(aim.x-o.x)*v;o.z+=(aim.z-o.z)*v
+if(dist(o,q)<8&&!q.buff.veil&&!q.buff.free&&q.hp){
+let g=1-Math.exp(-dt*4);q.x+=(o.x+Math.sin(s.elapsed*6)*1.36-q.x)*g;q.z+=(o.z+Math.cos(s.elapsed*6)*1.36-q.z)*g;q.y=2.3+Math.sin(s.elapsed*6);q.vy=0;q.held=.1;bound(q)
+p.bank=(p.bank||0)+34*dt;p.ticks=(p.ticks||0)+1;if(p.ticks%15===0){let n=Math.floor(p.bank+1e-6);p.bank-=n;hit(p,q,n,o)}}
+for(let h of s.blocks)if(h.hp&&dist(h,o)<4.8){h.lift=(h.lift||0)+dt;if(h.lift>1.15)crush(h,p)}}}
+if(p.puppet){
+if(!q.hp)delete p.puppet
+else if(u.hold2&&(p.puppet.left-=dt)>0){let v=Math.min(1,dt*8);q.x+=(aim.x-q.x)*v;q.z+=(aim.z-q.z)*v;q.y=1.5;q.vy=0;q.held=.1;bound(q)}
+else fling(p)}
+if(b.null)dispel(p,6)
+if(b.cut)dispel(p,6,p,true)
+if(b.copies)for(let j of [-1,1])reflect(p,3,at(p,j*3,p.yaw+Math.PI/2))
+if(b.strike&&!p.pending){
+let age=p.strikeMax-b.strike,ease=x=>(x=Math.max(0,Math.min(1,x)))*x*(3-2*x),impact=p.i===5&&p.anim===1?.46:.074
+p.wind=1-ease(age/.123);p.out=ease(age/.078)*(1-ease((age-impact-.04)/(p.anim===1?.32:.2)))}
+else if(!p.pending){p.wind=0;p.out=0}
+if(p.puppet||p.storm)p.out=.85+.11*Math.sin(s.elapsed*7)
+}
+function end(id,final=false){s.winner=id;if(final)s.score[id]=3;else s.score[id]++;phase(s.score[id]>=3?'result':'win',3)}
+function think(){
+let p=s.p[1],q=s.p[0],d=dist(p,q),t=angle(p,q),level=s.bot
+if((ai-=dt)>0)return
+ai=.59-level*.106;let close=[0,5].includes(p.i),danger=s.shots.some(o=>!o.id&&dist(o,p)<6)||s.zones.some(o=>!o.id&&dist(o,p)<o.size)
+let dir=t+(d>(close?3:12)?.17:d<(close?1:6)?3.14:Math.sin(s.elapsed*2)>0?1.6:-1.6)
+let hold=p.i===2?s.elapsed%1.6<1.15:1,hold2=!!(p.storm||p.puppet)||s.elapsed%4<3.2
+let special=!p.cd[1]&&p.mp>=kit[p.i][1][2]&&(p.i!==7||d<12)&&(p.i!==4||!q.buff.free)
+if(p.i===4&&q.buff.stun&&q.buff.stun<1.6)special=true
+let k=p.u===100?4:danger&&Math.random()<level*.2&&!p.cd[5]?5:special?1:p.i===4&&p.hp<600&&!p.cd[3]?3:p.i===4&&!p.cd[2]?2:0
+input(1,{yaw:t+(Math.random()-.5)*(.43-level*.093),range:d,x:Math.sin(dir),z:Math.cos(dir),cast:k,hold,hold2,up:!!p.buff.fly&&p.y<3})}
+function tick(){
+if(s.phase=='result'||s.pause)return
+s.seq++;s.elapsed+=dt;s.left-=dt
+if(s.phase!='fight'){if(s.left<.00001){if(s.phase=='win')round();else if(s.phase=='reveal')phase('count',3);else phase('fight',120)}return}
+if(s.bot)think()
+for(let p of s.p){
+let id=p.id,u=inputs[id],b=p.buff,h=hist[id];h.push({...at(p),hp:p.hp,y:p.y});if(h.length>241)h.shift()
+for(let k in b)if((b[k]-=dt)<1e-7)delete b[k]
+if(!b.armor)p.shield=0;if(!b.gate&&p.gates.length===2){p.gates=[];emit('closed',p)}
+p.lock=Math.max(0,(p.lock||0)-dt);p.held=Math.max(0,p.held||0)
+p.mp=Math.min(100,p.mp+dt*8);p.cd=p.cd.map((v,k)=>Math.max(0,v-dt*(k===0&&b.fast?2:1)));p.yaw=u.yaw||0;p.ack=u.seq
+if(s.bot&&id&&p.by&&Math.random()<(1.5+s.bot*1.6)*dt)p.clicks=Math.min(4,(p.clicks||0)+1) // the AI struggles too, faster on harder levels
+struggle(p)
+if(b.stun){u.cast=null;continue}
+stride(p,u);collide(p);transit(p);if(!p.hp)continue
+let key=u.cast??(u.hold?0:null)
+cast(p,key,u);u.cast=null;animateCast(p,u);channels(p,u)
+}
+s.shots=s.shots.filter(o=>{
+let p=s.p[o.id],q=s.p[1-o.id]
+if(p.buff.stun)return true                          // stopped time also holds the rival's magic in the air
+if(o.kind=='rift'){                                 // a crescent crossing 52 m in .57 s
+let vx=Math.sin(o.t),vz=Math.cos(o.t),r=o.l+52/.57*dt,meet=(e,w)=>{let x=e.x-o.ox,z=e.z-o.oz,l=x*vx+z*vz;return l>=o.l&&l<=r+1&&Math.abs(x*vz-z*vx)<w}
+if(q.cut!=o.id+':'+o.c&&meet(q,3)&&hit(p,q,o.n,{x:o.ox,z:o.oz}))q.cut=o.id+':'+o.c
+for(let b of s.blocks)if(b.hp&&meet(b,4.1))crush(b,p,o.t)
+o.l=r;o.x=o.ox+vx*r;o.z=o.oz+vz*r;return r<52&&Math.hypot(o.x,o.z)<34}
+o.lock=(o.lock||0)-dt;if((o.ttl-=dt)<=0)return false
+if(o.kind=='hand'){if(!o.back&&(o.far-=34*dt)<=0)o.back=1
+if(o.back){let y=p.y+1.35,d=Math.hypot(p.x-o.x,y-o.y,p.z-o.z);if(d<1)return false;o.vx=(p.x-o.x)/d*40;o.vy=(y-o.y)/d*40;o.vz=(p.z-o.z)/d*40;o.t=Math.atan2(o.vx,o.vz)}}
+let steps=Math.max(1,Math.ceil(Math.hypot(o.vx,o.vy,o.vz)*dt/.25))
+for(let j=0;j<steps;j++){
+o.x+=o.vx*dt/steps;o.y+=o.vy*dt/steps;o.z+=o.vz*dt/steps
+if(transit(o)){let v=Math.hypot(o.vx,o.vy,o.vz),h=Math.hypot(o.vx,o.vz)||1;o.y=1.32;o.vy=0;o.vx*=v/h;o.vz*=v/h}
+if(Math.hypot(o.x,o.z)>26){if(o.kind!='hand')return false;o.back=1}
+let wall=solid(o,.075)
+if(o.kind=='hand'&&(wall||o.y<=.04)){if(!o.back){o.back=1;emit('impact',p,o,{i:4,w:.4,kind:wall?'stone':'ground',t:o.t});break}}
+else if(wall||o.y<=.04){emit('impact',p,o,{i:o.i,w:o.w||.54,kind:wall?'stone':'ground',t:o.t});
+if(wall){if((o.w||0)>=.78)crush(wall,p,o.t);else if((wall.hp-=o.n)<=0){wall.hp=1;crush(wall,p,o.t)}}
+else smash(p,o,o.w||0,o.t);return false}
+if(q.buff.fate&&dist(o,q)<3.4){emit('snare',q,o);return false}
+if(q.buff.null&&dist(o,q)<6){emit('dispel',q,o);return false}
+if(q.buff.copies&&[[0,0],[-3,1],[3,1]].some(([d,c])=>c&&dist(o,at(q,d,q.yaw+Math.PI/2))<3)){reflect(q,3.3,o);return true}
+if(dist(o,q)<o.width&&(o.kind=='glass'||Math.abs(o.y-q.y-1.35)<1.1)){
+let t=o.t,leg=o.back?2:1;if(o.kind=='hand'){if(!((o.struck||0)&leg)){o.struck=(o.struck||0)|leg;hit(p,q,o.n,{x:o.x-Math.sin(t)*2,z:o.z-Math.cos(t)*2},4)}continue}
+if(hit(p,q,o.n,{x:o.x-Math.sin(t)*2,z:o.z-Math.cos(t)*2},o.i)&&o.chain)for(let b of s.blocks)if(b.hp&&dist(b,q)<11){emit('arc',p,b,{sx:q.x,sz:q.z});if((b.hp-=28)<=0){b.hp=1;crush(b,p,t)}}
+return false}}
+return true})
+s.zones=s.zones.filter(o=>{
+if((o.delay-=dt)>0)return true
+let p=s.p[o.id],q=s.p[1-o.id]
+if(dist(o,q)<o.size)hit(p,q,o.n,o,o.i)
+emit('burst',p,o,{n:o.size,i:o.i,w:o.w,t:p.yaw,kind:o.kind,g:o.n>20?1:0});if(o.n>20)smash(p,o,o.w)
+o.delay+=o.gap||0;return --o.count>0})
+let [a,b]=s.p
+if(!s.ghost&&dist(a,b)<1.46&&Math.abs(a.y-b.y)<1.9){let dir=dist(a,b)<.001?a.yaw:angle(a,b),gap=(1.46-dist(a,b))*.5;Object.assign(a,at(a,-gap,dir));Object.assign(b,at(b,gap,dir));collide(a);collide(b)}
+if(s.left<=0){if(s.radius==20&&a.hp!=b.hp)return end(a.hp>b.hp?0:1)
+s.radius=Math.max(.1,s.radius-dt*.83)
+for(let p of s.p)if(Math.hypot(p.x,p.z)>s.radius&&s.seq%15==0)p.hp=Math.max(0,p.hp-27)}
+if(!a.hp&&!b.hp){phase('win',2);s.winner=-1}
+else if(!a.hp||!b.hp)end(a.hp?0:1)
+}
+return {s,input,tick,events,end}}
+function predict(p,u,blocks,ticks){let m={...p,buff:{...p.buff}};if(m.buff.stun)return m;for(let j=0;j<ticks;j++){m.yaw=u.yaw;stride(m,u);bound(m);for(let b of blocks)if(b.hp&&dist(b,m)<1.55&&m.y<2.9)Object.assign(m,at(b,1.56,angle(b,m)))}return m}
+return {game,slots,kit,ESCAPE,predict,windups,roster,maps,angle,dist,at,bound}
+})()
+if(typeof module!='undefined')module.exports=Duel

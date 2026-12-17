@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "ws": "^8.23.3"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "node server.js",
+    "test": "node tests.cjs && node network.test.cjs && node tests/parity.test.cjs --strict"
+  },
+  "private": true,
+  "engines": {"node": ">=22"}
+}

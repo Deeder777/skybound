@@ -1,0 +1,63 @@
+const $=id=>document.getElementById(id),panel=$('panel'),popup=$('popup'),hud=$('battle'),R=Duel.roster,buttons=['LMB','RMB / E','Q','E','R'],label=(i,k)=>i===4&&k===1?'RMB':buttons[k]
+let view='home',chosen=-1,zoom=3.85,spin=0,drag=false,awake=false,example=null,noticeTimer,vol=Number(localStorage.arenaVolume??.36),audio,beat=0,notes=0
+function note(s){$('notice').textContent=s;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',2700)}
+function unlock(){SFX.music();SFX.setVolume(vol);audio=SFX.audio;audio.resume()}
+function sound(i=0,k=0,pan=0,power=1){
+if(!audio||!vol)return
+let t=audio.currentTime,panner=audio.createStereoPanner();panner.pan.value=Math.min(1,Math.max(-1,pan));panner.connect(audio.destination)
+let hz=[82,392,246,98,494,130,330,277,440,523][i]*(1+k*.13)
+for(let j=0;j<3;j++){let a=audio.createOscillator(),g=audio.createGain(),start=t+j*.039,d=k==4?1.32:.34+j*.077
+a.type=['triangle','sine','sawtooth'][(i+j)%3];a.frequency.setValueAtTime(hz*[1,1.5,2][j],start);a.frequency.exponentialRampToValueAtTime(hz*(k==4?3:.37+j*.27),start+d)
+g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(vol*power*.092/(j+1),start+.023);g.gain.exponentialRampToValueAtTime(.0001,start+d)
+a.connect(g).connect(panner);a.start(start);a.stop(start+d)}}
+function music(t,live,low){
+if(!audio||!vol||t<beat)return
+beat=t+(low?.23:live?.36:.72)
+let o=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime
+o.frequency.value=110*2**([0,7,12,15,10,7,3,7,-2,5,10,14,8,5,3,-2][notes++%16]/12)
+o.type=live?'triangle':'sine';o.connect(g).connect(audio.destination);g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(vol*.07,n+.08);g.gain.exponentialRampToValueAtTime(.001,n+1.45);o.start();o.stop(n+1.5)}
+const btn=(label,fn,cl='')=>'<button class="'+cl+'" onclick="'+fn+'">'+label+'</button>',back=()=>btn('Return','home()'),card=html=>'<div class=card>'+html+'</div>'
+function icon(i,k){
+let paths=['M12 46L38 16L53 10L47 25L18 51M19 33L33 47','M11 38Q23 14 50 21Q60 31 39 36Q21 40 28 29M9 45Q36 53 53 35','M32 7Q-4 47 32 52Q68 47 32 7M24 32Q19 42 32 45','M43 10A22 22 0 1 0 54 40Q24 45 43 10','M32 11V32L45 39M12 32H19M32 46V53','M31 7Q59 27 44 47L33 53L38 37L28 27L23 48Q8 38 18 21L22 28Z','M36 6L13 35H29L24 58L52 24H36Z','M32 8L53 32L32 56L11 32ZM32 21L41 32L32 43L23 32Z','M12 18L52 44L39 11L25 53L12 18L52 21L12 45','M12 25L21 14H43L52 25L32 53ZM12 25H52M22 25L32 53L42 25']
+let marks=['','M7 12L32 5L57 12V33L32 59L7 33Z','M5 21L21 5M43 59L59 43M5 29L29 5M35 59L59 35','M5 32L32 5L59 32L32 59ZM14 14H50V50H14Z','M7 48L3 15L20 26L32 3L44 26L61 15L57 48L32 61Z']
+return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path stroke-width="1.4" d="'+marks[k]+'"/><path transform="translate('+(k?10:4)+' '+(k?10:4)+') scale('+(k?.69:.875)+')" d="'+paths[i]+'"/>'+Array.from({length:k+3},(_,j)=>'<path transform="rotate('+360*j/(k+3)+' 32 32)" d="M20 6L32 2L44 6M32 2V8"/>').join('')+'</svg>'}
+function home(){
+quit();view='home';spin=-.3;zoom=3.1;awake=false;chosen=Math.floor(Math.random()*10);if(!Heroes.ready(chosen))chosen=Heroes.NAMES.findIndex((_,i)=>Heroes.ready(i));if(chosen<0)chosen=homeHero;stageMap=Math.floor(Math.random()*4)
+let r=R[chosen]
+panel.innerHTML='<nav><small>━━　 Order of the Ten Sigils　 ━━</small><h1>Skybound</h1><p>Random duels　 /　 First to three</p><label>Knight name</label><input id=username maxlength=16 placeholder="Enter a name"><div class=grid>'+btn('Quick Match','online(0)','gold full')+btn('Create Private Room','online(1)')+btn('Join Private Room','joinDialog()')+btn('Practice vs AI','difficulty()')+btn('Survival Mode','survival()')+btn('Character Gallery','gallery(chosen)')+btn('Spellbook','spellbook()')+btn('Settings','settings()','full')+'</div><div class=load><i id=loading style="width:'+loaded*10+'%"></i></div></nav><footer><small>'+r.school+'</small><h2 style="color:'+r.color+'">'+r.name+'</h2><small>The '+r.title+'</small></footer>'
+$('username').value=localStorage.knightName||'Guest'+Math.floor(100+Math.random()*900)
+$('username').oninput=e=>localStorage.knightName=e.target.value
+}
+let homeHero=Math.floor(Math.random()*10)
+function username(){return ($('username')?.value||localStorage.knightName||'Knight').replace(/[^a-zA-Z0-9 _-]/g,'').slice(0,16)||'Knight'}
+function survival(){location.href='Survival.html'}
+function spellbook(){panel.innerHTML='<nav><small>Field manual</small><h2>Spellbook</h2><p>Every school fights exactly as it does in Survival Mode. Move with WASD and aim with the mouse. Shift dashes and sprints, X walks, Space jumps or rises, C descends. Right click or E casts your special: hold it to steer the cyclone or drag a puppet. For Chronis, right click stops time and E rewinds. Q hastens Time. If a rival catches you, click left as fast as you can to break free. Press V to see your knight\'s face, or hold the middle mouse button to look around.</p><p>Damage fills your sigil. Press R at 100% for a ten-second awakening. Tab shows match info. Esc opens settings.</p>'+R.map((r,i)=>'<button style="width:100%;padding:5px;color:'+r.color+'" onclick="gallery('+i+')">'+r.school+'　 /　'+r.name+'</button>').join('')+back()+'</nav>'}
+function settings(){
+document.exitPointerLock?.()
+popup.innerHTML=card('<small>Skybound</small><h2>Settings</h2><p>Music & effects　<input type=range min=0 max=1 step=.01 value="'+vol+'" oninput="localStorage.arenaVolume=vol=+this.value;SFX.setVolume(vol)"></p><p>Graphics</p>'+['Low','Medium','High','Ultra'].map((v,i)=>btn(v,'localStorage.skyQuality='+i+';localStorage.removeItem(\'skyDpr\');resize();settings()',grade==i?'on':'')).join('')+'<p>Camera shake　<input type=range min=0 max=1 step=.01 value="'+SFX.opts.motion+'" oninput="SFX.opts.motion=+this.value"></p><p>WASD · Move　 Shift · Dash and sprint　 Space · Jump<br>Click · Attack　 RMB or E · Special　 R · Awaken<br>V · See your face　 Middle mouse · Look around<br>Caught? Click left fast to break free</p>'+btn('Close','popup.innerHTML=\'\'')+(state?btn('Leave match','home()'):''))
+}
+function joinDialog(code=''){popup.innerHTML=card('<small>Private room</small><h2>Join duel</h2><input id=code maxlength=6 placeholder="Room code">'+btn('Join','online(2,document.getElementById(\'code\').value)','gold')+back());$('code').value=code}
+function difficulty(pick=-1){popup.innerHTML=card('<small>Offline duel</small><h2>Practice vs AI</h2><p>'+ (pick<0?'Random schools':R[pick].name+' training')+'</p>'+['Easy','Normal','Hard','Expert'].map((n,i)=>btn(n,'practice('+(i+1)+','+pick+')')).join('')+'<br>'+back())}
+function gallery(i){events=[];Heroes.load(i);stageMap=[2,1,0,2,0,2,0,3,1,3][i];
+chosen=i;view='gallery';spin=-.25;zoom=2.9;awake=false;example=null;SFX.clear();let r=R[i]
+panel.innerHTML='<nav><small>Archive　 /　 '+r.school+'</small><h2 style="color:'+r.color+'">'+r.name+'</h2><h3>The '+r.title+'</h3><p>'+r.bio+'</p><div class=picks>'+R.map((o,j)=>btn('<img src='+portraits[j]+' alt='+o.name+'>','gallery('+j+')',i==j?'on':'')).join('')+'</div><div class=stats>'+['Attack','Defense','Speed','Range','Control','Difficulty'].map((v,j)=>'<div>'+v+'　'+r.stats[j]+'/9</div>').join('')+'</div><small>Preview a technique</small><div class=moves>'+Duel.slots(i).map(k=>btn(icon(i,k)+label(i,k)+' · '+r.moves[k],'demo('+k+')')).join('')+'</div><p id=detail>Drag to rotate　 /　 Scroll to zoom</p>'+btn('Practice','difficulty('+i+')','gold')+btn('Awaken','toggleAwake()')+back()+'</nav>'}
+function toggleAwake(){example=null;SFX.clear();awake=!awake;if(awake)SFX.event({type:'cast',k:4,i:chosen,id:0,x:0,y:0,z:0,n:0},0,()=>V(0,1,0));}
+function demo(k){
+SFX.clear();let g=Duel.game(['Preview','Target'],0,chosen);g.s.phase='fight';g.s.blocks.forEach(b=>b.x*=1.2);let p=g.s.p[0];p.u=100;p.x=p.z=0;p.yaw=spin
+let q=g.s.p[1];q.hp=1e4;Object.assign(q,Duel.at(p,[4.4,7,9,8,7,3.4,9,7,7,8][chosen]));if(!Heroes.ready(q.i))q.i=Heroes.NAMES.findIndex((_,i)=>i!=chosen&&Heroes.ready(i));demoHold=k?[.1,2.2,.1,.1,.1,.1,.1,.1,1.6,.1][chosen]:[.1,1,1.15,.1,.1,1.1,.1,.1,1,.1][chosen];demoEnd=k==4?3:k?4.4:[1.6,2.2,2.4,1.8,2.2,2.2,1.8,1.8,2.2,1.8][chosen]
+g.input(0,{cast:k,yaw:spin,range:Duel.dist(p,q),hold:k==0&&[1,2,5,8].includes(chosen),hold2:k==1});example=g;debt=0;awake=k==4
+let [n,r,c,cd]=Duel.kit[chosen][k];$('detail').textContent=R[chosen].moves[k]+' · '+(n?n+' damage · ':'')+c+' MP'+(cd?' · '+cd+'s cooldown':'')}
+function lobby(m){
+if(m.playing)return
+panel.innerHTML=card('<small>Private room　 /　 Invite a rival</small><h2>'+m.room+'</h2>'+btn('Copy invitation','invite()')+'<p>'+m.players.map(([name,ok,here])=>name+'　 ·　 '+(here===false?'Reconnecting':ok?'Ready':'Preparing')).join('</p><p>')+(m.players.length==1?'</p><p>Waiting for opponent…':'')+'</p>'+btn(m.players[me][1]?'Unready':'Ready','send({action:\'ready\'})','gold')+back())}
+async function invite(){let link=home_url()+'/?room='+session.code;try{await navigator.clipboard.writeText(link);note('Invitation copied')}catch{prompt('Copy invitation',link)}}
+function result(s){
+let w=s.winner,a=s.stats[me]
+panel.innerHTML=card('<small>Match complete　 /　 '+Math.floor(s.elapsed/60)+'m '+Math.floor(s.elapsed%60)+'s</small><h2>'+s.names[w]+' wins</h2><h3>'+s.names[0]+'　 '+s.score.join(' – ')+'　 '+s.names[1]+'</h3><p>'+a.damage+' dealt　 /　 '+s.stats[1-me].damage+' received<br>'+a.hits+' hits　 /　 '+a.ults+' awakenings</p><p>'+a.played.map(i=>R[i].name).join('　·　')+'</p>'+btn('Rematch','rematch()','gold')+btn('Find another opponent','home();online(0)')+back())}
+function reel(s,step){
+return '<div class=backdrop style="background-color:#04051a'+(step<0?'00':'cc')+'"></div><div class=vs>VS</div>'+s.p.map((p,j)=>{let i=step<0?p.i:(step+5*j)%10,r=R[i];return '<div class=reel style="left:'+(j?75:25)+'%;--c:'+r.color+'">'+(step<0?'':'<img src='+portraits[i]+'>')+'<br><small>'+s.names[j]+'　 /　 '+r.school+'</small><h2>'+r.name+'</h2>'+(step<0?r.moves.filter(Boolean).join(' · '):'')+'</div>'}).join('')}
+function bars(s){
+let p=s.p[me],r=R[p.i]
+let side=id=>{let q=s.p[id],c=R[q.i];return '<div class=fighter style="--c:'+c.color+'"><img src='+portraits[q.i]+'><div><b>'+s.names[id]+'</b> <small>'+c.name+' · '+c.school+'</small><div class=health><span id=h'+id+'></span></div><div class=mana><span id=m'+id+'></span></div><small id=b'+id+'></small></div></div>'}
+hud.innerHTML='<div class=duo>'+side(me)+'<div class=time><small>Round '+s.round+'　 '+s.score[me]+' – '+s.score[1-me]+'</small><div id=timer></div></div>'+side(1-me)+'</div><div class=cross></div><div class=combo hidden></div><div class=struggle hidden><b>Click fast!</b><span></span><i><u id=grip></u></i></div><div class=looking hidden>Face view · V to return · wheel to zoom</div><div class=alert hidden></div><div class=middle></div><div class=tag></div><div class=tray style="--c:'+r.color+'"><div class=slots>'+Duel.slots(p.i).map(k=>'<div class=slot>'+icon(p.i,k)+'<i id=cd'+k+'></i><strong>'+label(p.i,k)+'</strong><em>'+ (k==4?'ULT':Duel.kit[p.i][k][2]+' MP')+'</em></div>').join('')+'</div><div class=power><span id=ult></span></div><small id=charge></small></div><small id=perf style="position:absolute;bottom:3%;right:3%"></small><div id=matchinfo hidden></div>'}
+

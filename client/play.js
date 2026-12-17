@@ -1,0 +1,200 @@
+let loaded=0,demoHold=.83,demoEnd=3,ws,session,state,local,me=0,wait=0,prevPhase='',yaw=0,pitch=.16,keys={},held=false,castKey,seq=0,ping=0,seen=0,prior=null,queue=[],events=[],lastCall=0,lastPing=0,fps=0,frames=0,frameAt=0,animTime=0,combo=0,lastHit=-1,injury=-1,practicePick=-1,retry,initialized=false
+// Public game address. A copy opened from START_GAME.bat uses it too, so its rooms are joinable from anywhere
+const ONLINE=''
+function home_url(){return ONLINE&&(location.protocol=='file:'||/^(127\.0\.0\.1|localhost)$/.test(location.hostname))?ONLINE:location.origin}
+function send(m){if(ws?.readyState==1)ws.send(JSON.stringify(m))}
+function quit(){
+clearTimeout(retry);document.exitPointerLock?.();if(ws){send({action:'leave'});ws.onclose=ws.onmessage=null;ws.close()}
+ws=session=local=state=prior=example=null;events=[];queue=[];prevPhase='';me=0;keys={};held=false;castKey=null;hud.innerHTML=popup.innerHTML='';hud.className='';SFX.clear()}
+function online(kind,code){
+unlock()
+if(location.protocol=='file:'&&!ONLINE){note('Open START_GAME.bat to connect online');return}
+let name=username();localStorage.knightName=name;popup.innerHTML='';view='online';wait=performance.now();sound(2)
+panel.innerHTML=card('<small>Ten Sigils　 /　 Online</small><h2>'+(kind?'Connecting':'Finding a rival')+'</h2><p id=waiting>Connecting to server…</p>'+back())
+connect({action:['quick','create','join'][kind],code:code?.toUpperCase().trim(),name})}
+function connect(first){
+let w=ws=new WebSocket(home_url().replace(/^http/,'ws'))
+w.onopen=()=>send(first)
+w.onmessage=e=>{
+let m=JSON.parse(e.data)
+if(m.error){note(m.error);if(first.action=='resume'&&m.error=='Session expired')home();else if(!state&&m.error!='Opponent left')home();return}
+if(m.pong){ping=Date.now()-m.pong;return}
+if(m.room){if(first.action=='resume')note('Reconnected');me=m.id;session={code:m.room,token:m.token};sound(m.players.length+me,1);lobby(m);if(m.again[me])note('Rematch requested');return}
+if(m.s){prior=state;state=m.s;seen=performance.now();events.push(...m.events);if(view!='battle')enter()}
+}
+w.onclose=()=>{if(w!==ws)return
+if(session){note('Reconnecting…');retry=setTimeout(()=>connect({action:'resume',...session}),900)}
+else{home();note('Connection closed')}}}
+function enter(){view='battle';panel.innerHTML=popup.innerHTML='';prevPhase='';example=null;awake=false;zoom=7.65;pitch=.084;shown=null;fresh=true;SFX.clear()}
+function practice(level,pick){unlock();me=0;practicePick=pick;local=Duel.game([username(),['','Novice','Adept','Elite','Master'][level]],level,pick);state=local.s;enter()}
+function rematch(){if(local)practice(local.s.bot,practicePick);else send({action:'again'})}
+// Survival's crosshair: cast the camera ray onto the ground and softly lock a foe inside the same narrow cone
+let held2=false,taps=0,faceView=false,orbiting=false,orbitYaw=0,orbitPitch=0,lookMix=0,lookDist=3.1
+const aimFrom=V(),aimDir=V(0,0,1)
+let aim=V(),locked=false,focus=V(),camLen=7.65,camYaw=0,camPitch=.084,fresh=true,shown=null,show=null
+function target(p,q){
+let o=aimFrom,v=aimDir.clone(),r=2;for(;r<46;r+=.24)if(o.y+v.y*r<.15)break
+aim.copy(o).addScaledVector(v,r);Duel.bound(aim);locked=false
+if(q.hp){let w=V(q.x,q.y+1.42,q.z).sub(o),along=w.dot(v);if(along>.1&&w.addScaledVector(v,-along).length()/along<.125)locked=true}
+if(locked&&![3,7,8].includes(p.i)&&!p.storm)aim.set(q.x,0,q.z)}
+function controls(p,q){
+let f=+!!keys.KeyW-!!keys.KeyS,l=+!!keys.KeyA-!!keys.KeyD;target(p,show?.[1-me]||q)
+let m={action:'input',x:f*sin(yaw)+l*cos(yaw),z:f*cos(yaw)-l*sin(yaw),yaw,ax:+aim.x.toFixed(3),az:+aim.z.toFixed(3),sel:locked&&!p.puppet,cast:castKey,hold:held,hold2:held2,taps,sprint:!!(keys.ShiftLeft||keys.ShiftRight),walk:!!keys.KeyX,up:!!keys.Space,down:!!keys.KeyC,seq:++seq}
+castKey=null
+if(local)local.input(0,m)
+else{send(m);queue.push({...m,at:performance.now()});if(queue.length>60)queue.shift()}}
+function active(){return state?.phase=='fight'&&!popup.innerHTML}
+function flushInput(){
+if(!local&&active()){controls(state.p[me],state.p[1-me]);lastCall=performance.now()}}
+window.onkeydown=e=>{
+if(!state)return
+if(e.code=='Escape'){if(popup.innerHTML)popup.innerHTML='';else settings();keys={};held=false;return}
+if(e.code=='Tab'||e.code=='Space')e.preventDefault()
+if(!active())return
+keys[e.code]=true;if(e.repeat)return
+if(e.code=='KeyV'){faceView=!faceView;return}
+let k={KeyQ:2,KeyE:state.p[me].i===4?3:1,KeyR:4,ShiftLeft:5,ShiftRight:5}[e.code];if(k!=null)castKey=k;if(k===1)held2=true;flushInput()}
+onkeyup=e=>{keys[e.code]=false;if(e.code=='KeyE')held2=false;flushInput()};onblur=()=>{keys={};held=held2=orbiting=false;drag=false;flushInput()}
+oncontextmenu=e=>e.preventDefault()
+onmousedown=e=>{
+unlock()
+if(e.target.closest('button,input,.card,nav'))return
+if(view=='gallery'){drag=true;return}
+if(!state||popup.innerHTML||state.phase=='result')return
+if(!document.pointerLockElement)renderer.domElement.requestPointerLock()?.catch(()=>{})
+if(e.button==1){e.preventDefault();orbiting=true;return}
+if(active()){if(e.button==0){held=true;castKey=0;taps++}else if(e.button==2){held2=true;castKey=1}flushInput()}}
+onmousemove=e=>{
+if(drag){spin+=e.movementX*.012;return}
+if(!state||popup.innerHTML||state.phase=='result')return
+if(orbiting){orbitYaw-=Math.max(-260,Math.min(260,e.movementX))*.005;orbitPitch=Math.max(-.3,Math.min(1,orbitPitch+Math.max(-135,Math.min(135,e.movementY))*.004));return}
+yaw-=Math.max(-260,Math.min(260,e.movementX))*.003;pitch=Math.max(-.17,Math.min(.91,pitch+Math.max(-135,Math.min(135,e.movementY))*.003))}
+onmouseup=e=>{if(e.button==0){held=drag=false;flushInput()}else if(e.button==2){held2=false;flushInput()}else if(e.button==1)orbiting=false}
+onwheel=e=>{if(state){if(lookMix>.5)lookDist=Math.max(1.6,Math.min(6,lookDist+Math.sign(e.deltaY)*.35));else if(active())zoom=Math.max(4.4,Math.min(11.7,zoom+Math.sign(e.deltaY)*.65))}else if(view=='gallery')zoom=Math.max(1,Math.min(6,zoom+Math.sign(e.deltaY)*.25))}
+function projected(q,h=2.8){let v=V(q.x,q.y+h,q.z).project(cam);return {left:50+v.x*50+'%',top:50-v.y*50+'%',display:v.z>1?'none':'block'}}
+function handle(e,t){
+if(!Number.isFinite(e.x+e.z))return
+if(e.type=='closed'){if(state?.p[e.id]?.i===7)note('Portals closed');return}
+SFX.event(e,me,id=>{let h=state&&model(state.p[id].i)||example&&model(example.s.p[id].i);return h?h.tip():V(e.x,1.3,e.z)},id=>(show||state?.p||example.s.p)[id])
+if(e.type=='hit'&&state&&e.n>0){
+let n=document.createElement('div'),big=e.n>=60;n.className='float'+(big?' big':'');n.textContent=e.n;n.style.color=e.id==me?'#ff6672':SFX.palette[e.i];Object.assign(n.style,projected(e,2.1+Math.random()*.3));n.style.marginLeft=(Math.random()*50-25)+'px';hud.append(n);setTimeout(()=>n.remove(),900)
+if(e.id==me)injury=t;else{combo=t-lastHit<1.65?combo+1:1;lastHit=t}}}
+const p_yaw=o=>o.yaw
+const BUFFS={null:'Null field',fly:'Flight',armor:'Tide armor',fast:'Haste',volt:'Overdrive',gate:'Portals',fate:'Fate weave',copies:'Clones',stun:'Frozen',awake:'Awakened',free:'Unbound'}
+let lastStep=-1,cinema=0,orbit=0
+const damp=(a,b,s,d)=>a+(b-a)*(1-Math.exp(-s*d)),ease=x=>(x=Math.max(0,Math.min(1,x)))*x*(3-2*x)
+function blocked(q,s,r){if(q.y<3.1)for(let b of s.blocks)if(b.hp&&Math.hypot(q.x-b.x,q.z-b.z)<1.1+r)return true;let l=Math.hypot(q.x,q.z);if(l>21.2&&q.y<8.2&&map!=1){let a=Math.atan2(q.x,q.z)/(tau/20)-.5,k=(Math.round(a)+.5)*tau/20;if(Math.hypot(q.x-sin(k)*23,q.z-cos(k)*23)<1.05+r)return true}return false}
+// Survival's shoulder camera
+function follow(s,render,a,b,p,d){
+let {shake,kick,kickClock}=SFX.camera(),motion=SFX.opts.motion
+if(fresh){camYaw=yaw;camPitch=pitch;camLen=zoom;focus.set(a.x-1.31*cos(yaw),a.y+1.88,a.z+1.31*sin(yaw));fresh=false}
+camYaw=damp(camYaw,yaw,32,d);camPitch=damp(camPitch,pitch,28,d)
+let back=V(-sin(camYaw)*cos(camPitch),sin(camPitch),-cos(camYaw)*cos(camPitch)),point=V(a.x-1.31*cos(camYaw),a.y+1.88,a.z+1.31*sin(camYaw))
+if(blocked(point,s,.18))point.set(a.x,a.y+1.88,a.z)
+focus.lerp(point,1-Math.exp(-d*22));if(focus.distanceTo(point)>2.6)focus.copy(point)
+let far=zoom;for(let r=.36;r<=zoom;r+=.18){let q=focus.clone().addScaledVector(back,r);if(q.y<.36||blocked(q,s,.22)){far=Math.max(.38,r-.24);break}}
+camLen=Math.min(far,damp(camLen,far,7,d))
+cam.position.copy(focus).addScaledVector(back,camLen+shake*.24*motion);let look=focus.clone()
+if(kickClock)cam.position.addScaledVector(kick,motion*sin(kickClock*32)*kickClock/.29)
+let fov=54+motion*((p.charge||0)*4+(p.pending?.k===1?-1.6:0))+Math.min(1,Math.hypot(a.dx,a.dz)/12)*6+shake*5*motion
+cam.lookAt(look);cam.updateMatrixWorld();aimFrom.copy(cam.position);cam.getWorldDirection(aimDir)
+// V or the middle button swings the view round to the knight's face. Aiming keeps using the shoulder camera.
+let want=(orbiting||faceView)&&s.phase!='win';lookMix=damp(lookMix,want?1:0,want?9:11,d);if(!orbiting&&!faceView){orbitYaw=damp(orbitYaw,0,7,d);orbitPitch=damp(orbitPitch,0,7,d)}
+if(lookMix>.004){let turn=camYaw+Math.PI+(faceView?Math.PI+.35:0)*lookMix+orbitYaw,tilt=.06+orbitPitch,c=V(a.x,a.y+1.5,a.z),e=V(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)),r=lookDist;for(let k=.5;k<=lookDist;k+=.2){let q=c.clone().addScaledVector(e,k);if(q.y<.25||blocked(q,s,.2)){r=Math.max(.9,k-.25);break}}
+let m=ease(lookMix*1.6);cam.position.lerp(c.clone().addScaledVector(e,r),m);look.lerp(c,m);fov+=(44-fov)*m}
+// awakening: a short low orbit around the transforming knight, then back behind the shoulder
+let u=p.buff.awake||0,since=10-u,w=u&&since<1.45?ease(since/.22)*(1-ease((since-1.02)/.43)):0;cinema=w
+if(w>0){let g=camYaw+Math.PI*(1-w)+w*(.62-since*.55),dist=2.5+1.5*ease((since-.45)/.3),c=V(a.x+sin(g)*dist,a.y+.7+since*.5,a.z+cos(g)*dist);cam.position.lerp(c,Math.min(1,w*2.5));look.lerp(V(a.x,a.y+1.4,a.z),Math.min(1,w*2));fov+=(46-fov)*w}
+if(['win'].includes(s.phase)&&s.winner>=0){let h=render.p[s.winner],k=ease((3-s.left)/.9),g=h.yaw+.5+(3-s.left)*.22;cam.position.lerp(V(h.x+sin(g)*3.6,h.y+1.35,h.z+cos(g)*3.6),k);look.lerp(V(h.x,h.y+1.25,h.z),k);fov+=(42-fov)*k;fresh=s.left<.05||fresh}
+cam.lookAt(look);cam.fov=w||s.phase=='win'?fov:damp(cam.fov,fov,7,d);cam.updateProjectionMatrix()}
+function battle(s,t,d,now){
+let p=s.p[me],q=s.p[1-me],phase=s.phase,step=phase=='reveal'&&s.left>3?Math.floor(14*Math.sqrt((5-s.left)/2)): -1
+let key=s.round+phase+step+(phase=='count'?Math.ceil(s.left):'')
+if(key!=prevPhase){
+prevPhase=key
+if(phase=='reveal'){
+combo=0;lastHit=-10;injury=-10;panel.innerHTML=popup.innerHTML='';hud.className='';hud.innerHTML=reel(s,step);yaw=me?Math.PI:0;pitch=.084;held=held2=false;castKey=null;queue=[];SFX.clear();fresh=true;shown=null
+sound(step<0?p.i:step%10,step<0?4:1,0,step<0?.6:.2)
+}else if(phase=='result'){document.exitPointerLock?.();popup.innerHTML='';result(s);panel.classList.add('settling');setTimeout(()=>panel.classList.remove('settling'),1400);hud.innerHTML='';sound(s.winner==me?4:3,4)}
+else{bars(s);sound(phase=='win'?s.winner==me?1:3:phase=='count'?4:5,phase=='win'?4:1)}
+}
+if(phase=='fight'&&(local||now-lastCall>30||castKey!=null)){controls(p,q);lastCall=now}
+let render={...s,p:s.p.map(a=>({...a}))},a=render.p[me],b=render.p[1-me],late=local?debt:Math.min(.1,(now-seen)/1000)
+if(phase=='fight'){
+if(local){for(let o of render.p)if(!o.buff.stun&&!o.leap){o.x+=o.dx*debt;o.z+=o.dz*debt}}
+else{
+// the rival is interpolated between snapshots, your own knight is predicted with the server's movement code
+if(prior?.round==s.round)for(let [o,i] of [[b,1-me],[a,me]]){let old=prior.p[i],f=Math.min(1,(now-seen)/50);if(Duel.dist(old,o)<2.4)for(let k of ['x','y','z'])o[k]=old[k]+(o[k]-old[k])*f;let w=Math.atan2(sin(p_yaw(o)-old.yaw),cos(p_yaw(o)-old.yaw));o.yaw=old.yaw+w*f}
+if(!p.leap&&!(p.held>0)&&!p.buff.stun&&p.hp&&queue.length){
+let start=now-Math.min(300,now-seen+ping),m={...s.p[me],buff:{...s.p[me].buff}},j=0
+for(let T0=start;T0<now;T0+=1000/60){while(j+1<queue.length&&queue[j+1].at<=T0)j++;m=Duel.predict(m,queue[j],s.blocks,1)}
+if(shown&&Duel.dist(shown,m)<3){let k=1-Math.exp(-d*16);shown.x+=m.dx*d;shown.z+=m.dz*d;shown.x+=(m.x-shown.x)*k;shown.z+=(m.z-shown.z)*k;shown.y+=(m.y-shown.y)*(1-Math.exp(-d*26))}else shown={x:m.x,y:m.y,z:m.z}
+a.x=shown.x;a.y=shown.y;a.z=shown.z;a.dx=m.dx;a.dz=m.dz}else shown=null
+a.yaw=yaw}
+if(local)a.yaw=yaw}
+show=render.p
+if(phase=='reveal'){
+for(let o of render.p){let j=o.id==me?0:1;o.x=j?-1.25:1.25;o.z=0;o.y=0;o.yaw=(j?.5:-.5)+Math.PI;o.dx=o.dz=0}
+let k=Math.min(1,(5-s.left)/5),z0=s.left>3?3.9:3.6-.5*k
+cam.fov=40;cam.updateProjectionMatrix();cam.position.set(.5*sin(t*.5),1.35+.15*k,-z0-s.left*.16);cam.lookAt(0,1.12,0);fresh=true
+}else follow(s,render,a,b,p,d)
+cam.updateMatrixWorld();SFX.setYaw(camYaw+Math.PI)
+drawGame(render,t,d,phase=='reveal',late,me)
+let hero=models[p.i];if(hero&&phase!='reveal')hero.root.visible&&=camLen>1.5||cinema>0||lookMix>.3
+for(let e of events.splice(0))handle(e,t)
+if(phase=='result'||phase=='reveal')return
+{let v=Math.hypot(a.dx,a.dz);if(v>2&&!a.y&&!p.buff.fly&&t-lastStep>2.1/Math.max(5,v)+.06){SFX.cue({i:0},s.map==1?'grass':'stone',V(a.x,0,a.z),.11);lastStep=t}}
+for(let o of s.p){
+$('h'+o.id).style.width=o.hp/10+'%';$('m'+o.id).style.width=o.mp+'%'
+$('b'+o.id).textContent=o.hp+' HP　'+Math.floor(o.mp)+' MP　'+'◆'.repeat(s.score[o.id])+' '+Object.keys(o.buff).filter(k=>BUFFS[k]).map(k=>BUFFS[k]+' '+Math.ceil(o.buff[k])).join(' · ')
+}
+$('timer').textContent=s.left<0?'Sudden death':phase=='fight'?Math.ceil(s.left):'120'
+hud.classList.toggle('danger',p.hp<240);hud.querySelector('.cross').classList.toggle('lock',locked&&!p.storm&&!p.puppet)
+let grab=hud.querySelector('.struggle'),by=phase=='fight'&&p.by;grab.hidden=!by;if(by){grab.querySelector('span').textContent={time:'Break out of stopped time',wind:'Tear free of the cyclone',thread:'Snap the threads'}[by];$('grip').style.width=Math.min(100,(p.grip||0)*100)+'%'}
+hud.querySelector('.looking').hidden=lookMix<.5||!faceView
+let mid=hud.querySelector('.middle');mid.classList.toggle('won',phase=='win');mid.textContent=s.pause|| (phase=='count'?Math.ceil(s.left):phase=='win'?s.winner<0?'Draw':s.names[s.winner]+' wins':s.left>119.3?'FIGHT':'')
+let tag=hud.querySelector('.tag');Object.assign(tag.style,projected(b));if(cinema>.05||phase=='win')tag.style.display='none';hud.querySelector('.cross').style.opacity=cinema>.05||lookMix>.3||phase!='fight'?0:1;tag.textContent=s.names[1-me]+(q.by&&q.grip>.1?' · breaking free '+Math.round((q.grip||0)*100)+'%':'');let chain=hud.querySelector('.combo');chain.hidden=!(combo>1&&t-lastHit<1.6);chain.innerHTML='<b>'+combo+'</b> hits'
+let arrow=hud.querySelector('.alert');arrow.hidden=t-injury>.6;arrow.style.transform='translate(-50%,-50%) rotate('+(yaw-Duel.angle(p,q))+'rad)'
+let ult=p.buff.awake
+$('ult').style.width=(ult?ult*10:p.u)+'%';$('charge').textContent=ult?'Awakened · '+ult.toFixed(1)+'s':p.charge?'Lance · '+Math.round(100*p.charge)+'%':R[p.i].moves[4]+'　'+Math.floor(p.u)+'%'
+for(let k of Duel.slots(p.i)){
+let o=$('cd'+k),cd=k===1&&p.i===4&&q.buff.stun?0:p.cd[k],cfg=Duel.kit[p.i][k];o.textContent=cd?cd.toFixed(1):p.mp<cfg[2]&&!(k===1&&p.i===4&&q.buff.stun)?'MP':k==4&&p.u<100?Math.floor(p.u)+'%':''
+o.style.background='conic-gradient(#07081aec '+(cd?360*cd/cfg[3]:360)+'deg,#0a071333 0)'}
+$('perf').textContent=fps+' FPS　'+(local?'Offline':ping+' ms')
+$('matchinfo').hidden=!keys.Tab
+if(keys.Tab)$('matchinfo').innerHTML=Duel.maps[s.map]+'<br>'+s.names.join(' vs ')+'<br>'+Duel.slots(p.i).map(k=>label(p.i,k)+'　 '+R[p.i].moves[k]).join('<br>')
+}
+let debt=0,previous=performance.now(),slow=0
+function frame(now){
+requestAnimationFrame(frame)
+let d=Math.min(.1,(now-previous)/1000);previous=now;animTime+=d;let t=animTime
+frames++;if(now-frameAt>1000){fps=Math.round(frames*1000/(now-frameAt))
+// step resolution down only after several slow seconds, never in the background
+if(state?.phase=='fight'&&fps<34&&document.visibilityState=='visible'){if(++slow>=3&&autoScale>.6){autoScale-=.15;slow=0;renderer.setPixelRatio(renderer.getPixelRatio()*.85);renderer.setSize(innerWidth,innerHeight);Heroes.shared.screen.value.set(renderer.domElement.width,renderer.domElement.height)}}else slow=0
+frameAt=now;frames=0}
+if(ws&&now-lastPing>1800){send({ping:Date.now()});lastPing=now}
+if($('waiting'))$('waiting').textContent=(ws?.readyState==1?'Elapsed　':now-wait>4000?'Waking the server, this can take a minute　':'Connecting　')+Math.floor((now-wait)/1000)+'s'
+music(t,state?.phase=='fight',state?.p[me].hp<220)
+if(local||example){let g=local||example;debt+=d;while(debt>=1/60){if(example&&g.s.elapsed>demoHold)g.input(0,{hold:false,yaw:spin,range:3.4});g.tick();debt-=1/60}events.push(...g.events.splice(0))}
+let use=state?state.p.map(p=>p.i):example?example.s.p.map(p=>p.i):[chosen]
+for(let i=0;i<10;i++)if(models[i]&&!use.includes(i)&&models[i].root.parent){models[i].root.removeFromParent();models[i].reset()}
+if(state){if(use.every(i=>model(i))){hud.classList.remove('loading');if(state.phase=='reveal'&&state.left<2.9&&warmRound!=state.round+use.join()){warmRound=state.round+use.join();SFX.warm(use.map(model))}battle(state,t,d,now)}else{hud.classList.add('loading');build(state.map);environment(t)}}
+else{
+let m=model(chosen)
+if(example&&m&&model(example.s.p[1].i)){
+let s=example.s;s.map=3;show=null;drawGame(s,t,d,false,0,0)
+for(let e of events.splice(0))handle(e,t);if(s.elapsed>demoEnd){example=null;SFX.clear()}
+}else{
+build(stageMap);environment(t);arenaRing.visible=false
+if(m){if(!m.root.parent){scene.add(m.root);m.reset()}m.root.visible=true;m.root.position.set(0,0,0);m.root.rotation.y=spin;if(awake&&!awakeAt)awakeAt=t;if(!awake)awakeAt=0;m.pose(t,{hp:1000,buff:{awake:awake?Math.max(4,10-(t-awakeAt)):0},dx:0,dz:0})}
+SFX.frame(d,{shots:[],zones:[],p:[],phase:'menu'},[idleP,idleP],[m,m],0,0)}
+let S=m?Heroes.SIZE[chosen]:1.17,k=Math.min(1,Math.max(0,(zoom-1)/2.6)),h=(1.62*(1-k)+.98*k)*S,side=-zoom*.26*Math.min(1.5,cam.aspect/1.6)
+let gy=example?2.6:0;cam.fov=40;cam.updateProjectionMatrix();cam.position.set(side*.9,h+.2+.12*gy,zoom+1.1+gy);cam.lookAt(side,h,0)
+}
+SFX.display(d,!state);window.framesDrawn=(window.framesDrawn||0)+1}
+const idleP={id:0,i:0,x:0,y:0,z:0,yaw:0,buff:{},gates:[],dx:0,dz:0}
+let warmRound='',autoScale=1,awakeAt=0,stageMap=3
+resize();home()
+Heroes.load(chosen).then(()=>Heroes.loadAll((n,i)=>{loaded=n;let o=$('loading');if(o)o.style.width=n*10+'%'})).catch(e=>note(e.message))
+let inviteCode=new URLSearchParams(location.search).get('room');if(inviteCode)joinDialog(inviteCode)
+initialized=true;requestAnimationFrame(frame)
