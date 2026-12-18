@@ -1,5 +1,12 @@
 # Build notes, 18 December 2026
 
+## Knights 11-15
+- Orin (Gravity), Rosalind (Thorn), Mercia (Mercury), Garrick (Steel), Vespera (Poison): Arena only for now. Recipes in art-source/heroes4.py; sigils in art-source/emblems2.png, placed in the shared cloth atlas at 1024,1152 (128 px cells) because the white sample at UV .515 must stay clear.
+- Body controls hips and waist added to the Figure (wear.py). The women use bust 1.3-1.4, waist .85-.86, hips 1.13, with fitted bodices.
+- They borrow animation from Chronis, Nox, Silka, Neris and Lyra (LIKE in client/heroes.js) until they get their own.
+- New mechanics: poison over time, slow, grounding, weakness, steel armour, piercing shots, once-per-cast zone tags, the black hole pull.
+- Balance is a first pass. All-AI round robin on Hard: new knights win 9-45%, old cast 13-100% (melee dominates AI duels).
+
 ## Aiming, cooldowns, pause, ultimates
 - Shots aimed above the horizon carry an aim height (input ay), so flying knights can be hit without lock-on. The camera can tilt further up.
 - Right-click cooldowns x1.5 in Arena and Survival (Survival.html and Skybound.html, the real value is in special()). The comparison test now also checks cooldowns, and the reference was re-recorded.

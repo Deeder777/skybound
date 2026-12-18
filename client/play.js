@@ -125,7 +125,7 @@ if(key!=prevPhase){
 prevPhase=key
 if(phase=='reveal'){
 combo=0;lastHit=-10;injury=-10;panel.innerHTML=popup.innerHTML='';hud.className='';hud.innerHTML=reel(s,step);yaw=me?Math.PI:0;pitch=.084;held=held2=false;castKey=null;queue=[];SFX.clear();fresh=true;shown=null
-sound(step<0?p.i:step%10,step<0?4:1,0,step<0?.6:.2)
+sound(step<0?p.i:step%R.length,step<0?4:1,0,step<0?.6:.2)
 }else if(phase=='result'){document.exitPointerLock?.();popup.innerHTML='';result(s);panel.classList.add('settling');setTimeout(()=>panel.classList.remove('settling'),1400);hud.innerHTML='';sound(s.winner==p.team?4:3,4)}
 else{bars(s);sound(phase=='win'?s.winner==p.team?1:3:phase=='count'?4:5,phase=='win'?4:1)}
 }
@@ -189,7 +189,7 @@ if($('waiting'))$('waiting').textContent=(ws?.readyState==1?'Elapsed　':now-wai
 music(t,state?.phase=='fight',state?.p[me].hp<220)
 if(local&&popup.innerHTML&&view=='battle')debt=0;else if(local||example){let g=local||example;debt+=d;while(debt>=1/60){if(example&&g.s.elapsed>demoHold)g.input(0,{hold:false,yaw:spin,range:3.4});g.tick();debt-=1/60}events.push(...g.events.splice(0))}
 let use=state?state.p.map(p=>p.i):example?example.s.p.map(p=>p.i):[chosen]
-for(let i=0;i<10;i++)if(models[i]&&!use.includes(i)&&models[i].root.parent){models[i].root.removeFromParent();models[i].reset()}
+for(let i=0;i<R.length;i++)if(models[i]&&!use.includes(i)&&models[i].root.parent){models[i].root.removeFromParent();models[i].reset()}
 if(state){if(use.every(i=>model(i))){hud.classList.remove('loading');if(state.phase=='reveal'&&state.left<2.9&&warmRound!=state.round+use.join()){warmRound=state.round+use.join();SFX.warm(use.map(model))}battle(state,t,d,now)}else{hud.classList.add('loading');build(state.map);environment(t)}}
 else{
 let m=model(chosen)

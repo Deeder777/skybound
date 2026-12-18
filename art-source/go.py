@@ -2,7 +2,7 @@ import sys
 from tailor import *
 import heroes1
 mods=[heroes1]
-for x in ('heroes2','heroes3'):
+for x in ('heroes2','heroes3','heroes4'):
     try:mods.append(__import__(x))
     except ModuleNotFoundError as e:
         if x not in str(e):raise

@@ -1,0 +1,153 @@
+from tailor import *
+from heroes2 import rigplus
+import paint
+# Knights 11-15. The women are adults with fuller figures and fitted outfits; nothing is revealing beyond the existing cast.
+GIRL=dict(bust=1.38,hips=1.13,waist=.86,head=.97,torso=(.96,.98),legs=1.04)
+def vine(f,z,t0,t1,c,thorn,r=.047,turns=3.2,bone=None):
+    """a thorned vine spiralling round an arm"""
+    pts=[];out=[]
+    for k in range(48):
+        u=k/47;t=t0+(t1-t0)*u;p=f.arm(z,t);a=u*turns*tau;pts.append(p+np.array([0,r*cos(a),r*sin(a)]))
+        if k%6==3:d=np.array([0,cos(a),sin(a)]);out.append(horn([pts[-1],pts[-1]+d*.03],.006,thorn,.5,5,3))
+    b=bone or f'J_Bip_{z}_LowerArm';return [m.bone(b) for m in [tube(pts,.0055,6,smooth=False,c=c,a=.75)]+out]
+def rose(c,c2,size=.03):
+    """a small rose: rolled petals round a bud"""
+    m=[ball(size*.38,8,c2)]
+    for k in range(7):a=k*2.4;r=size*(.35+.09*k);m.append(torus(r,size*.16,14,5,c,1.).rot('x',pi/2+.25*sin(a)).rot('y',a).move(0,-.004*k,0))
+    return join(m)
+def orin():
+    i=10;f=Figure('m',dict(torso=(1.04,1.04),arms=1.08,jaw=.95,head=.96,chin=.003));k_,v,gl,sv,g='#15111e','#5b3a9a','#b48cff','#cfd2e6','#c9a86a'
+    t=top(f,'#241c34',low=.1);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.97))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<f.arm('L',1.8)[0]))
+    f.add(pants(f,k_),boots(f,k_,1.05,sv,sole='#0b0810',c2=v),[greave(f,z,'#2b2440',sv,stone=gl) for z in 'LR'])
+    f.add(belt(f,.14,'#2b2238',g,.06,stone=gl,ref=t),sigilclasp(f,i,sv,gl,.74,ref=t,size=.07))
+    f.add(coat(f,k_,lambda u:.98+.04*sin(u*29),sv,lining=v,open_=40,flare=.2,h=.16,folds=8,amp=.016,cols=10,rows=5,ref=t,band=(.93,)))
+    f.add(collar(f,k_,sv,.11,30,.02,lining=v,point=.03),lapel(f,v,sv,t,w=.08,h0=.6,h1=.97,off=.016))
+    f.add(pauldron(f,'L','#2b2440',sv,4,1.25,gl,2),pauldron(f,'R','#2b2440',sv,2,1.0,gl,0))
+    for z in 'LR':f.add(vambrace(f,z,'#2b2440',sv,1.12,1.9,.02,stone=gl,fins=1),glove(f,z,k_))
+    # floating fragments held by his own gravity
+    for s in(1,-1):
+        for q in range(3):f.add(f.attach(hard(plate([(-.02,0),(.02,.01),(.015,.05),(-.015,.04)],.01,.5,['#3a2f55','#1e182c',sv][q],.25)),'torso',.86-.08*q,s*(118+18*q),.11+.03*q,roll=s*.4*q,bone=U,ref=t))
+    c0,dk='#e9e6f6','#7a7096';W=Wig(f,c0,dk,'#fff',tip='#c8b8ff');W.cap('#9a8fbc',low=-16)
+    def xf(P):P=P.copy();up=np.clip((P[:,1]-.08)/.14,0,1);P[:,2]-=.05*up*np.clip(P[:,2]/.08+1,0,1);P[:,1]+=.012*up;return P
+    b_=vroid_hair(f,'HairSample_Male',c0,dk,'#c8b8ff',xf=xf);rng=np.random.default_rng(10);spikes(W,24,rng,az0=120,span=120,el0=4,el1=50,L=.1,lift=.25,back=-.8,up=.1,w=.024,droop=.04)
+    f.hairmesh=join(b_,rigplus(W))
+    at=skin_atlas(f,'#e8c4ae','#8a5ad8','#d8c4ff','slit','#5a5070',lash='#1c1424')
+    # scepter: a dark core held in two orbiting rings
+    sc=[tube([(0,-.25,0),(0,.62,0)],.012,8,6,'#2b2440',.75),torus(.02,.006,16,6,sv).rot('x',pi/2).move(0,.58,0),ball(.06,16,'#1a0f2e',.25).move(0,.7,0)]+[torus(.1+.02*j,.006,40,6,[gl,sv][j],0. if j==0 else .5).rot('x',.6+j*1.1).rot('z',.4*j).move(0,.7,0) for j in range(2)]+[blade_([(0,.6,0),(s*.04,.66,0),(s*.07,.76,0)],.012,.004,sv,.5,8) for s in(1,-1)]
+    sc=join(sc).rot('y',pi/2).mat(align((0,0,1)))
+    A=f.aw;hd=f.b('C_Head');ch=f.b('C_UpperChest')
+    for s in(1,-1):
+        for k in range(3):A.append(ball(.07-.015*k,12,['#1a0f2e','#3a2f55',gl][k],.25).move(*(ch+[s*(.42+.12*k),.25-.15*k,-.25])).bone(U))
+    f.bones['Halo']=(U,hd+[0,.02,-.3]);hl=join(torus(.42,.01,64,6,gl,0.),torus(.5,.006,64,6,sv,.5).rot('x',.35),torus(.56,.005,64,6,v,0.).rot('x',-.4),*[ball(.035,10,['#1a0f2e',gl][k%2],.25).move(.48*sin(k*tau/6),.48*cos(k*tau/6),0) for k in range(6)])
+    props(f,i,sc,'#1e182c',sv,gl,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.1,'MTH_Fun':.15}))
+def rosalind():
+    i=11;f=Figure('f',dict(GIRL));cr,dp,lf,g,rs='#9c1030','#33081a','#2f5a2a','#e8c070','#ff4f7a'
+    t=top(f,cr,sleeves=False,low=.1);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.86))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
+    f.add(f.wrap('torso',.5,.93,0,360,off=.006,nu=56,nv=10,c=cr,a=1.,t=.003,ref=t))
+    f.add(corset(f,dp,g,.1,.64,t,point=.1,lace=rs,off=.012),belt(f,.1,dp,g,.04,stone=rs,ref=t,big=.8,off=.022))
+    # long gown with a thigh-high side slit
+    f.add(coat(f,cr,lambda u:.98-.62*exp(-((u-.22)/.07)**2)+.02*sin(u*31),g,lining=lf,open_=0,flare=.2,h=.11,folds=9,amp=.02,cols=11,rows=5,ref=t,band=(.93,),hem=(.95,dp)))
+    f.add(shorts(f,dp,.26))
+    f.add(stockings(f,'#1c0a12',.44,rs),boots(f,dp,1.4,g,sole='#12040a',heel=.05,c2=cr))
+    f.add(collar(f,dp,g,.035,10,.006,lining=cr),drop(f,g,rs,.018,.045))
+    for z in 'LR':
+        f.add(glove(f,z,dp,1.,1.08),f.wrap('arm'+z,1.06,1.1,off=.008,nu=28,nv=1,c=g,a=.5,t=.004),vine(f,z,1.15,1.85,lf,'#7aa04a'))
+        s=1 if z=='L' else -1;f.add(rose(rs,'#ffd1dc',.024).move(*(f.arm(z,1.08)+[0,.03,.03])).bone(f'J_Bip_{z}_LowerArm'))
+    # shoulder roses and a petal half-cape
+    f.add(f.attach(rose(cr,rs,.04),'torso',.95,52,.03,ref=t,bone=U),cape(f,cr,.75,.7,dp,g,i,cols=4,rows=4,em_size=.22,flare=.25,side_=-1.))
+    c0,dk='#c81e44','#5a0a1c';hd=f.b('C_Head');W=Wig(f,c0,dk,'#ffd6de',tip='#ff8aa4');W.cap('#8a1430',low=-18,out=-.002)
+    f.o['F00_000_Hair_00_HAIR_02']=None;f.o={k:v for k,v in f.o.items() if v is not None}
+    b_=vroid_hair(f,'HairSample_Female',c0,dk,'#ff9ab0',xf=lambda P:P*[1.03,1.0,1.03],sel=lambda P,q:not(P[:,1].max()>.235 and np.abs(P[:,0]).max()>.1 and P[:,1].min()>.09))
+    backhair(W,.98,17,.08,.034,.035,5,3,92,-.06,-.2,11);locks(W,1,3,.48,66,.02,curl=.035,chain=9);locks(W,-1,3,.48,66,.02,curl=.035,chain=10);f.hairmesh=join(b_,rigplus(W))
+    for k in range(3):f.add(rose([rs,cr,rs][k],'#ffe0e8',.03-.004*k).rot('z',.4).move(*(hd+[.09+.012*k,.13-.03*k,.02-.03*k])).bone(H))
+    f.add(tube([hd+[.08,.16,.04],hd+[.11,.1,.02],hd+[.1,.04,-.02]],.004,5,8,lf,.75).bone(H))
+    at=skin_atlas(f,'#f6d2c0','#c4143c','#ff9ab0','round','#7a1a2c',lash='#2a0810',marks=lambda d,im:d.ellipse([1300,1262,1310,1272],fill=(120,30,50,255)))
+    # whip of braided thorn, coiled at the hip of the grip
+    wp=[tube([(0,-.08,0),(0,.12,0)],.013,8,4,dp,.75),torus(.017,.005,16,6,g).rot('x',pi/2).move(0,.12,0),rose(rs,'#ffd1dc',.022).move(0,-.1,0)]
+    coil=[(.05*cos(a)+.0,.12+.03*a/tau*1.4-.0,.05*sin(a)) for a in np.linspace(0,tau*3.2,90)]
+    coil=[(x+.06,y,z) for x,y,z in coil];wp.append(tube([(0,.12,0)]+coil+[(.2,.3,.05),(.3,.2,.08)],.0045,6,smooth=False,c=lf,a=.75))
+    for k in range(0,90,7):p_=np.array(coil[k]);wp.append(horn([p_,p_+[0,.018,.012]],.004,'#7aa04a',.5,5,3))
+    wp=join(wp).rot('y',pi/2).mat(align((0,0,1)))
+    A=f.aw;ch=f.b('C_UpperChest')
+    for s in(1,-1):
+        for k in range(5):
+            a_=1.15-.32*k;L=.95-.08*k;d_=np.array([s*cos(a_),sin(a_),-.35]);d_/=np.linalg.norm(d_);n_=k+(0 if s>0 else 5);r=wingbone(f,n_,ch+[s*.05,.05-.02*k,-.13],d_,L)
+            q=plate([(0,0),(.07,.18),(.08,.45),(.0,.75),(-.05,.42),(-.04,.15)],.008,.6,[cr,rs,'#ff9ab0'][k%3],.25).scale(L*.9).mat(align(d_),r+d_*L*.15);A.append(wingw(f,q,n_,r,L))
+    f.bones['Halo']=(U,hd+[0,.03,-.3]);hl=join(torus(.44,.012,64,6,lf,.75),*[rose([rs,cr][k%2],'#ffd1dc',.05).rot('x',pi/2).move(.44*sin(k*tau/8),.44*cos(k*tau/8),0) for k in range(8)],*[horn([np.array([.44*sin(a),.44*cos(a),0]),np.array([.52*sin(a),.52*cos(a),0])],.012,'#7aa04a',.5,5,3) for a in np.linspace(0,tau,16,False)+.2])
+    props(f,i,wp,dp,g,rs,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.0,'MTH_Fun':.45}))
+def mercia():
+    i=12;f=Figure('f',dict(GIRL,bust=1.32));dk,ch,sv,tl,gl='#1d2a36','#e9f1f7','#aeb9c4','#2bb7b0','#9ff6ff'
+    t=top(f,dk,low=.12,paint=lambda p,q:(sv,) if abs(p[0])>f.arm('L',1.55)[0] else None);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.97))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<f.arm('L',1.8)[0]))
+    f.add(pants(f,dk),boots(f,ch,.5,tl,sole='#0e1820',heel=.05,c2=sv))
+    # liquid-metal panels flowing over the suit
+    f.add(f.wrap('torso',lambda u:.22+.1*sin(u*pi),lambda u:.92-.08*sin(u*pi),-70,70,off=lambda u,v:.014+.006*sin(v*pi),nu=24,nv=12,c=ch,a=.25,t=.004,ref=t))
+    f.add(f.wrap('torso',.05,.18,0,360,off=.016,nu=48,nv=3,c=sv,a=.25,t=.004,ref=t),belt(f,.1,tl,ch,.03,stone=gl,ref=t,big=.7,off=.026))
+    for s in(1,-1):f.add(piping(f,[(.25,s*20),(.5,s*44),(.75,s*40),(.95,s*30)],.005,tl,.5,t,.03))
+    f.add(collar(f,ch,tl,.07,18,.01,lining=dk),scarf(f,ch,.75,tl,2,.9,side_=-1))
+    for z in 'LR':f.add(pauldron(f,z,ch,tl,2,.85,gl,0),vambrace(f,z,ch,tl,1.3,1.88,.012,stone=gl),glove(f,z,dk))
+    f.add([f.wrap('leg'+z,.18+.08*k,.2+.08*k,off=.006,nu=30,nv=1,c=tl,t=.003) for z in 'LR' for k in range(2)])
+    c0,dk2='#dfe8f0','#6f8796';hd=f.b('C_Head');W=Wig(f,c0,dk2,'#fff',tip='#8ff0ea');W.cap('#9fb2c2',low=-18,out=-.002)
+    b_=vroid_hair(f,'Sendagaya_Shino',c0,dk2,'#bff7f4',xf=lambda P:P*[1.02,1.0,1.02],sel=lambda P,q:P[:,1].min()>-.06 or P[:,2].min()>.0)
+    # high ponytail
+    p0=W.skull(180,52,.01);W.strand([p0,p0+[0,.06,-.06],p0+[0,-.1,-.13],p0+[.01,-.4,-.12],p0+[0,-.62,-.08]],.05,.5,n=18).chain=9
+    for k in range(4):p1=W.skull(170+7*k,48,.01);W.strand([p1,p1+[.01*(k-1.5),.05,-.06],p1+[.02*(k-1.5),-.15,-.12],p1+[.02*(k-1.5),-.5,-.1]],.02,.45,n=14).chain=9
+    f.hairmesh=join(b_,rigplus(W));f.add(torus(.03,.008,20,6,ch,.25).rot('x',.6).move(*(W.skull(180,52,.03))).bone(H))
+    at=skin_atlas(f,'#f8dccb','#25b4ac','#c8fff8','round','#5f7685',lash='#18242c')
+    # twin chakrams of quicksilver
+    def ring():
+        r=[torus(.13,.011,48,6,ch,.25),torus(.105,.005,48,6,tl,0.),tube([(-.02,0,0),(.02,0,0)],.012,8,2,dk,.75)]+[blade_([(.12*sin(a),.12*cos(a),0),(.16*sin(a+.15),.16*cos(a+.15),0),(.19*sin(a+.32),.19*cos(a+.32),0)],.02,.004,ch,.25,8) for a in np.linspace(0,tau,6,False)]
+        return join(r).rot('x',pi/2).mat(align((0,0,1)))
+    A=f.aw;ch_=f.b('C_UpperChest')
+    for k in range(10):a=k*tau/10;A.append(ball(.03+.012*(k%3),12,[ch,gl,sv][k%3],.25).move(*(ch_+[.55*sin(a),.25+.18*cos(a*2),-.2+.15*cos(a)])).bone(U))
+    f.bones['Halo']=(U,hd+[0,.03,-.3]);hl=join(torus(.4,.014,64,8,ch,.25),torus(.47,.008,64,6,gl,0.),*[ball(.03,10,ch,.25).move(.4*sin(k*tau/12),.4*cos(k*tau/12)-.03*(k%2),.0) for k in range(12)])
+    props(f,i,ring(),dk,ch,gl,left=ring(),extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.05,'MTH_Fun':.5}))
+def garrick():
+    i=13;f=Figure('m',dict(torso=(1.12,1.12),arms=1.28,jaw=1.0,head=.95,chin=.002));st,dk,bl,g,lt='#8a96a8','#2a3140','#2c4a86','#c8a45a','#d9e2ee'
+    t=top(f,dk,low=.1);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.97))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<f.arm('L',1.8)[0]))
+    f.add(pants(f,dk),boots(f,st,1.0,g,sole='#1a1e28',c2=lt),[greave(f,z,st,g,stone='#6fa0ff',spike=0) for z in 'LR'])
+    f.add(f.wrap('torso',lambda u:.28-.08*sin(u*pi),lambda u:.9-.05*abs(sin((u-.5)*pi*2)),-100,100,off=lambda u,v:.024+.02*(1-abs(2*u-1))**1.2+.012*sin(v*pi),nu=24,nv=12,c=st,a=.5,t=.008,ref=t),f.wrap('torso',.3,.88,100,260,off=lambda u,v:.02+.006*sin(v*pi),nu=20,nv=8,c=st,a=.5,t=.007,ref=t))
+    for s in(1,-1):f.add(piping(f,[(.3,s*6),(.55,s*34),(.82,s*60),(.9,s*86)],.006,g,.5,t,.046))
+    f.add(sigilclasp(f,i,g,'#6fa0ff',.72,ref=t,size=.08),belt(f,.16,'#3a2a20',g,.08,stone='#6fa0ff',ref=t))
+    # blue tabard front and back, then a full cape
+    f.add(coat(f,bl,lambda u:.5+.25*exp(-((u-.5)/.12)**2),g,lining=dk,open_=70,flare=.1,h=.15,folds=5,cols=8,rows=4,ref=t,band=(.9,)))
+    f.add(pauldron(f,'L',st,g,4,1.35,'#6fa0ff',3),pauldron(f,'R',st,g,4,1.35,'#6fa0ff',3),collar(f,st,g,.09,26,.02,lining=dk))
+    for z in 'LR':f.add(vambrace(f,z,st,g,1.12,1.9,.022,stone='#6fa0ff',fins=1),glove(f,z,'#4a5262',bulk=.004))
+    f.add(cape(f,bl,1.05,1.05,dk,g,i,cols=5,rows=5,em_size=.36,flare=.28))
+    c0,dk2='#6b4a2e','#2e1c10';W=Wig(f,c0,dk2,'#c89a6a',tip='#a07850');W.cap('#3e2a1a',low=-14)
+    b_=vroid_hair(f,'HairSample_Male',c0,dk2,'#a07850',xf=lambda P:P*[1.0,.97,1.0]);rng=np.random.default_rng(13);spikes(W,22,rng,az0=60,span=240,el0=10,el1=60,L=.06,lift=.5,back=-.4,up=.3,w=.022,droop=.02)
+    f.hairmesh=join(b_,rigplus(W))
+    at=skin_atlas(f,'#d6a888','#3c6ad8','#a8c8ff','round','#3a2a1e',lash='#1a120c',marks=lambda d,im:d.line([(1262,1100),(1250,1180)],fill=(150,90,80,220),width=7))
+    sp=[tube([(0,-.5,0),(0,1.0,0)],.014,8,10,'#4a3a2c',.75),torus(.02,.006,16,6,g).rot('x',pi/2).move(0,.98,0),blade_([(0,1.0,0),(0,1.16,0),(0,1.36,0)],.05,.012,lt,.25,16,edge='#ffffff',prof=lambda t_:(1-t_)**.6),gem(.018,.03,.016,'#6fa0ff').move(0,1.02,.012)]+[blade_([(0,.98,0),(s*.06,1.0,0),(s*.1,1.06,0)],.02,.006,st,.5,8) for s in(1,-1)]
+    sp=join(sp).rot('y',pi/2).mat(align((0,0,1)))
+    hd=f.b('C_Head');f.bones['Halo']=(U,hd+[0,.0,-.3]);hl=join(torus(.46,.01,64,6,g,.5),*[blade_([(0,.36,0),(0,.5,0),(0,.66,0)],.026,.006,lt,.25,10,edge='#ffffff',prof=lambda t_:(1-t_)**.5).rot('z',-k*tau/10) for k in range(10)])
+    A=f.aw;ch=f.b('C_UpperChest')
+    for s in(1,-1):
+        for k in range(4):A.append(blade_([(0,0,0),(0,.3,0),(0,.62-.06*k,0)],.04,.008,[lt,st][k%2],.25,10,edge='#ffffff').rot('z',-s*(.5+.32*k)).move(*(ch+[s*.1,.1,-.2])).bone(U))
+    props(f,i,sp,dk,g,'#6fa0ff',extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.0,'MTH_Fun':.1}))
+def vespera():
+    i=14;f=Figure('f',dict(GIRL,bust=1.42,waist=.85));pu,vi,gr,bk,g='#2a1438','#6a2a8a','#9be34c','#140a18','#cfae5a'
+    t=top(f,vi,sleeves=False,low=.1);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.86))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
+    f.add(f.wrap('torso',.5,.93,0,360,off=.006,nu=56,nv=10,c=vi,a=1.,t=.003,ref=t))
+    f.add(corset(f,bk,g,.08,.6,t,point=.08,lace=gr,off=.012),belt(f,.08,bk,g,.04,stone=gr,ref=t,big=.8,off=.022))
+    f.add(coat(f,pu,lambda u:.36+.05*abs(sin(u*tau*5)),g,lining=gr,open_=0,flare=.24,h=.1,folds=8,amp=.02,cols=10,rows=3,ref=t))
+    f.add(coat(f,bk,lambda u:.92-.5*exp(-((u-.5)/.22)**2)*0+.03*sin(u*23),g,lining=vi,open_=64,flare=.22,h=.13,folds=8,amp=.02,cols=10,rows=5,ref=t,off=.026,first=12,hem=(.95,gr)))
+    f.add(shorts(f,bk,.26),stockings(f,bk,.46,gr),boots(f,pu,1.3,g,sole='#0c0610',heel=.055,c2=vi),collar(f,bk,g,.05,14,.008,lining=gr))
+    # vials on the belt
+    for k in range(5):a=-60+30*k;f.add(f.attach(join(tube([(0,-.03,0),(0,.025,0)],.011,8,3,'#c8ffd0',0.),ball(.012,8,gr,0.).move(0,-.01,0),tube([(0,.025,0),(0,.035,0)],.006,6,2,g,.5)),'torso',.06,a,.035,ref=t))
+    for z in 'LR':f.add(glove(f,z,bk,1.,1.1),f.wrap('arm'+z,1.08,1.12,off=.008,nu=28,nv=1,c=gr,a=.25,t=.004))
+    c0,dk='#1f3a2a','#0a140e';hd=f.b('C_Head');W=Wig(f,c0,dk,'#7fd06a',tip=gr);W.cap('#14261a',low=-18,out=-.002)
+    f.o['F00_000_Hair_00_HAIR_02']=None;f.o={k:v for k,v in f.o.items() if v is not None}
+    b_=vroid_hair(f,'HairSample_Female',c0,dk,'#6fbf5a',xf=lambda P:P*[1.03,1.0,1.03],sel=lambda P,q:not(P[:,1].max()>.235 and np.abs(P[:,0]).max()>.1 and P[:,1].min()>.09));backhair(W,1.0,17,.08,.034,.02,5,3,96,-.06,-.1,7);locks(W,1,2,.5,70,.018,chain=9);locks(W,-1,2,.5,70,.018,chain=10)
+    f.hairmesh=join(b_,rigplus(W))
+    # wide witch hat with a bent tip
+    hy=hd+[0,.2,-.01];brim=thick(grid(40,4,lambda u,v:(cos(u*tau)*(.14+.13*v),.0-.015*v*v+.008*sin(u*tau*3)*v,sin(u*tau)*(.14+.13*v)),closed=True).color(pu),.006).move(*hy)
+    cone=tube([hy+[0,0,0],hy+[0,.12,-.01],hy+[0,.22,-.05],hy+[.0,.28,-.12],hy+[0,.27,-.18]],lambda t_:.135*(1-t_)**1.15+.006,20,16,pu,.75)
+    f.add(brim.bone(H),cone.bone(H),tube([hy+[.137*cos(a),.012,.137*sin(a)] for a in np.linspace(0,tau,41)],.012,6,smooth=False,c=gr,a=.5).bone(H),rose(gr,'#e6ffd0',.022).move(*(hy+[.12,.03,.05])).bone(H))
+    at=skin_atlas(f,'#f2d6c8','#76c83a','#d8ffb8','slit','#2a4a2e',lash='#100a14')
+    st=[tube([(0,-.55,0),(0,.75,0)],.011,8,10,'#2a1a20',.75),tube([(0,.75,0),(.04,.86,0),(-.02,.95,.01)],.008,6,8,'#2a1a20',.75),ball(.05,14,'#c8ffd0',0.).move(0,.88,0),ball(.035,12,gr,0.).move(0,.87,0),torus(.054,.006,24,6,g).rot('x',pi/2).move(0,.88,0)]+[ball(.01,6,gr,0.).move(.03*sin(k),.95+.02*k,.03*cos(k)) for k in range(3)]
+    st=join(st).rot('y',pi/2).mat(align((0,0,1)))
+    A=f.aw;ch=f.b('C_UpperChest')
+    for s in(1,-1):
+        for k in range(4):A.append(ball(.05-.008*k,12,[gr,'#c8ffd0'][k%2],0.).move(*(ch+[s*(.35+.12*k),.3-.1*k,-.3-.05*k])).bone(U))
+    f.bones['Halo']=(U,hd+[0,.03,-.3]);hl=join(torus(.42,.012,64,6,gr,0.),*[join(ball(.04,10,'#c8ffd0',0.),ball(.025,8,gr,0.)).move(.42*sin(k*tau/8),.42*cos(k*tau/8),0) for k in range(8)],torus(.5,.006,64,6,vi,0.))
+    props(f,i,st,pu,g,gr,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.0,'MTH_Fun':.55}))

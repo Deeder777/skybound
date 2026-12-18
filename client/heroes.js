@@ -2,9 +2,11 @@
 // Shared by the Arena, the gallery and Survival.
 const Heroes=(()=>{
 const T=THREE,{sin,cos,PI,min,max,abs,exp}=Math,tau=PI*2,V=(...a)=>new T.Vector3(...a)
-const NAMES=['kael','aeris','neris','nox','chronis','ignis','volt','lyra','silka','lucent']
-const GLOW=['#ff2f58','#5cffc5','#44caff','#a85cff','#ffd24a','#ff6a24','#ffee4a','#8f84ff','#ff62b4','#9ff4ff']
-const SIZE=[1.17,1.17,1.2,1.22,1.21,1.18,1.12,1.14,1.19,1.21]
+const NAMES=['kael','aeris','neris','nox','chronis','ignis','volt','lyra','silka','lucent','orin','rosalind','mercia','garrick','vespera']
+const GLOW=['#ff2f58','#5cffc5','#44caff','#a85cff','#ffd24a','#ff6a24','#ffee4a','#8f84ff','#ff62b4','#9ff4ff','#b48cff','#ff4f7a','#9ff6ff','#6fa0ff','#9be34c']
+const SIZE=[1.17,1.17,1.2,1.22,1.21,1.18,1.12,1.14,1.19,1.21,1.23,1.2,1.19,1.25,1.2]
+// newer knights borrow the body language of an existing one: Orin Chronis, Rosalind Nox, Mercia Silka, Garrick Neris, Vespera Lyra
+const LIKE=i=>i<10?i:[4,3,8,2,7][i-10]
 const clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=x=>(x=clamp(x))*x*(3-2*x)
 const here=document.currentScript?.src.replace(/[^/]*$/,'')??'client/',ASSET=here+'../assets/'
 const gltf=[],pending=[],raw={};let clothTex,clothReady
@@ -308,9 +310,9 @@ v2.copy(s.p).sub(v1).normalize();v3.copy(s.axis).applyQuaternion(q2.copy(q1).mul
 v3.copy(v2).applyQuaternion(q2.copy(q1).invert());b.quaternion.setFromUnitVectors(s.axis,v3);b.updateMatrix();b.matrixWorld.multiplyMatrices(par.matrixWorld,b.matrix)}}
 }
 // ---------------------------------------------------------------- instance
-function build(i,opts={}){
-let src=gltf[i],scene=T.cloneSkinned(src.scene),root=new T.Group(),bones={},own={glow:{value:new T.Color(GLOW[i])},rim:{value:new T.Color('#cfe0ff')},awake:{value:0},sweep:{value:-9},flash:{value:0},ghost:{value:new T.Color(GLOW[i])},ghostA:{value:opts.ghost||0}}
-root.add(scene);root.scale.setScalar(SIZE[i]);root.name='hero-'+NAMES[i]
+function build(I,opts={}){
+let i=LIKE(I),src=gltf[I],scene=T.cloneSkinned(src.scene),root=new T.Group(),bones={},own={glow:{value:new T.Color(GLOW[I])},rim:{value:new T.Color('#cfe0ff')},awake:{value:0},sweep:{value:-9},flash:{value:0},ghost:{value:new T.Color(GLOW[i])},ghostA:{value:opts.ghost||0}}
+root.add(scene);root.scale.setScalar(SIZE[I]);root.name='hero-'+NAMES[I]
 let meshes=[],lines=[],faceMesh=[],awMesh=[],find={}
 scene.traverse(o=>{if(o.isBone||/^(J_|sk|cp|hr|rb|wg|Root)/.test(o.name))bones[o.name]=o;if(o.isMesh)meshes.push(o);find[o.name]=o})
 for(let o of meshes){
@@ -348,7 +350,7 @@ st.n=p.n||0;if(p.hp!=null){if(p.hp<st.hp-9)st.hurt=1;st.hp=p.hp}if(p.flinch)st.h
 let aw=b.awake||0,since=aw?(p.awMax||10)-aw:9,gather=aw&&since<.62?smooth(since/.18)*(1-smooth((since-.5)/.12)):0,burst=aw?smooth((since-.52)/.12)*(1-smooth((since-1.15)/.4)):0
 if(p.survival2){gather=burst=0}
 st.aw=ease(st.aw,aw?1:0,aw?9:5,d);own.awake.value=st.aw*(.75+.25*sin(t*5))
-let floorY=root.parent?.parent?root.getWorldPosition(v1).y:root.position.y,top=floorY+2.9*SIZE[i],bottom=floorY-.6;own.sweep.value=aw?bottom+(top-bottom)*smooth((since-.42)/.75):(awMesh[0]?.visible?own.sweep.value-d*5.5:-9)
+let floorY=root.parent?.parent?root.getWorldPosition(v1).y:root.position.y,top=floorY+2.9*SIZE[I],bottom=floorY-.6;own.sweep.value=aw?bottom+(top-bottom)*smooth((since-.42)/.75):(awMesh[0]?.visible?own.sweep.value-d*5.5:-9)
 if(opts.forceAwake||h.forceAwake){own.sweep.value=99;own.awake.value=.85;st.aw=1}
 for(let m of awMesh)m.visible=own.sweep.value>floorY-.55;for(let l of lines)l.visible=api.outlines&&(!awMesh.includes(l.parent)||l.parent.visible)
 own.flash.value=burst*.25*smooth(1-(since-.52)*6)+(p.flash||0)+(st.hurt>.85?.45:0)

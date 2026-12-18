@@ -8,7 +8,7 @@ Licence: https://creativecommons.org/publicdomain/zero/1.0/
 The samples AvatarSample_A, B and C have other conditions and are not used.
 
 ## Original to Skybound
-The ten character designs, proportions, skin and eye paintings, uniforms, armour, capes, weapons, grimoires, sigils, awakened forms, most hair, rig extensions, animation, shaders, arenas, effects and audio.
+The fifteen character designs, proportions, skin and eye paintings, uniforms, armour, capes, weapons, grimoires, sigils, awakened forms, most hair, rig extensions, animation, shaders, arenas, effects and audio.
 
 ## Code
 - Three.js r160 with GLTFLoader, SkeletonUtils and MeshoptDecoder, MIT licence

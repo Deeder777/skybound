@@ -95,7 +95,10 @@ def cloth_atlas(path):
         x=((u[None]-(c+am*np.sin(v*5+ph)[:,None])+.5)%1-.5)/(w*(.3+1.1*v[:,None]))
         I*=1-dep*np.exp(-np.abs(x)**2.4)*(1/(1+np.exp(-(v[:,None]-s)*18)))*(v[:,None]<e)
     A.paste(Image.merge('LA',(Image.fromarray((np.clip(I,0,1)*255).astype(np.uint8)),Image.new('L',(n,n),255))),(1536,1024))
-    em=Image.open('emblems.png').getchannel('A').resize((1020,408),Image.LANCZOS);A.paste(Image.merge('LA',(Image.new('L',em.size,255),em)),(1024,1640))
+    # knights 11-20 have their own sigils in the free block above the filigree, 128 px each, four to a row
+    e2=Image.open('emblems2.png').getchannel('A')
+    for k in range(10):A.paste(Image.merge('LA',(Image.new('L',(128,128),255),e2.crop(((k%5)*256,(k//5)*256,(k%5)*256+256,(k//5)*256+256)).resize((128,128),Image.LANCZOS))),(1024+(k%4)*128,1152+(k//4)*128))
+    em=Image.open(EMB[0]).getchannel('A').resize((1020,408),Image.LANCZOS);A.paste(Image.merge('LA',(Image.new('L',em.size,255),em)),(1024,1640))
     # filigree band, 512x64, repeats
     d=Image.new('L',(2048,256),0);D=ImageDraw.Draw(d)
     for i in range(8):
@@ -104,14 +107,17 @@ def cloth_atlas(path):
     A.save(path,'WEBP',quality=90,method=5)
 def Q(m,q):x,y={'ft':(0,0),'mt':(.5,0),'mb':(0,.5)}[q];m.UV=np.clip(m.UV,0,1)*.5+[x,y];return m
 drape=lambda k=1,o=0,v0=0,v1=1:(lambda uv:np.stack([.752+.246*((uv[:,0]*k+o)%1.0001),.502+.246*(v0+(v1-v0)*uv[:,1])],1))
-def emblem_uv(i):return .5+(i%5)*102/1024*1.0,(1640+(i//5)*204)/2048,204/2048,204/2048
+EMB=['emblems.png'] # each block of ten heroes has its own sheet
+def emblem_uv(i):
+    if i>=10:k=i-10;return (1024+(k%4)*128)/2048,(1152+(k//4)*128)/2048,128/2048,128/2048
+    return .5+(i%5)*102/1024*1.0,(1640+(i//5)*204)/2048,204/2048,204/2048
 def emblem(i,size,c,a=.5):
-    x,y,w,h=.5+(i%5)*204/2048,(1640+(i//5)*204)/2048,204/2048,204/2048
+    x,y,w,h=emblem_uv(i)
     m=grid(6,6,lambda u,v:((u-.5)*size,(.5-v)*size,0));m.UV=m.UV*[w,h]+[x,y];
     if m.normals()[0][2]<0:m.flip()
     return m.color(c,a)
-HERO=['kael','aeris','neris','nox','chronis','ignis','volt','lyra','silka','lucent']
-def finish(f,i,atlas,faceparts,out='out/'):
+HERO=['kael','aeris','neris','nox','chronis','ignis','volt','lyra','silka','lucent','orin','rosalind','mercia','garrick','vespera']
+def finish(f,i,atlas,faceparts,out='/home/claude/art/out/'):
     os.makedirs(out,exist_ok=True)
     fo,ft=faceparts
     b=f.body.copy()

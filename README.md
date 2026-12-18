@@ -39,8 +39,13 @@ Survival Mode, the gallery and Practice vs AI also work without the server: open
 | Lyra | Spatial rend: space tears open at your aim, 34 damage | Gate step: teleport, 55 damage shockwave, and linked portals left at both ends for 5 s |
 | Silka | Needle dance: 20 damage, every third throw is three needles of 16 | Fate puppet: guards against shots for 8 s, grabs a targeted rival for 12, flings for 73 |
 | Lucent | Refraction: 23 damage, reflects shots | Looking glass: two fighting clones, 8 s |
+| Orin (Gravity) | Gravity orb: 46 damage, knocks fliers down and slows | Crushing well: pins and slows inside, 18 damage every half second |
+| Rosalind (Thorn) | Thorn lash: 32 damage in an 8 m arc, slows | Briar snare: 40 damage and roots for 1.6 s (click to escape) |
+| Mercia (Mercury) | Quicksilver needles: three droplets of 13 | Liquid shell: absorbs 90 for 6 s, then splashes for 40 around her |
+| Garrick (Steel) | Steel lance: 50 damage, pierces every enemy in line | Iron charge: armoured rush hitting for 65, takes 40% less damage for 4 s |
+| Vespera (Poison) | Venom dart: 18 damage plus poison that stacks to 24 a second | Miasma: cloud that poisons and weakens enemies' attacks by 25% |
 
-Ultimates (R): Kael Oblivion Cleave (cuts all magic, 150 around him) · Aeris Hurricane Domain (giant cyclone) · Neris Leviathan Wave (five great water waves) · Nox Endless Night (16 rifts) · Chronis Frozen Eternity (stops time for every enemy within 22 m; right click shatters it) · Ignis Volcanic Cataclysm (meteor rain and burning ground) · Volt Thunderstorm Barrage (nine lightning strikes on enemies) · Lyra Dimensional Collapse (pulls enemies into a tear) · Silka Web of Destiny (binds enemies within 15 m) · Lucent Palace of Reflections (reflects every shot, clones, 12 shards).
+Ultimates (R): Kael Oblivion Cleave (cuts all magic, 150 around him) · Aeris Hurricane Domain (giant cyclone) · Neris Leviathan Wave (five great water waves) · Nox Endless Night (16 rifts) · Chronis Frozen Eternity (stops time for every enemy within 22 m; right click shatters it) · Ignis Volcanic Cataclysm (meteor rain and burning ground) · Volt Thunderstorm Barrage (nine lightning strikes on enemies) · Lyra Dimensional Collapse (pulls enemies into a tear) · Silka Web of Destiny (binds enemies within 15 m) · Lucent Palace of Reflections (reflects every shot, clones, 12 shards) · Orin Event Horizon (black hole, then 150 implosion) · Rosalind Crimson Garden (thorns under every nearby enemy, heals her 120) · Mercia Silver Deluge (mercury rain) · Garrick Sword Forest (a line of blades, 140 once per enemy) · Vespera Plague Bloom (30 plus 160 poison on every enemy within 18 m).
 
 Right-click specials recharge 50% slower than before, in both modes. Shots follow the crosshair into the sky, so flying knights can be hit.
 

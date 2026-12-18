@@ -1,8 +1,8 @@
 # Garment, hair and face builders on top of the CC0 anatomy
 from kernel import *
-import os,pickle
+import pickle,os
 from PIL import ImageDraw,ImageFilter,ImageChops
-BETA=os.environ.get('VROID_SAMPLES','vroid-samples/')
+BETA='/home/claude/tools/view/beta/'
 _cache={}
 def base(name):
     if name in _cache:return _cache[name]
@@ -70,6 +70,18 @@ class Figure:
         y=s.b('C_UpperChest')[1]-.02
         for m in s.meshes():
             g=np.exp(-((m.P[:,1]-y)/.075)**2)*(np.abs(m.P[:,0])<.16)*np.clip(m.P[:,2]/.05,0,1);m.P[:,2]=m.P[:,2]*(1-g*(1-k))
+    def shape_hips(s,k):
+        """wider hips and fuller upper thighs, kept off the waist"""
+        y=s.b('C_Hips')[1]-.04;c=s.b('C_Hips')
+        for m in s.meshes():
+            w=np.array([sum(v for b,v in q.items() if any(x in b for x in('Hips','UpperLeg','Spine'))) for q in m.W]);g=np.exp(-((m.P[:,1]-y)/.11)**2)*np.clip(w,0,1)
+            m.P[:,0]=c[0]+(m.P[:,0]-c[0])*(1+(k-1)*g);m.P[:,2]=c[2]+(m.P[:,2]-c[2])*(1+(k-1)*.55*g)
+    def shape_waist(s,k):
+        """narrower waist between ribs and hips"""
+        y=(s.b('C_Spine')[1]+s.b('C_Hips')[1])/2+.03;c=s.b('C_Spine')
+        for m in s.meshes():
+            w=np.array([sum(v for b,v in q.items() if any(x in b for x in('Spine','Hips','Chest'))) for q in m.W]);g=np.exp(-((m.P[:,1]-y)/.06)**2)*np.clip(w,0,1)
+            m.P[:,0]=c[0]+(m.P[:,0]-c[0])*(1+(k-1)*g);m.P[:,2]=c[2]+(m.P[:,2]-c[2])*(1+(k-1)*.6*g)
     def shape_legs(s,k):
         for z in 'LR':s.radial(s.b(z+'_UpperLeg'),s.b(z+'_Foot'),k,lambda b:z+'_UpperLeg' in b or z+'_LowerLeg' in b)
     def shape_head(s,k):

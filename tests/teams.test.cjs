@@ -10,9 +10,10 @@ for(const e of g.events.splice(0))if(e.type=='hit'){const from=s.p.find(p=>p.i==
 for(const p of s.p){assert.ok(Number.isFinite(p.x+p.z+p.hp+p.mp),'bad number');assert.ok(p.hp>=0&&p.hp<=1000)}
 if(s.round!=last){last=s.round;rounds++;s.p.forEach(p=>played.add(p.i));assert.equal(new Set(s.p.map(p=>p.i)).size,s.p.length,'two knights share a school')}}
 assert.equal(s.phase,'result',name+' match never ended');assert.ok(s.score.some(v=>v==3));matches++}
-assert.equal(played.size,10)
+assert.equal(played.size,D.roster.length)
 // no friendly fire: a teammate standing in every attack takes nothing
-for(let i=0;i<10;i++){let g=D.game(['a','b','c','d'],0,[i,(i+1)%10,(i+2)%10,(i+3)%10],{teams:[0,0,1,1],ai:[0,0,0,0]}),s=g.s;while(s.phase!='fight')g.tick()
+const R=D.roster.length
+for(let i=0;i<R;i++){let g=D.game(['a','b','c','d'],0,[i,(i+1)%R,(i+2)%R,(i+3)%R],{teams:[0,0,1,1],ai:[0,0,0,0]}),s=g.s;while(s.phase!='fight')g.tick()
 let [a,b,c]=s.p;Object.assign(b,{x:0,z:2.5});Object.assign(a,{x:0,z:0,yaw:0});Object.assign(c,{x:0,z:6});for(let k of [0,1,4]){a.mp=100;a.cd=a.cd.map(()=>0);a.u=100;g.input(0,{cast:k,yaw:0,range:6,hold2:true});for(let t=0;t<90;t++){g.input(0,{yaw:0,range:6,hold2:true});g.tick()}}
 assert.equal(b.hp,1000,'teammate hurt by '+D.roster[i].name)}
 // area attacks and the cyclone reach several enemies at once
@@ -29,6 +30,6 @@ for(const ay of [9.3,undefined]){let g=D.game(['a','b'],0,[6,1],{ai:[0,0]}),s=g.
 for(let t=0;t<40;t++){g.input(0,{yaw:0,range:12,ax:0,az:6,ay,sel:false,hold:t<2});g.tick();b.y=8}
 assert.equal(b.hp<1000,ay!=null,'sky shot '+ay)}
 // every ultimate damages enemies in front and starts the awakening
-for(let i=0;i<10;i++){let g=D.game(['a','b','c'],0,[i,(i+3)%10,(i+6)%10],{ai:[0,0,0]}),s=g.s;while(s.phase!='fight')g.tick();let [a,b,c]=s.p;Object.assign(a,{x:0,z:0,yaw:0,u:100});Object.assign(b,{x:1,z:6});Object.assign(c,{x:-2,z:5})
+for(let i=0;i<R;i++){let g=D.game(['a','b','c'],0,[i,(i+3)%R,(i+6)%R],{ai:[0,0,0]}),s=g.s;while(s.phase!='fight')g.tick();let [a,b,c]=s.p;Object.assign(a,{x:0,z:0,yaw:0,u:100});Object.assign(b,{x:1,z:6});Object.assign(c,{x:-2,z:5})
 g.input(0,{cast:4,yaw:0,range:6,ax:0,az:5.5});for(let t=0;t<240;t++){g.input(0,{yaw:0,range:6,ax:0,az:5.5});g.tick()}assert.ok(b.hp<1000&&c.hp<1000&&a.buff.awake,D.roster[i].moves[4])}
-console.log('Sky shots and all ten ultimates passed')
+console.log('Sky shots and all '+R+' ultimates passed')
