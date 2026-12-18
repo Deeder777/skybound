@@ -45,7 +45,7 @@ em{background:linear-gradient(#bef9ba,#48bd85);transition:width .13s}#mana{backg
 
 
 #mixer{position:absolute;right:5%;top:12%;width:min(320px,37vw);padding:15px 22px;background:#08152ce8;border:1px solid #c0a16d;border-radius:8px;color:#ffe5ae;z-index:3}#mixer summary{cursor:pointer}#mixer label{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:13px 0}#mixer input{width:48%;accent-color:#facb81}</style>
-<div id=menu><small>━━　✦　 THE TWENTY SIGILS　 ✦　━━</small><h1>Skybound</h1><p id=desc>One mage. Twenty schools of magic.<br>Defend the valley through five waves.</p><button class=gold id=start>Enter arena</button><button id=practice>Practice grounds</button><button onclick=location.href=&quot;index.html&quot;>1v1 Arena &amp; Gallery</button><button id=guide>Open spellbook</button><div class="settings"><button id="sound">Sound on</button><button id="preset">Graphics</button></div><footer>WASD · Move　　 Wheel · Zoom　　 Tab · Spells　　 1-0 · School　　 Z · Next ten　　 P · Pause</footer></div>
+<div id=menu><small>━━　✦　 THE TWENTY SIGILS　 ✦　━━</small><h1>Skybound</h1><p id=desc>One mage. Twenty schools of magic.<br>Defend the valley through five waves.</p><button class=gold id=start>Enter arena</button><button id=practice>Practice grounds</button><button onclick=location.href=&quot;index.html&quot;>1v1 Arena &amp; Gallery</button><button id=guide>Open spellbook</button><div class="settings"><button id="lang" data-nolang>English</button><button id="sound">Sound on</button><button id="preset">Graphics</button></div><footer>WASD · Move　　 Wheel · Zoom　　 Tab · Spells　　 1-0 · School　　 Z · Next ten　　 P · Pause</footer></div>
 <div id=hud hidden><div id=stats><small id=mp></small><b id=hp></b><i><em id=life></em></i><i><em id=mana></em></i><div id=energy></div></div><div id=hint>Shift · Dash / Sprint　 Space · Jump　 V · See your face　 Tab · Spells　 P · Pause</div><div id=wave></div><div id=attackDir></div><div id=cross>✧</div><div id=note></div><div id=bar><b id=school></b><div id=keys></div><div id=skill></div></div></div><div id=meter hidden></div><div id=hurt></div>
 <div id=book hidden><b>✦　 Spellbook　 ✦</b><div style="margin:12px">Click a school to equip it　 •　 Left click casts　 •　 Right click unleashes a special</div><div id=grid></div><button id=back>Return　 Tab</button></div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -79,7 +79,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */</script><script src="client/loaders.js"></script><script src="client/heroes.js"></script>
 <script src="shared/rules.js"></script>
-<script src="client/classic.js"></script><script>const opts={motion:.58,flash:.72,blur:.4,music:.42,effects:.84,ambience:.4}
+<script src="client/classic.js"></script>
+<script src="client/lang.js"></script>
+<script src="client/sounds.js"></script><script>const opts={motion:.58,flash:.72,blur:.4,music:.42,effects:.84,ambience:.4}
 
 const $=id=>document.getElementById(id),T=THREE,V=(...a)=>new T.Vector3(...a),scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.06,420),renderer=new T.WebGLRenderer({antialias:true});
 document.body.append(renderer.domElement);function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));renderer.setSize(innerWidth,innerHeight)}onresize=resize;resize()
@@ -353,6 +355,7 @@ function soundBuffer(key,i,seconds,variant=0){
 let name=[key,i,variant].join('/')
 if(bank[name])return bank[name]
 let rate=24000,len=Math.ceil(seconds*rate),b=audio.createBuffer(1,len,rate),x=b.getChannelData(0)
+if(key=='shot'){x.set(ShotSound.make(i,len,rate,variant));return bank[name]=b}
 let [f,g,h,dirt]=profiles[i],brown=0,last=0,r=1+variant*.037,metal=i==0||i==4||i==9,phase=0,peak=.001
 for(let j=0;j<len;j++){
 let t=j/rate,u=t/seconds,n=Math.random()*2-1;let dr=n-last;last=n;brown=brown*.958+n*.235
@@ -399,7 +402,7 @@ let speed=clamp((o.distance??dist)-dist,-2,2);o.distance=dist
 let values=[[o.pan.pan,pan],[o.roll.gain,1/(1+.064*dist+.0013*dist*dist)],[o.lp.frequency,Math.max(780,o.cut/(1+dist*.052))],[o.src.playbackRate,o.rate*rate*(1+.061*speed)]]
 for(let [param,v] of values)if(immediate)param.value=v;else param.setTargetAtTime(v,t,.047)}
 function voice(i,key,p,vol,len,rate=1,delay=0,loop=false,cut=14500,reverse=false){
-i=ClassicKits.look(i)
+if(key!='shot')i=ClassicKits.look(i)
 if(!master||mute||voices.size>=68)return
 let src=audio.createBufferSource(),gain=audio.createGain(),lp=audio.createBiquadFilter(),pan=audio.createStereoPanner(),roll=audio.createGain(),t=audio.currentTime+delay
 let variant=Math.floor(Math.random()*3),buffer=soundBuffer(key,i,len,variant)
@@ -415,7 +418,7 @@ let rate=[.72,1.26,1.13,.61,.94,.8,1.61,.78,1.29,1.19][i]
 function play(key,v,d,r=1,delay=0,cut=14500,back=false){voice(i,key,p,v*loud,d,r,delay,false,cut,back)}
 if(k==='start'){play('cloth',.20,.17,rate);play('ring',.102,.88,rate,0,4100,i===3);return}
 if(k==='charge'){play('swell',.19,.24,rate,0,7200);return}
-if(k==='release'){play('air',.34,.31,rate,0,6800);play('ring',.21,.88,rate,0,8850,i===3||i===4&&a.right);if(i===6||i===8)play('crack',.17,.13,1.7);return}
+if(k==='release'){voice(a.i,'shot',p,.4*loud,ShotSound.LEN[a.i],1,0,false,16000);play('air',.2,.31,rate,0,6800);play('ring',.21,.88,rate,0,8850,i===3||i===4&&a.right);if(i===6||i===8)play('crack',.17,.13,1.7);return}
 if(k==='impact'||k==='full'){
 play('contact',.46,.39,rate);play('bass',.42,.57,i==3?.78:1,i==3?.098:.012);play('ring',.28,.88,rate,.034)
 play('fall',.14,.71,rate,.074);if([0,4,6,9].includes(i))play('crack',.29,.13,rate)
@@ -485,6 +488,7 @@ if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.mapSi
 $('preset').textContent='Graphics　‹  '+['Low','Medium','High','Ultra'][i]+'  ›'
 try{localStorage.setItem('SkyQuality',i)}catch{}}
 $('preset').onclick=()=>preset((quality+1)%4)
+$('lang').textContent=Lang.name();$('lang').onclick=()=>{Lang.next();$('lang').textContent=Lang.name()}
 $('sound').onclick=()=>{music();mute=!mute;master.gain.value=mute?0:.74;$('sound').textContent=mute?'Sound off':'Sound on'}
 function perf(d){let f=renderer.info.render.frame;renderer.shadowMap.autoUpdate=false;if(f%[6,4,3,1][quality]==0)renderer.shadowMap.needsUpdate=true
 count++;windowTime+=d;if(windowTime>1.6){let fps=count/windowTime;$('meter').textContent=Math.round(fps)+' FPS';if(auto&&quality<3&&f>70){let next=clamp(scale+(fps<46?-.08:fps>64?.04:0),[.48,.59,.69,1][quality],[.66,.82,1,1][quality]);if(Math.abs(next-scale)>.01){scale=next;renderer.setPixelRatio(scale*Math.min(devicePixelRatio,1.2))}}count=windowTime=0}}

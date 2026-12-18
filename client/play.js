@@ -10,7 +10,7 @@ function online(kind,code){
 unlock()
 if(location.protocol=='file:'&&!ONLINE){note('Online play is not set up');return}
 let name=username();localStorage.knightName=name;popup.innerHTML='';view='online';wait=performance.now();sound(2)
-panel.innerHTML=card('<small>Ten Sigils　 /　 Online</small><h2>'+(kind?'Connecting':'Finding a rival')+'</h2><p id=waiting>Connecting to server…</p>'+back())
+panel.innerHTML=card('<small>Twenty Sigils　 /　 Online</small><h2>'+(kind?'Connecting':'Finding a rival')+'</h2><p id=waiting>Connecting to server…</p>'+back())
 connect({action:['quick','create','join'][kind],code:code?.toUpperCase().trim(),name})}
 function connect(first){
 let w=ws=new WebSocket(home_url().replace(/^http/,'ws'))

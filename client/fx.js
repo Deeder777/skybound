@@ -83,6 +83,7 @@ function soundBuffer(key,i,seconds,variant=0){
 let name=[key,i,variant].join('/')
 if(bank[name])return bank[name]
 let rate=24000,len=Math.ceil(seconds*rate),b=audio.createBuffer(1,len,rate),x=b.getChannelData(0)
+if(key=='shot'){x.set(ShotSound.make(i,len,rate,variant));return bank[name]=b}
 let [f,g,h,dirt]=profiles[i],brown=0,last=0,r=1+variant*.037,metal=i==0||i==4||i==9||i==12||i==13||i==16||i==18,phase=0,peak=.001
 for(let j=0;j<len;j++){
 let t=j/rate,u=t/seconds,n=Math.random()*2-1;let dr=n-last;last=n;brown=brown*.958+n*.235
@@ -134,7 +135,7 @@ let rate=[.72,1.26,1.13,.61,.94,.8,1.61,.78,1.29,1.19,.58,1.1,1.5,.85,1,.7,1.4,.
 function play(key,v,d,r=1,delay=0,cut=14500,back=false){voice(i,key,p,v*loud,d,r,delay,false,cut,back)}
 if(k==='start'){play('cloth',.20,.17,rate);play('ring',.102,.88,rate,0,4100,i===3);return}
 if(k==='charge'){play('swell',.19,.24,rate,0,7200);return}
-if(k==='release'){play('air',.34,.31,rate,0,6800);play('ring',.21,.88,rate,0,8850,i===3||i===4&&a.right);if(i===6||i===8)play('crack',.17,.13,1.7);return}
+if(k==='release'){play('shot',.4,ShotSound.LEN[i],1,0,16000);play('air',.2,.31,rate,0,6800);play('ring',.21,.88,rate,0,8850,i===3||i===4&&a.right);if(i===6||i===8)play('crack',.17,.13,1.7);return}
 if(k==='impact'||k==='full'){
 play('contact',.46,.39,rate);play('bass',.42,.57,i==3?.78:1,i==3?.098:.012);play('ring',.28,.88,rate,.034)
 play('fall',.14,.71,rate,.074);if([0,4,6,9].includes(i))play('crack',.29,.13,rate)

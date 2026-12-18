@@ -1,5 +1,11 @@
 # Build notes, 19 December 2026
 
+## Languages and shot sounds
+- client/lang.js: English, Russian and Uzbek. A picker sits in the top-right corner of the main menu and in Settings; Classic Survival has a language button beside Sound. The choice is saved (localStorage.skyLang) and shared by both games.
+- The code still writes English; lang.js watches the page and swaps visible text using its dictionary (English -> [Russian, Uzbek]), splitting mixed text at · / • and wide spaces and keeping numbers and knight names. New text that is not in the dictionary stays English, so add new phrases there.
+- client/sounds.js: a separate procedurally made shot sound for each of the 20 knights (blade whoosh, wind whistle, water bloop, clock ticks, zap, string pluck, glass chime, gravity woom, whip crack, steel shing, bone clack, star pew and so on), levelled to the same loudness. Both the Arena (fx.js) and Classic Survival play it on every cast. The old shared whoosh stays underneath, quieter.
+- Kael was renamed Deeder (display name only; his files are still kael.*).
+
 ## Classic Survival bound to the full game
 - Survival.html (Classic: valley, monsters, Practice grounds) now loads shared/rules.js and the new client/classic.js. All twenty knights are playable there, including Practice grounds.
 - Names, colours, primary and special damage, cooldowns and cast times come from Duel.roster, Duel.kit and Duel.windups. The first ten keep Classic's own attack code (the 125 comparison tests still match); knights 11-20 use classic.js, which rebuilds their kits on Classic's world (zones, roots, poison, pierce, homing, shell, pact, cage, iron charge, meteors).
