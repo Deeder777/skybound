@@ -31,6 +31,18 @@ h.send('pick',{pick:3});await wait(()=>h.last().notice);h.send('pick',{pick:99})
 g.send('ready');await wait(()=>h.last().players?.[0][1]);g.send('pick',{pick:1});await sleep(80);assert.equal(h.last().picks[0],3)
 h.send('ready');await wait(()=>g.last()?.s);assert.deepEqual(g.last().s.p.map(p=>p.i),[3,8])
 g.send('pick',{pick:1});h.ws.send(JSON.stringify({action:'leave'}));await wait(()=>g.last()?.s?.phase=='result')
+// Team and free-for-all rooms: the host sets the mode, AI fills empty seats, a leaver's seat goes to the AI
+{let h=await connect(),j=await connect(),k=await connect();h.send('create',{name:'Host'});await wait(()=>h.last()?.open);let rc=h.last().room
+j.send('join',{code:rc,name:'Mate'});await wait(()=>h.last()?.players?.length==2)
+j.send('mode',{mode:'ffa4'});await sleep(80);assert.equal(h.last().mode,'1v1')
+h.send('mode',{mode:'2v2'});await wait(()=>j.last().mode=='2v2');assert.deepEqual(j.last().teams,[0,1])
+j.send('team');await wait(()=>h.last().teams?.[1]==0);h.send('level',{level:4});await wait(()=>j.last().level==4)
+h.send('ready');j.send('ready');await wait(()=>h.last()?.s);let st=h.last().s
+assert.equal(st.p.length,4);assert.deepEqual(st.teams,[0,0,1,1]);assert.deepEqual(st.ai,[0,0,4,4])
+k.send('join',{code:rc});await wait(()=>k.last()?.error);assert.match(k.last().error,/already playing/)
+j.send('leave');await wait(()=>h.last()?.s?.ai?.[1]==4);assert.ok(!h.last().s.pause)
+let solo=await connect();solo.send('create',{name:'Solo'});await wait(()=>solo.last()?.open);solo.send('mode',{mode:'ffa3'});await wait(()=>solo.last().mode=='ffa3');solo.send('ready');await wait(()=>solo.last()?.s);assert.equal(solo.last().s.p.length,3)
+console.log('Team rooms, AI seats and AI takeover passed')}
 let q1=await connect(),q2=await connect();q1.send('quick');q2.send('quick');await wait(()=>q1.last()?.s&&q2.last()?.s)
 assert.deepEqual(q1.last().s.pick,[-1,-1])
 a.send('input',{hp:0,damage:9999,x:5000,cast:4,score:[3,0]})

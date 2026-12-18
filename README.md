@@ -41,6 +41,8 @@ Survival Mode, the gallery and Practice vs AI also work without the server: open
 
 Breaking free takes eight quick clicks, about a second and a half. After escaping, nobody can hold you again for 2.5 seconds.
 
+Private rooms have four modes, chosen by the host: 1v1, 2v2, 1v1v1 and 1v1v1v1. In 2v2 each player picks a team with Switch team, and teammates cannot hurt each other. In the bigger modes empty seats are played by the AI (the host sets its level), the match starts when everyone in the room is Ready, and a player who leaves is replaced by the AI. Your attacks and aim lock go to the enemy nearest your crosshair; area attacks and the cyclone can catch several enemies. First team or player to win three rounds wins.
+
 In Practice vs AI and in private rooms you can choose a character and keep it for the whole match, or stay on random and get a different one each round. The AI is always random. Two players in a room cannot take the same one. Choices can be changed on the result screen before a rematch. First to three wins.
 
 ## Folders

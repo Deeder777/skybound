@@ -1,5 +1,12 @@
 # Build notes, 18 December 2026
 
+## Team and free-for-all modes
+- shared/rules.js takes 2 to 4 knights with a team each (opt.teams) and an AI level per seat (opt.ai). 1v1 code paths are unchanged: all 125 Survival comparisons still pass.
+- Targeting picks the enemy nearest the crosshair; area attacks, zones, rifts and the cyclone hit every enemy in range; no friendly fire; a round ends when one team is left; scores are per team.
+- Server rooms have a mode, an AI level and teams. Rooms cannot be joined once a match has started. Leaving a 1v1 forfeits; leaving a larger match hands the seat to the AI.
+- Tests: tests/teams.test.cjs (36 AI matches across the three new modes, friendly fire, shared hits, round wins) and network tests for modes, AI seats and takeover. Two-browser 2v2 and 1v1v1v1 matches: 0 differing snapshots, no console errors.
+- Not tested with four real people, or for balance: some abilities (stasis, cyclone, puppet) may feel strong with several players.
+
 ## AI difficulty
 - Easy and Normal were far too hard. Each level now sets reaction time, aim, how often the AI attacks, specials, dodges, awakenings and damage (AI table in shared/rules.js). A scripted casual player wins about 98% on Easy, 67% Normal, 23% Hard, 5% Expert; Expert is unchanged.
 

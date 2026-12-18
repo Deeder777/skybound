@@ -38,15 +38,17 @@ let o=aimFrom,v=aimDir.clone(),r=2;for(;r<46;r+=.24)if(o.y+v.y*r<.15)break
 aim.copy(o).addScaledVector(v,r);Duel.bound(aim);locked=false
 if(q.hp){let w=V(q.x,q.y+1.42,q.z).sub(o),along=w.dot(v);if(along>.1&&w.addScaledVector(v,-along).length()/along<.125)locked=true}
 if(locked&&![3,7,8].includes(p.i)&&!p.storm)aim.set(q.x,0,q.z)}
+// the enemy nearest the crosshair; with one rival, always that rival
+function rival(s,p=s.p[me]){let best,low=1e9;for(let o of s.p)if(o.team!=p.team){let a=Duel.angle(p,o),v=(o.hp?0:100)+Math.abs(Math.atan2(sin(yaw-a),cos(yaw-a)))+Duel.dist(p,o)*.01;if(v<low){low=v;best=o}}return best}
 function controls(p,q){
-let f=+!!keys.KeyW-!!keys.KeyS,l=+!!keys.KeyA-!!keys.KeyD;target(p,show?.[1-me]||q)
+let f=+!!keys.KeyW-!!keys.KeyS,l=+!!keys.KeyA-!!keys.KeyD;target(p,show?.[q.id]||q)
 let m={action:'input',x:f*sin(yaw)+l*cos(yaw),z:f*cos(yaw)-l*sin(yaw),yaw,ax:+aim.x.toFixed(3),az:+aim.z.toFixed(3),sel:locked&&!p.puppet,cast:castKey,hold:held,hold2:held2,taps,sprint:!!(keys.ShiftLeft||keys.ShiftRight),walk:!!keys.KeyX,up:!!keys.Space,down:!!keys.KeyC,seq:++seq}
 castKey=null
 if(local)local.input(0,m)
 else{send(m);queue.push({...m,at:performance.now()});if(queue.length>60)queue.shift()}}
 function active(){return state?.phase=='fight'&&!popup.innerHTML}
 function flushInput(){
-if(!local&&active()){controls(state.p[me],state.p[1-me]);lastCall=performance.now()}}
+if(!local&&active()){controls(state.p[me],rival(state));lastCall=performance.now()}}
 window.onkeydown=e=>{
 if(!state)return
 if(e.code=='Escape'){if(popup.innerHTML)popup.innerHTML='';else settings();keys={};held=false;return}
@@ -79,7 +81,7 @@ if(e.type=='closed'){if(state?.p[e.id]?.i===7)note('Portals closed');return}
 SFX.event(e,me,id=>{let h=state&&model(state.p[id].i)||example&&model(example.s.p[id].i);return h?h.tip():V(e.x,1.3,e.z)},id=>(show||state?.p||example.s.p)[id])
 if(e.type=='hit'&&state&&e.n>0){
 let n=document.createElement('div'),big=e.n>=60;n.className='float'+(big?' big':'');n.textContent=e.n;n.style.color=e.id==me?'#ff6672':SFX.palette[e.i];Object.assign(n.style,projected(e,2.1+Math.random()*.3));n.style.marginLeft=(Math.random()*50-25)+'px';hud.append(n);setTimeout(()=>n.remove(),900)
-if(e.id==me)injury=t;else{combo=t-lastHit<1.65?combo+1:1;lastHit=t}}}
+if(e.id==me)injury=t;else if(e.from==null||e.from==me){combo=t-lastHit<1.65?combo+1:1;lastHit=t}}}
 const p_yaw=o=>o.yaw
 const BUFFS={null:'Null field',fly:'Flight',armor:'Tide armor',fast:'Haste',volt:'Overdrive',gate:'Portals',fate:'Fate weave',copies:'Clones',stun:'Frozen',awake:'Awakened',free:'Unbound'}
 let lastStep=-1,cinema=0,orbit=0
@@ -106,26 +108,26 @@ let m=ease(lookMix*1.6);cam.position.lerp(c.clone().addScaledVector(e,r),m);look
 // awakening: a short low orbit around the transforming knight, then back behind the shoulder
 let u=p.buff.awake||0,since=10-u,w=u&&since<1.45?ease(since/.22)*(1-ease((since-1.02)/.43)):0;cinema=w
 if(w>0){let g=camYaw+Math.PI*(1-w)+w*(.62-since*.55),dist=2.5+1.5*ease((since-.45)/.3),c=V(a.x+sin(g)*dist,a.y+.7+since*.5,a.z+cos(g)*dist);cam.position.lerp(c,Math.min(1,w*2.5));look.lerp(V(a.x,a.y+1.4,a.z),Math.min(1,w*2));fov+=(46-fov)*w}
-if(['win'].includes(s.phase)&&s.winner>=0){let h=render.p[s.winner],k=ease((3-s.left)/.9),g=h.yaw+.5+(3-s.left)*.22;cam.position.lerp(V(h.x+sin(g)*3.6,h.y+1.35,h.z+cos(g)*3.6),k);look.lerp(V(h.x,h.y+1.25,h.z),k);fov+=(42-fov)*k;fresh=s.left<.05||fresh}
+if(['win'].includes(s.phase)&&s.winner>=0){let h=render.p.find(o=>o.team==s.winner&&o.hp)||render.p.find(o=>o.team==s.winner),k=ease((3-s.left)/.9),g=h.yaw+.5+(3-s.left)*.22;cam.position.lerp(V(h.x+sin(g)*3.6,h.y+1.35,h.z+cos(g)*3.6),k);look.lerp(V(h.x,h.y+1.25,h.z),k);fov+=(42-fov)*k;fresh=s.left<.05||fresh}
 cam.lookAt(look);cam.fov=w||s.phase=='win'?fov:damp(cam.fov,fov,7,d);cam.updateProjectionMatrix()}
 function battle(s,t,d,now){
-let p=s.p[me],q=s.p[1-me],phase=s.phase,step=phase=='reveal'&&s.left>3?Math.floor(14*Math.sqrt((5-s.left)/2)): -1
+let p=s.p[me],q=rival(s),phase=s.phase,step=phase=='reveal'&&s.left>3?Math.floor(14*Math.sqrt((5-s.left)/2)): -1
 let key=s.round+phase+step+(phase=='count'?Math.ceil(s.left):'')
 if(key!=prevPhase){
 prevPhase=key
 if(phase=='reveal'){
 combo=0;lastHit=-10;injury=-10;panel.innerHTML=popup.innerHTML='';hud.className='';hud.innerHTML=reel(s,step);yaw=me?Math.PI:0;pitch=.084;held=held2=false;castKey=null;queue=[];SFX.clear();fresh=true;shown=null
 sound(step<0?p.i:step%10,step<0?4:1,0,step<0?.6:.2)
-}else if(phase=='result'){document.exitPointerLock?.();popup.innerHTML='';result(s);panel.classList.add('settling');setTimeout(()=>panel.classList.remove('settling'),1400);hud.innerHTML='';sound(s.winner==me?4:3,4)}
-else{bars(s);sound(phase=='win'?s.winner==me?1:3:phase=='count'?4:5,phase=='win'?4:1)}
+}else if(phase=='result'){document.exitPointerLock?.();popup.innerHTML='';result(s);panel.classList.add('settling');setTimeout(()=>panel.classList.remove('settling'),1400);hud.innerHTML='';sound(s.winner==p.team?4:3,4)}
+else{bars(s);sound(phase=='win'?s.winner==p.team?1:3:phase=='count'?4:5,phase=='win'?4:1)}
 }
 if(phase=='fight'&&(local||now-lastCall>30||castKey!=null)){controls(p,q);lastCall=now}
-let render={...s,p:s.p.map(a=>({...a}))},a=render.p[me],b=render.p[1-me],late=local?debt:Math.min(.1,(now-seen)/1000)
+let render={...s,p:s.p.map(a=>({...a}))},a=render.p[me],b=render.p[q.id],late=local?debt:Math.min(.1,(now-seen)/1000)
 if(phase=='fight'){
 if(local){for(let o of render.p)if(!o.buff.stun&&!o.leap){o.x+=o.dx*debt;o.z+=o.dz*debt}}
 else{
 // the rival is interpolated between snapshots, your own knight is predicted with the server's movement code
-if(prior?.round==s.round)for(let [o,i] of [[b,1-me],[a,me]]){let old=prior.p[i],f=Math.min(1,(now-seen)/50);if(Duel.dist(old,o)<2.4)for(let k of ['x','y','z'])o[k]=old[k]+(o[k]-old[k])*f;let w=Math.atan2(sin(p_yaw(o)-old.yaw),cos(p_yaw(o)-old.yaw));o.yaw=old.yaw+w*f}
+if(prior?.round==s.round)for(let o of render.p){let i=o.id,old=prior.p[i],f=Math.min(1,(now-seen)/50);if(Duel.dist(old,o)<2.4)for(let k of ['x','y','z'])o[k]=old[k]+(o[k]-old[k])*f;let w=Math.atan2(sin(p_yaw(o)-old.yaw),cos(p_yaw(o)-old.yaw));o.yaw=old.yaw+w*f}
 if(!p.leap&&!(p.held>0)&&!p.buff.stun&&p.hp&&queue.length){
 let start=now-Math.min(300,now-seen+ping),m={...s.p[me],buff:{...s.p[me].buff}},j=0
 for(let T0=start;T0<now;T0+=1000/60){while(j+1<queue.length&&queue[j+1].at<=T0)j++;m=Duel.predict(m,queue[j],s.blocks,1)}
@@ -135,9 +137,9 @@ a.yaw=yaw}
 if(local)a.yaw=yaw}
 show=render.p
 if(phase=='reveal'){
-for(let o of render.p){let j=o.id==me?0:1;o.x=j?-1.25:1.25;o.z=0;o.y=0;o.yaw=(j?.5:-.5)+Math.PI;o.dx=o.dz=0}
+let N=render.p.length,order=lineup(s);for(let o of render.p){let j=order.indexOf(o.id);if(N==2){o.x=j?-1.25:1.25;o.yaw=(j?.5:-.5)+Math.PI}else{o.x=((N-1)/2-j)*1.45;o.yaw=Math.PI-o.x*.16}o.z=0;o.y=0;o.dx=o.dz=0}
 let k=Math.min(1,(5-s.left)/5),z0=s.left>3?3.9:3.6-.5*k
-cam.fov=40;cam.updateProjectionMatrix();cam.position.set(.5*sin(t*.5),1.35+.15*k,-z0-s.left*.16);cam.lookAt(0,1.12,0);fresh=true
+cam.fov=40;cam.updateProjectionMatrix();cam.position.set(.5*sin(t*.5),1.35+.15*k,-z0-s.left*.16-(N>2?N*.75:0));cam.lookAt(0,1.12,0);fresh=true
 }else follow(s,render,a,b,p,d)
 cam.updateMatrixWorld();SFX.setYaw(camYaw+Math.PI)
 drawGame(render,t,d,phase=='reveal',late,me)
@@ -147,19 +149,20 @@ if(phase=='result'||phase=='reveal')return
 {let v=Math.hypot(a.dx,a.dz);if(v>2&&!a.y&&!p.buff.fly&&t-lastStep>2.1/Math.max(5,v)+.06){SFX.cue({i:0},s.map==1?'grass':'stone',V(a.x,0,a.z),.11);lastStep=t}}
 for(let o of s.p){
 $('h'+o.id).style.width=o.hp/10+'%';$('m'+o.id).style.width=o.mp+'%'
-$('b'+o.id).textContent=o.hp+' HP　'+Math.floor(o.mp)+' MP　'+'◆'.repeat(s.score[o.id])+' '+Object.keys(o.buff).filter(k=>BUFFS[k]).map(k=>BUFFS[k]+' '+Math.ceil(o.buff[k])).join(' · ')
+$('b'+o.id).textContent=o.hp+' HP　'+Math.floor(o.mp)+' MP　'+'◆'.repeat(s.score[o.team])+' '+Object.keys(o.buff).filter(k=>BUFFS[k]).map(k=>BUFFS[k]+' '+Math.ceil(o.buff[k])).join(' · ')
 }
 $('timer').textContent=s.left<0?'Sudden death':phase=='fight'?Math.ceil(s.left):'120'
 hud.classList.toggle('danger',p.hp<240);hud.querySelector('.cross').classList.toggle('lock',locked&&!p.storm&&!p.puppet)
 let grab=hud.querySelector('.struggle'),by=phase=='fight'&&p.by;grab.hidden=!by;if(by){grab.querySelector('span').textContent={time:'Break out of stopped time',wind:'Tear free of the cyclone',thread:'Snap the threads'}[by];$('grip').style.width=Math.min(100,(p.grip||0)*100)+'%'}
 hud.querySelector('.looking').hidden=lookMix<.5||!faceView
-let mid=hud.querySelector('.middle');mid.classList.toggle('won',phase=='win');mid.textContent=s.pause|| (phase=='count'?Math.ceil(s.left):phase=='win'?s.winner<0?'Draw':s.names[s.winner]+' wins':s.left>119.3?'FIGHT':'')
-let tag=hud.querySelector('.tag');Object.assign(tag.style,projected(b));if(cinema>.05||phase=='win')tag.style.display='none';hud.querySelector('.cross').style.opacity=cinema>.05||lookMix>.3||phase!='fight'?0:1;tag.textContent=s.names[1-me]+(q.by&&q.grip>.1?' · breaking free '+Math.round((q.grip||0)*100)+'%':'');let chain=hud.querySelector('.combo');chain.hidden=!(combo>1&&t-lastHit<1.6);chain.innerHTML='<b>'+combo+'</b> hits'
+let mid=hud.querySelector('.middle');mid.classList.toggle('won',phase=='win');mid.textContent=s.pause|| (phase=='count'?Math.ceil(s.left):phase=='win'?s.winner<0?'Draw':wins(s,s.winner):s.left>119.3?'FIGHT':'')
+for(let tag of hud.querySelectorAll('.tag')){let id=+tag.dataset.id,k=s.p[id],many=s.p.length>2;Object.assign(tag.style,projected(render.p[id]));if(cinema>.05||phase=='win'||many&&!k.hp)tag.style.display='none';tag.textContent=s.names[id]+(many?' · '+k.hp:'')+(k.by&&k.grip>.1?' · breaking free '+Math.round((k.grip||0)*100)+'%':'');tag.classList.toggle('ally',k.team==p.team);tag.classList.toggle('aim',many&&id==q.id)}hud.querySelector('.cross').style.opacity=cinema>.05||lookMix>.3||phase!='fight'?0:1;let chain=hud.querySelector('.combo');chain.hidden=!(combo>1&&t-lastHit<1.6);chain.innerHTML='<b>'+combo+'</b> hits'
 let arrow=hud.querySelector('.alert');arrow.hidden=t-injury>.6;arrow.style.transform='translate(-50%,-50%) rotate('+(yaw-Duel.angle(p,q))+'rad)'
 let ult=p.buff.awake
 $('ult').style.width=(ult?ult*10:p.u)+'%';$('charge').textContent=ult?'Awakened · '+ult.toFixed(1)+'s':p.charge?'Lance · '+Math.round(100*p.charge)+'%':R[p.i].moves[4]+'　'+Math.floor(p.u)+'%'
+let stopped=s.p.some(o=>o.team!=p.team&&o.buff.stun&&o.stunBy==me)
 for(let k of Duel.slots(p.i)){
-let o=$('cd'+k),cd=k===1&&p.i===4&&q.buff.stun?0:p.cd[k],cfg=Duel.kit[p.i][k];o.textContent=cd?cd.toFixed(1):p.mp<cfg[2]&&!(k===1&&p.i===4&&q.buff.stun)?'MP':k==4&&p.u<100?Math.floor(p.u)+'%':''
+let o=$('cd'+k),cd=k===1&&p.i===4&&stopped?0:p.cd[k],cfg=Duel.kit[p.i][k];o.textContent=cd?cd.toFixed(1):p.mp<cfg[2]&&!(k===1&&p.i===4&&stopped)?'MP':k==4&&p.u<100?Math.floor(p.u)+'%':''
 o.style.background='conic-gradient(#07081aec '+(cd?360*cd/cfg[3]:360)+'deg,#0a071333 0)'}
 $('perf').textContent=fps+' FPS　'+(local?'Offline':ping+' ms')
 $('matchinfo').hidden=!keys.Tab

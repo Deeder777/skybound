@@ -195,7 +195,7 @@ function feedback(q,strength,finish){if(q.distanceTo(P)>32)return;stop=Math.max(
 function heave(p){debris(p.clone(),5,'stone',V(0,.6,0),17);plume(p.clone(),0x2a2433,4,1.7)}
 // ---- casts
 const at=(p,y=0)=>V(p.x,(p.y||0)+y,p.z),flat3=t=>V(Math.sin(t),0,Math.cos(t))
-let trails=[[],[]],hidden=[0,0],swings=[1,1]
+let trails=[[],[],[],[]],hidden=[0,0,0,0],swings=[1,1,1,1]
 function cast(e,tip){
 let alt=e.k==3,a=active={i:e.i,right:e.k==1||alt,c:palette[e.i],power:e.w,combo:e.n,dir:flat3(e.t),origin:tip,goal:V(e.ax,(e.ay||0)+.02,e.az),p:at(e)}
 let {i,c,dir}=a,p=a.p,o=a.origin.clone(),b=a.goal.clone(),high=b.clone();high.y=(e.ay||0)+(e.l?1.35:1);cue(a,'release',o)
@@ -245,7 +245,7 @@ if(e.k===4){awaken(e);break}
 if(e.k===2){pulse(p,gold,3);cue({i:4},'full',p);break}
 cast(e,tip(e.id));break
 case 'burst':pulse(p,c,e.n);if(e.kind=='ember'){plume(p.clone(),0x322533,3);impact({i:5,dir:flat3(e.t)},p,'ground',e.w)}else if(e.kind=='rend'){flareAt(p.clone().add(V(0,1.2,0)),7,3.2,.34);spark(p.clone().add(up),c,26,6);impact({i:7,dir:flat3(e.t)},p,'ground',.54)}else if(e.g)ground(p,e.i,e.w,flat3(e.t));else if(e.kind=='fire')flareAt(p.clone().add(up),5,3);if(e.i===5&&e.w>=1)heave(p);break
-case 'hit':{let d=flat3(e.t),q=p.clone().add(V(0,1.36,0)).addScaledVector(d,-.61);if(e.n+e.absorb>=9.5){impact({i:e.i,c,dir:d,origin:tip(1-e.id)},q,'enemy',e.w);feedback(q,e.w,e.dead)}else spark(q,c,5,3);break}
+case 'hit':{let d=flat3(e.t),q=p.clone().add(V(0,1.36,0)).addScaledVector(d,-.61);if(e.n+e.absorb>=9.5){impact({i:e.i,c,dir:d,origin:tip(e.from??1-e.id)},q,'enemy',e.w);feedback(q,e.w,e.dead)}else spark(q,c,5,3);break}
 case 'impact':impact({i:e.i,dir:flat3(e.t)},p,e.kind,e.w);break
 case 'struggle':spark(p.clone().add(up),'#ffffff',5,3,.05);break
 case 'escape':cue({i:9},'impact',p);cue({i:1},'release',p);pulse(p,'#ffffff',4);energy(p.clone().add(up),c,2.4);debris(p.clone().add(up),9,'glass',V(0,1,0),16);if(e.id==me)lens=.5;break
@@ -286,7 +286,7 @@ for(let v of live.values())v.used=false
 let pulseNow=sim>timer;if(pulseNow)timer=sim+.066
 let frozen=render.some(p=>p.buff.stun)
 for(let p of render){
-let id=p.id,q=render[1-id],b=p.buff,pos=at(p),core=at(p,1),h=heroes[id],key=id+':',face=flat3(p.yaw)
+let id=p.id,q=p.puppet?render[p.puppet.v]:render.find(o=>o.team!=p.team&&o.buff.stun&&o.stunBy==id)||render.find(o=>o.team!=p.team)||p,b=p.buff,pos=at(p),core=at(p,1),h=heroes[id],key=id+':',face=flat3(p.yaw)
 trails[id].push(core.clone());if(trails[id].length>240)trails[id].shift()
 if(p.pending||p.charge){let tipP=h.tip(),c=palette[p.i];light.position.copy(tipP);light.color.set(c);light.intensity=opts.flash*(2+(p.charge||0)*16)
 if(pulseNow){for(let j=0;j<5;j++){let k=particles[cursor++%420],v=V(rand()-.5,rand()-.5,rand()-.5).multiplyScalar(p.charge>=1?3:1.6);k.gateSpark=false;k.p.copy(tipP).add(v);k.v.copy(v).multiplyScalar(-4.3);k.v.y+=.63;k.t=k.d=.234;k.size=p.charge>=1?.093:.048;k.c.set(c)}}
@@ -333,10 +333,10 @@ if(!master)return;let now=audio.currentTime,on=new Set()
 worldLP.frequency.setTargetAtTime(frozen?410:17300,now,.116);worldGain.gain.setTargetAtTime(frozen?.135:1,now,.09)
 let sustain=(n,i,p,vol,speed=1)=>{on.add(n);let o=tails.get(n);if(!o){o=voice(i,'loop',p,.0001,1.26,speed,0,true,8000);if(!o)return;tails.set(n,o)}o.gain.gain.setTargetAtTime(vol,now,.073);panVoice(o,p,frozen&&i!=4?.52:1)}
 if(s.phase=='fight')for(let p of render){let b=p.buff,k=p.id,q=at(p,1)
-if(p.charge)sustain('charge'+k,2,q,.09+p.charge*.28,.86+p.charge*.58);if(p.storm)sustain('roar'+k,1,V(p.storm.x,1,p.storm.z),.44,.62);if(b.fly)sustain('fly'+k,1,q,.15,.96);if(b.armor)sustain('armor'+k,2,q,.046,.65);if(p.puppet)sustain('str'+k,8,at(render[1-k]),.119);if(b.volt)sustain('volt'+k,6,q,.109);if(b.fate)sustain('fate'+k,8,q,.048,.61);if(b.null)sustain('null'+k,0,q,.105,.58);p.gates.forEach((g,j)=>sustain('gate'+k+j,7,V(g.x,1,g.z),.092))}
+if(p.charge)sustain('charge'+k,2,q,.09+p.charge*.28,.86+p.charge*.58);if(p.storm)sustain('roar'+k,1,V(p.storm.x,1,p.storm.z),.44,.62);if(b.fly)sustain('fly'+k,1,q,.15,.96);if(b.armor)sustain('armor'+k,2,q,.046,.65);if(p.puppet)sustain('str'+k,8,at(render[p.puppet.v]),.119);if(b.volt)sustain('volt'+k,6,q,.109);if(b.fate)sustain('fate'+k,8,q,.048,.61);if(b.null)sustain('null'+k,0,q,.105,.58);p.gates.forEach((g,j)=>sustain('gate'+k+j,7,V(g.x,1,g.z),.092))}
 for(let o of s.shots.slice(0,4))sustain('shot'+o.u,o.i,V(o.x,1,o.z),.14,1.53);for(let z of s.zones)if(z.kind=='fire')sustain('fire'+z.u,5,V(z.x,.5,z.z),.22)
 for(let [n,o] of tails)if(!on.has(n)){o.gain.gain.setTargetAtTime(.0001,now,.034);o.src.stop(now+.16);tails.delete(n)}}
-function clear(){for(let e of [...fx])remove(fx,e);for(let v of live.values()){let g=v.o.userData?.ghost;if(g)g.dispose();else if(v.o.material===wardMat)v.o.removeFromParent();else teardown(v.o)}live.clear();for(let l of ghosts.values())for(let g of l){g.busy=false;g.root.removeFromParent()}queue=[];trails=[[],[]];hidden=[0,0];particles.forEach(k=>k.t=-1);pool.count=0;for(let r of rubbleTypes){r.pool.count=0;r.items.forEach(k=>k.t=0)}light.intensity=0;gray=lens=stop=shake=kickClock=rewinding=0;U.gray.value=0;for(let o of tails.values())try{o.src.stop()}catch{}tails.clear()}
+function clear(){for(let e of [...fx])remove(fx,e);for(let v of live.values()){let g=v.o.userData?.ghost;if(g)g.dispose();else if(v.o.material===wardMat)v.o.removeFromParent();else teardown(v.o)}live.clear();for(let l of ghosts.values())for(let g of l){g.busy=false;g.root.removeFromParent()}queue=[];trails=[[],[],[],[]];hidden=[0,0,0,0];particles.forEach(k=>k.t=-1);pool.count=0;for(let r of rubbleTypes){r.pool.count=0;r.items.forEach(k=>k.t=0)}light.intensity=0;gray=lens=stop=shake=kickClock=rewinding=0;U.gray.value=0;for(let o of tails.values())try{o.src.stop()}catch{}tails.clear()}
 // ---- Survival's screen pass: stopped time drains colour, impacts ripple, speed streaks
 let buffer,postCam=new T.OrthographicCamera(-1,1,1,-1,0,1),postScene=new T.Scene()
 const U={src:{value:null},center:{value:new T.Vector2()},intensity:{value:0},tm:filmTime,blur:{value:0},gray:{value:0},prism:{value:0}}
