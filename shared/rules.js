@@ -11,18 +11,23 @@ const roster=[
 ['Silka','Thread','ff78bf','Fate Weaver','Enigmatic puppeteer • Locks down paths / weak under pressure','545998','Needle Dance|Fate Puppet|Thread Trap|Razor Strings|Web of Destiny'],
 ['Lucent','Mirror','a6faff','Mirror Knight','Deceptive courtier • Turns shots back / vulnerable between counters','786777','Refraction|Looking Glass|Crystal Barrage|Mirror Counter|Palace of Reflections'],
 ['Orin','Gravity','b48cff','Weight Sovereign','Calm tyrant • Drags fliers down and pins foes / slow projectiles','768856','Gravity Orb|Crushing Well|||Event Horizon'],
-['Rosalind','Thorn','ff4f7a','Briar Queen','Elegant duelist • Whip reach and rooting thorns / weak at long range','677785','Thorn Lash|Briar Snare|||Crimson Garden'],
-['Mercia','Mercury','c9e4ee','Quicksilver Siren','Fluid trickster • Shell that splashes back / light bursts','578877','Quicksilver Needles|Liquid Shell|||Silver Deluge'],
+['Rosalind','Thorn','ff4f7a','Briar Queen','Elegant duelist, 25 • Whip reach and rooting thorns / weak at long range','677785','Thorn Lash|Briar Snare|||Crimson Garden'],
+['Mercia','Mercury','c9e4ee','Quicksilver Siren','Fluid trickster, 24 • Shell that splashes back / light bursts','578877','Quicksilver Needles|Liquid Shell|||Silver Deluge'],
 ['Garrick','Steel','8fb0ff','Iron Vanguard','Stubborn guardian • Piercing lances and armoured charges / slow to turn','887596','Steel Lance|Iron Charge|||Sword Forest'],
-['Vespera','Poison','9be34c','Plague Witch','Sly alchemist • Poison over time and weakening / little burst','668877','Venom Dart|Miasma|||Plague Bloom']
+['Vespera','Poison','9be34c','Plague Witch','Sly alchemist, 27 • Poison over time and weakening / little burst','668877','Venom Dart|Miasma|||Plague Bloom'],
+['Kasim','Sand','e0b86a','Dune Reaver','Wandering swordsman • Ground waves and quicksand / short burst','778767','Sand Wave|Quicksand|||Desert Tomb'],
+['Celestine','Crystal','bff0ff','Prism Empress','Proud sorceress, 26 • Shard fans and crystal prisons / fragile','667886','Crystal Shards|Prism Prison|||Crystal Cathedral'],
+['Morwen','Blood','ff2a4a','Crimson Countess','Reckless noble, 28 • Heals by wounding, trades life for power / risky','876776','Blood Lance|Crimson Pact|||Sanguine Moon'],
+['Ossian','Bone','e8e0c8','Grave Warden','Grim sentinel • Bone armour that punishes melee / slow','787595','Bone Spear|Ossuary Cage|||Graveyard Rise'],
+['Astrea','Starlight','ffe58a','Star Herald','Radiant idol, 24 • Homing stars and meteors / thin defence','668867','Star Bolt|Meteor Fall|||Supernova']
 ].map(([name,school,color,title,bio,stats,moves])=>({name,school,color:'#'+color,title,bio,stats,moves:moves.split('|')}))
-const windups=[.19,.12,.11,.16,.13,.086,.055,.094,.09,.135,.15,.1,.08,.14,.07]
+const windups=[.19,.12,.11,.16,.13,.086,.055,.094,.09,.135,.15,.1,.08,.14,.07,.11,.1,.09,.14,.1]
 // kit[school][button] = [damage, range, mana, cooldown]. Buttons: 0 left, 1 right, 2 Q, 3 E (Chronis only), 4 awakening
 const kit=roster.map((r,i)=>{
 r.moves=[r.moves[0],r.moves[1],i==4?'Haste':null,i==4?'Rewind':null,r.moves[4]]
 if(i==6)r.moves[0]='Arc Bolt'
-return [[[66,20,35,48,24,25,39,34,20,23,46,32,13,50,18][i],[5.8,19,52,52,14,3.6,52,18,30,35,22,8,30,30,32][i],0,[.51,.4,.14,.79,.7,.305,.34,.5,.34,.53,.62,.46,.5,.68,.45][i]],
-[[52,0,0,55,52,58,0,55,73,0,14,40,40,65,0][i],35,22,[12,11,14,8,14,9,14,8,15,15,12,11,12,12,13][i]],[0,0,0,9],i==4?[0,0,22,9]:null,[0,0,0,0]]})
+return [[[66,20,35,48,24,25,39,34,20,23,46,32,13,50,18,36,13,30,44,32][i],[5.8,19,52,52,14,3.6,52,18,30,35,22,8,30,30,32,24,20,30,30,30][i],0,[.51,.4,.14,.79,.7,.305,.34,.5,.34,.53,.62,.46,.5,.68,.45,.55,.5,.48,.62,.5][i]],
+[[52,0,0,55,52,58,0,55,73,0,14,40,40,65,0,12,35,0,20,70][i],35,22,[12,11,14,8,14,9,14,8,15,15,12,11,12,12,13,12,12,14,13,11][i]],[0,0,0,9],i==4?[0,0,22,9]:null,[0,0,0,0]]})
 const slots=i=>i===4?[0,1,3,2,4]:[0,1,4]
 // Escaping a hold: clicks needed, and the longest a hold can last without one
 const ESCAPE={clicks:8,hold:3,immune:2.5}
@@ -76,11 +81,11 @@ inputs[id]={x:f('x'),z:f('z'),yaw:Number.isFinite(v.yaw)?v.yaw%6.283185307:0,ran
 let p=s.p[id],n=inputs[id].taps-(old.taps??inputs[id].taps);if(n>0)p.clicks=Math.min(4,(p.clicks||0)+n)}
 function emit(type,p,q=p,more){events.push({type,id:p.id,i:p.i,...at(q),y:q.y||0,yaw:p.yaw,...more})}
 // Survival constants, indexed by school.
-const PUSH=[14,1,24,7,1,10,5,19,0,6,4,6,3,16,1],STAGGER=[.24,.04,.23,.28,.29,.17,.68,.24,.12,.16,.2,.18,.1,.3,.06]
+const PUSH=[14,1,24,7,1,10,5,19,0,6,4,6,3,16,1,8,4,6,12,9],STAGGER=[.24,.04,.23,.28,.29,.17,.68,.24,.12,.16,.2,.18,.1,.3,.06,.2,.12,.14,.26,.16]
 function hit(p,q,n,from=p,by=p.i){
 let b=q.buff;if(!n||!q.hp||b.dash||b.veil||q.team==p.team)return false
 let raw=n,strong=Math.min(1,Math.max(.3,raw/86)),t=dist(from,q)<.1?p.yaw:angle(from,q)
-n=Math.round(n*(p.buff.awake?1.14:1)*(p.buff.weak?.75:1)*(s.ai[p.id]?AI[s.ai[p.id]][6]:1)*(b.awake?.89:1)*(b.iron?.6:1))
+n=Math.round(n*(p.buff.awake?1.14:1)*(p.buff.weak?.75:1)*(p.buff.pact?1.35:1)*(s.ai[p.id]?AI[s.ai[p.id]][6]:1)*(b.awake?.89:1)*(b.iron?.6:1))
 let absorb=Math.min(q.shield,n);q.shield-=absorb;n=Math.min(q.hp,n-absorb);q.hp-=n;if(!q.shield)delete b.armor
 let a=s.stats[p.id];a.damage+=n;a.hits++
 if(raw>=10&&!b.iron){q.kx=Math.sin(t)*PUSH[by]*strong;q.kz=Math.cos(t)*PUSH[by]*strong
@@ -176,6 +181,11 @@ case 11:{let o=locked?at(q):dist(p,aim)>20?bound(at(p,20,angle(p,aim))):aim;s.zo
 case 12:b.shell=6;p.shield=90;b.armor=6;p.mshell=1;break // the shell bursts outward when broken or spent
 case 13:b.iron=4;p.rush={left:.34,t,hit:[]};b.veil=Math.max(b.veil||0,.1);break
 case 14:{let o=dist(p,aim)>24?bound(at(p,24,angle(p,aim))):aim;s.zones.push({u:++s.uid,x:o.x,z:o.z,size:4.5,delay:.2,kind:'miasma',count:10,gap:.5,n:0,id:p.id,i:14,w:.3});break}
+case 15:{let o=dist(p,aim)>24?bound(at(p,24,angle(p,aim))):aim;s.zones.push({u:++s.uid,x:o.x,z:o.z,size:4.5,delay:.25,kind:'quicksand',count:8,gap:.5,n:12,id:p.id,i:15,w:.3});break} // drags foes to its centre
+case 16:{let o=locked?at(q):dist(p,aim)>20?bound(at(p,20,angle(p,aim))):aim;s.zones.push({u:++s.uid,x:o.x,z:o.z,size:2.4,delay:.15,kind:'prism',count:1,n:35,id:p.id,i:16,w:.6,root:1.5});break}
+case 17:p.hp=Math.max(1,p.hp-80);b.pact=6;emit('pact',p);break // pay in blood for power and lifesteal
+case 18:b.cage=5;b.armor=5;p.shield=100;p.cageT=0;break
+case 19:{let o=dist(p,aim)>28?bound(at(p,28,angle(p,aim))):aim;s.zones.push({u:++s.uid,x:o.x,z:o.z,sx:p.x,sz:p.z,size:3.8,delay:.7,kind:'meteor',count:1,n:70,id:p.id,i:19,w:1});break}
 }return}
 function rift(t){s.shots.push({u:++s.uid,...at(p),ox:p.x,oz:p.z,l:0,id:p.id,i,c:p.casts,t,y:p.y,kind:'rift',n:k?55:48,delay:0})}
 function missile(n,speed,o={}){
@@ -209,6 +219,11 @@ for(let q of foes(p)){let old=hist[q.id].at(-1-(u.lag||0))||q;if(q.hp&&(near(q)|
 case 12:for(let j of [-1,0,1])missile(13,46,{turn:j*.05,kind:'drop',width:1.05,ttl:.75});break
 case 13:missile(50,46,{kind:'lance',width:1.55,ttl:.7,more:{pierce:1}});break
 case 14:missile(18,42,{kind:'dart',width:1.15,ttl:.85,more:{venom:12}});break
+case 15:s.shots.push({u:++s.uid,...at(p),ox:p.x,oz:p.z,l:0,id:p.id,i,c:p.casts,t,y:p.y,kind:'dune',n:36,delay:0,spd:30,len:24,band:2.4});break // a sand wave along the ground
+case 16:for(let j of [-2,-1,0,1,2])missile(13,46,{turn:j*.065,kind:'shard',width:1.1,ttl:.6});break
+case 17:missile(30,44,{kind:'blood',width:1.15,ttl:.8,more:{leech:.35}});break
+case 18:missile(44,36,{kind:'bone',width:1.3,ttl:.9});break
+case 19:missile(32,36,{kind:'star',width:1.35,ttl:1.4,more:{home:q.hp&&dist(p,q)<34?q.id:null}});break
 }}
 // R at 100%: the awakening plus each knight's signature mega skill
 function ultimate(p,u){
@@ -232,6 +247,12 @@ for(let j=0;j<spots.length;j++){let o=bound(spots[j]);s.zones.push({u:++s.uid,..
 case 12:for(let j=0;j<22;j++){let a=j*2.4,r=Math.sqrt(j/22)*7,o=bound({x:aim.x+Math.sin(a)*r,z:aim.z+Math.cos(a)*r});s.zones.push({u:++s.uid,...o,size:1.7,delay:.3+j*.07,kind:'drop',count:1,n:17,id:p.id,i:12,w:.4})}break // Silver Deluge
 case 13:{let c=p.casts=(p.casts||0)+1;for(let j=0;j<9;j++){let o=bound(at(p,2.5+j*2.2,p.yaw));s.zones.push({u:++s.uid,...o,size:2.3,delay:.2+j*.08,kind:'blade',count:1,n:140,id:p.id,i:13,w:1,tag:'f'+p.id+':'+c,yaw:p.yaw})}break} // Sword Forest: each foe is struck once
 case 14:s.zones.push({u:++s.uid,...at(p),size:18,delay:.1,kind:'bloom',count:1,n:0,id:p.id,i:14,w:1});for(let q of near(18)){hit(p,q,30);q.poison={left:4,dps:40,id:p.id,t:0}}break // Plague Bloom
+case 15:p.hole={x:aim.x,z:aim.z,left:1.6,sand:1};break // Desert Tomb: a sand vortex that buries its catch
+case 16:{let c=p.casts=(p.casts||0)+1,spots=[...near(11).map(q=>at(q)),...[0,1,2,3,4,5,6,7].map(j=>({x:p.x+Math.sin(j*Math.PI/4)*5,z:p.z+Math.cos(j*Math.PI/4)*5}))]
+for(let j=0;j<spots.length;j++)s.zones.push({u:++s.uid,...bound(spots[j]),size:2.6,delay:.3+j*.05,kind:'prism',count:1,n:120,id:p.id,i:16,w:.9,root:1,tag:'c'+p.id+':'+c});break} // Crystal Cathedral
+case 17:{s.zones.push({u:++s.uid,...at(p),size:16,delay:.1,kind:'moon',count:1,n:0,id:p.id,i:17,w:1});let got=0;for(let q of near(16)){let h=q.hp;hit(p,q,110);got+=h-q.hp}p.hp=Math.min(1000,p.hp+Math.round(got*.5));break} // Sanguine Moon
+case 18:{let c=p.casts=(p.casts||0)+1;for(let ring=1;ring<=3;ring++)for(let j=0;j<6*ring;j++){let a=j*2*Math.PI/(6*ring);s.zones.push({u:++s.uid,...bound({x:p.x+Math.sin(a)*4*ring,z:p.z+Math.cos(a)*4*ring}),size:2.6,delay:.15+ring*.22,kind:'bones',count:1,n:130,id:p.id,i:18,w:.8,tag:'b'+p.id+':'+c})}break} // Graveyard Rise
+case 19:b.fly=3;p.vy=6;area(p,p,9,130,{power:1});for(let j=0;j<12;j++){let t=j*Math.PI/6;s.shots.push({u:++s.uid,...at(p),y:p.y+1.35,vx:Math.sin(t)*30,vy:0,vz:Math.cos(t)*30,id:p.id,i:19,t,width:1.4,ttl:1,kind:'star',n:24,w:.6})}break // Supernova
 case 9:reflect(p,40);b.copies=8;for(let j=0;j<12;j++){let t=j*Math.PI/6;s.shots.push({u:++s.uid,...at(p),y:p.y+1.35,vx:Math.sin(t)*31,vy:0,vz:Math.cos(t)*31,id:p.id,i:9,t,width:1.5,ttl:1.2,kind:'glass',n:60,w:.6})}break // Palace of Reflections
 }}
 function fling(p,q){
@@ -257,10 +278,11 @@ if(!q.hp)delete p.puppet
 else if(u.hold2&&(p.puppet.left-=dt)>0){let v=Math.min(1,dt*8);q.x+=(aim.x-q.x)*v;q.z+=(aim.z-q.z)*v;q.y=1.5;q.vy=0;q.held=.1;bound(q)}
 else fling(p,q)}
 if(p.ult&&(p.ult-=dt)<=0){delete p.ult;ultimate(p,u)}
+if(b.cage){p.cageT=(p.cageT||0)+dt;if(p.cageT>=.5){p.cageT-=.5;for(let q of foes(p))if(q.hp&&dist(p,q)<2.6)hit(p,q,20,p)}}
 if(p.mshell&&(!p.shield||!b.shell)){delete p.mshell;delete b.shell;delete b.armor;p.shield=0;area(p,p,4.2,40,{power:.6})}
 if(p.rush){let r=p.rush;r.left-=dt;sweep(p,r.t,30*dt,.32);for(let q of foes(p))if(q.hp&&!r.hit.includes(q.id)&&dist(p,q)<1.9&&Math.abs(q.y-p.y)<2.4){r.hit.push(q.id);hit(p,q,65)}if(r.left<=0)delete p.rush}
-if(p.hole){let h=p.hole;h.left-=dt;for(let q of foes(p))if(q.hp&&!q.buff.free&&!q.buff.veil&&dist(q,h)<13){let g=1-Math.exp(-dt*2.2);q.x+=(h.x-q.x)*g;q.z+=(h.z-q.z)*g;q.buff.ground=.2;bound(q)}
-if(h.left<=0){delete p.hole;area(p,h,5.5,150,{power:1,show:false});emit('burst',p,h,{n:6,i:10,w:1,t:p.yaw,kind:'hole',g:1})}}
+if(p.hole){let h=p.hole;h.left-=dt;for(let q of foes(p))if(q.hp&&!q.buff.free&&!q.buff.veil&&dist(q,h)<13){let g=1-Math.exp(-dt*2.2);q.x+=(h.x-q.x)*g;q.z+=(h.z-q.z)*g;q.buff.ground=.2;if(h.sand)q.buff.slow=.3;bound(q)}
+if(h.left<=0){delete p.hole;area(p,h,5.5,h.sand?140:150,{power:1,show:false});emit('burst',p,h,{n:6,i:p.i,w:1,t:p.yaw,kind:h.sand?'tomb':'hole',g:1})}}
 if(p.collapse){let c=p.collapse;if((c.left-=dt)<=0)delete p.collapse;else for(let q of foes(p))if(q.hp&&!q.buff.free&&!q.buff.veil&&dist(q,c)<11&&dist(q,c)>.8){let g=1-Math.exp(-dt*3);q.x+=(c.x-q.x)*g;q.z+=(c.z-q.z)*g;bound(q)}}
 if(b.null)dispel(p,6)
 if(b.cut)dispel(p,6,p,true)
@@ -310,14 +332,15 @@ cast(p,key,u);u.cast=null;animateCast(p,u);channels(p,u)
 s.shots=s.shots.filter(o=>{
 let p=s.p[o.id],them=foes(p)
 if(p.buff.stun)return true                          // stopped time also holds the rival's magic in the air
-if(o.kind=='rift'){                                 // a crescent crossing 52 m in .57 s
-let vx=Math.sin(o.t),vz=Math.cos(o.t),r=o.l+52/.57*dt,meet=(e,w)=>{let x=e.x-o.ox,z=e.z-o.oz,l=x*vx+z*vz;return l>=o.l&&l<=r+1&&Math.abs(x*vz-z*vx)<w}
-for(let q of them)if(q.cut!=o.id+':'+o.c&&meet(q,3)&&hit(p,q,o.n,{x:o.ox,z:o.oz}))q.cut=o.id+':'+o.c
-for(let b of s.blocks)if(b.hp&&meet(b,4.1))crush(b,p,o.t)
-o.l=r;o.x=o.ox+vx*r;o.z=o.oz+vz*r;return r<52&&Math.hypot(o.x,o.z)<34}
+if(o.kind=='rift'||o.kind=='dune'){                 // a crescent crossing 52 m in .57 s; sand waves are slower and shorter
+let vx=Math.sin(o.t),vz=Math.cos(o.t),r=o.l+(o.spd||52/.57)*dt,meet=(e,w)=>{let x=e.x-o.ox,z=e.z-o.oz,l=x*vx+z*vz;return l>=o.l&&l<=r+1&&Math.abs(x*vz-z*vx)<w}
+for(let q of them)if(q.cut!=o.id+':'+o.c&&meet(q,o.band||3)&&hit(p,q,o.n,{x:o.ox,z:o.oz}))q.cut=o.id+':'+o.c
+if(o.kind=='rift')for(let b of s.blocks)if(b.hp&&meet(b,4.1))crush(b,p,o.t)
+o.l=r;o.x=o.ox+vx*r;o.z=o.oz+vz*r;return r<(o.len||52)&&Math.hypot(o.x,o.z)<34}
 o.lock=(o.lock||0)-dt;if((o.ttl-=dt)<=0)return false
 if(o.kind=='hand'){if(!o.back&&(o.far-=34*dt)<=0)o.back=1
 if(o.back){let y=p.y+1.35,d=Math.hypot(p.x-o.x,y-o.y,p.z-o.z);if(d<1)return false;o.vx=(p.x-o.x)/d*40;o.vy=(y-o.y)/d*40;o.vz=(p.z-o.z)/d*40;o.t=Math.atan2(o.vx,o.vz)}}
+if(o.home!=null){let q=s.p[o.home];if(q&&q.hp){let v=Math.hypot(o.vx,o.vy,o.vz),d={x:q.x-o.x,y:q.y+1.35-o.y,z:q.z-o.z},l=Math.hypot(d.x,d.y,d.z)||1,k=Math.min(1,dt*4.2);o.vx+=(d.x/l*v-o.vx)*k;o.vy+=(d.y/l*v-o.vy)*k;o.vz+=(d.z/l*v-o.vz)*k;let m=Math.hypot(o.vx,o.vy,o.vz)||1;o.vx*=v/m;o.vy*=v/m;o.vz*=v/m;o.t=Math.atan2(o.vx,o.vz)}}
 let steps=Math.max(1,Math.ceil(Math.hypot(o.vx,o.vy,o.vz)*dt/.25))
 step:for(let j=0;j<steps;j++){
 o.x+=o.vx*dt/steps;o.y+=o.vy*dt/steps;o.z+=o.vz*dt/steps
@@ -338,12 +361,13 @@ if(o.pierce){if(!(o.hits||[]).includes(q.id)){o.hits=[...(o.hits||[]),q.id];hit(
 let landed=hit(p,q,o.n,{x:o.x-Math.sin(t)*2,z:o.z-Math.cos(t)*2},o.i)
 if(landed&&o.grav){q.buff.ground=1.2;q.buff.slow=Math.max(q.buff.slow||0,1)}
 if(landed&&o.venom)q.poison={left:4,dps:Math.min(24,(q.poison?.dps||0)+o.venom),id:p.id,t:q.poison?.t||0}
+if(landed&&o.leech)p.hp=Math.min(1000,p.hp+Math.round(o.n*o.leech*(p.buff.pact?1.7:1)))
 if(landed&&o.chain)for(let b of s.blocks)if(b.hp&&dist(b,q)<11){emit('arc',p,b,{sx:q.x,sz:q.z});if((b.hp-=28)<=0){b.hp=1;crush(b,p,t)}}
 return false}}}
 return true})
 s.zones=s.zones.filter(o=>{
 let p=s.p[o.id]
-if(o.kind=='well'||o.kind=='miasma')for(let q of foes(p))if(q.hp&&dist(o,q)<o.size&&o.delay<.25+1e-6){if(o.kind=='well'){q.buff.ground=.2;q.buff.slow=.2}else{q.buff.weak=.3;if(!q.poison||q.poison.dps<14)q.poison={left:1.5,dps:14,id:p.id,t:q.poison?.t||0};else q.poison.left=Math.max(q.poison.left,1.5)}}
+if(o.kind=='well'||o.kind=='miasma'||o.kind=='quicksand')for(let q of foes(p))if(q.hp&&dist(o,q)<o.size&&o.delay<.25+1e-6){if(o.kind=='quicksand'){q.buff.slow=.2;q.buff.ground=.2;if(!q.buff.free&&dist(o,q)>.6){let g=1-Math.exp(-dt*1.4);q.x+=(o.x-q.x)*g;q.z+=(o.z-q.z)*g}}else if(o.kind=='well'){q.buff.ground=.2;q.buff.slow=.2}else{q.buff.weak=.3;if(!q.poison||q.poison.dps<14)q.poison={left:1.5,dps:14,id:p.id,t:q.poison?.t||0};else q.poison.left=Math.max(q.poison.left,1.5)}}
 if((o.delay-=dt)>0)return true
 if(o.kind=='strike')emit('arc',p,o,{sx:o.x,sy:16,sz:o.z})
 for(let q of foes(p))if(dist(o,q)<o.size&&(!o.tag||q.cut!=o.tag)&&hit(p,q,o.n,o,o.i)){if(o.tag)q.cut=o.tag;if(o.root&&!q.buff.free){q.buff.web=Math.max(q.buff.web||0,o.root);emit('snare',p,q)}}

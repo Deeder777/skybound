@@ -2,11 +2,12 @@
 // Shared by the Arena, the gallery and Survival.
 const Heroes=(()=>{
 const T=THREE,{sin,cos,PI,min,max,abs,exp}=Math,tau=PI*2,V=(...a)=>new T.Vector3(...a)
-const NAMES=['kael','aeris','neris','nox','chronis','ignis','volt','lyra','silka','lucent','orin','rosalind','mercia','garrick','vespera']
-const GLOW=['#ff2f58','#5cffc5','#44caff','#a85cff','#ffd24a','#ff6a24','#ffee4a','#8f84ff','#ff62b4','#9ff4ff','#b48cff','#ff4f7a','#9ff6ff','#6fa0ff','#9be34c']
-const SIZE=[1.17,1.17,1.2,1.22,1.21,1.18,1.12,1.14,1.19,1.21,1.23,1.2,1.19,1.25,1.2]
-// newer knights borrow the body language of an existing one: Orin Chronis, Rosalind Nox, Mercia Silka, Garrick Neris, Vespera Lyra
-const LIKE=i=>i<10?i:[4,3,8,2,7][i-10]
+const NAMES=['kael','aeris','neris','nox','chronis','ignis','volt','lyra','silka','lucent','orin','rosalind','mercia','garrick','vespera','kasim','celestine','morwen','ossian','astrea']
+const GLOW=['#ff2f58','#5cffc5','#44caff','#a85cff','#ffd24a','#ff6a24','#ffee4a','#8f84ff','#ff62b4','#9ff4ff','#b48cff','#ff4f7a','#9ff6ff','#6fa0ff','#9be34c','#ffd27a','#bff0ff','#ff2a4a','#6affd0','#fff1a0']
+const SIZE=[1.17,1.17,1.2,1.22,1.21,1.18,1.12,1.14,1.19,1.21,1.23,1.2,1.19,1.25,1.2,1.22,1.2,1.21,1.24,1.18]
+// newer knights borrow the body language of an existing one: Orin Chronis, Rosalind Nox, Mercia Silka, Garrick Neris, Vespera Lyra,
+// Kasim Nox, Celestine Lyra, Morwen Silka, Ossian Neris, Astrea Aeris
+const LIKE=i=>i<10?i:[4,3,8,2,7,3,7,8,2,1][i-10]
 const clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=x=>(x=clamp(x))*x*(3-2*x)
 const here=document.currentScript?.src.replace(/[^/]*$/,'')??'client/',ASSET=here+'../assets/'
 const gltf=[],pending=[],raw={};let clothTex,clothReady

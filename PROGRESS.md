@@ -1,5 +1,11 @@
 # Build notes, 18 December 2026
 
+## Knights 16-20
+- Kasim (Sand), Celestine (Crystal), Morwen (Blood), Ossian (Bone), Astrea (Starlight). Recipes in art-source/heroes5.py; sigils in the second row of emblems2.png.
+- New mechanics: ground waves with their own speed and reach, quicksand pull, homing shots, lifesteal, an HP-for-power pact, a thorns aura.
+- The women (Rosalind, Vespera, Celestine, Morwen, Astrea) have sweetheart necklines (neckline() and bodice() in heroes4.py) and stated adult ages.
+- Animation borrowed from Nox, Lyra, Silka, Neris and Aeris. All-AI round robin: new knights 10-55%.
+
 ## Knights 11-15
 - Orin (Gravity), Rosalind (Thorn), Mercia (Mercury), Garrick (Steel), Vespera (Poison): Arena only for now. Recipes in art-source/heroes4.py; sigils in art-source/emblems2.png, placed in the shared cloth atlas at 1024,1152 (128 px cells) because the white sample at UV .515 must stay clear.
 - Body controls hips and waist added to the Figure (wear.py). The women use bust 1.3-1.4, waist .85-.86, hips 1.13, with fitted bodices.

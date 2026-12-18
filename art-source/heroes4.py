@@ -2,6 +2,14 @@ from tailor import *
 from heroes2 import rigplus
 import paint
 # Knights 11-15. The women are adults with fuller figures and fitted outfits; nothing is revealing beyond the existing cast.
+def neckline(f,h=.77,rise=.15,w=.1):
+    front=f.b('C_Chest')[2]
+    return lambda P,_:np.where(P[:,2]>front-.02,f.y(h+rise*np.clip(np.abs(P[:,0])/w,0,1)**1.4)-P[:,1],1.)
+def bodice(f,c,h=.77,rise=.15,ref=None):
+    def top_(u):a=abs(((u*360+180)%360)-180);return h+.01+rise*min(1,a/38)**1.4 if a<90 else .93
+    return f.wrap('torso',lambda u:.5,top_,0,360,off=.006,nu=72,nv=12,c=c,a=1.,t=.003,ref=ref)
+def choker(f,c,stone):
+    n=f.b('C_Neck');return [torus(.058,.006,32,6,c,.75).rot('x',pi/2).scale(1,1,.9).move(n[0],n[1]-.012,n[2]+.004).bone('J_Bip_C_Neck'),gem(.009,.014,.008,stone).move(n[0],n[1]-.03,n[2]+.056).bone('J_Bip_C_Neck')]
 GIRL=dict(bust=1.38,hips=1.13,waist=.86,head=.97,torso=(.96,.98),legs=1.04)
 def vine(f,z,t0,t1,c,thorn,r=.047,turns=3.2,bone=None):
     """a thorned vine spiralling round an arm"""
@@ -42,14 +50,14 @@ def orin():
     props(f,i,sc,'#1e182c',sv,gl,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.1,'MTH_Fun':.15}))
 def rosalind():
     i=11;f=Figure('f',dict(GIRL));cr,dp,lf,g,rs='#9c1030','#33081a','#2f5a2a','#e8c070','#ff4f7a'
-    t=top(f,cr,sleeves=False,low=.1);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.86))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
-    f.add(f.wrap('torso',.5,.93,0,360,off=.006,nu=56,nv=10,c=cr,a=1.,t=.003,ref=t))
+    t=top(f,cr,sleeves=False,low=.1,cut=neckline(f));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
+    f.add(bodice(f,cr,ref=t),choker(f,dp,rs))
     f.add(corset(f,dp,g,.1,.64,t,point=.1,lace=rs,off=.012),belt(f,.1,dp,g,.04,stone=rs,ref=t,big=.8,off=.022))
     # long gown with a thigh-high side slit
     f.add(coat(f,cr,lambda u:.98-.62*exp(-((u-.22)/.07)**2)+.02*sin(u*31),g,lining=lf,open_=0,flare=.2,h=.11,folds=9,amp=.02,cols=11,rows=5,ref=t,band=(.93,),hem=(.95,dp)))
     f.add(shorts(f,dp,.26))
     f.add(stockings(f,'#1c0a12',.44,rs),boots(f,dp,1.4,g,sole='#12040a',heel=.05,c2=cr))
-    f.add(collar(f,dp,g,.035,10,.006,lining=cr),drop(f,g,rs,.018,.045))
+    f.add(drop(f,g,rs,.018,.045))
     for z in 'LR':
         f.add(glove(f,z,dp,1.,1.08),f.wrap('arm'+z,1.06,1.1,off=.008,nu=28,nv=1,c=g,a=.5,t=.004),vine(f,z,1.15,1.85,lf,'#7aa04a'))
         s=1 if z=='L' else -1;f.add(rose(rs,'#ffd1dc',.024).move(*(f.arm(z,1.08)+[0,.03,.03])).bone(f'J_Bip_{z}_LowerArm'))
@@ -126,12 +134,12 @@ def garrick():
     props(f,i,sp,dk,g,'#6fa0ff',extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.0,'MTH_Fun':.1}))
 def vespera():
     i=14;f=Figure('f',dict(GIRL,bust=1.42,waist=.85));pu,vi,gr,bk,g='#2a1438','#6a2a8a','#9be34c','#140a18','#cfae5a'
-    t=top(f,vi,sleeves=False,low=.1);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.86))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
-    f.add(f.wrap('torso',.5,.93,0,360,off=.006,nu=56,nv=10,c=vi,a=1.,t=.003,ref=t))
+    t=top(f,vi,sleeves=False,low=.1,cut=neckline(f,.76));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
+    f.add(bodice(f,vi,.76,ref=t),choker(f,bk,gr))
     f.add(corset(f,bk,g,.08,.6,t,point=.08,lace=gr,off=.012),belt(f,.08,bk,g,.04,stone=gr,ref=t,big=.8,off=.022))
     f.add(coat(f,pu,lambda u:.36+.05*abs(sin(u*tau*5)),g,lining=gr,open_=0,flare=.24,h=.1,folds=8,amp=.02,cols=10,rows=3,ref=t))
     f.add(coat(f,bk,lambda u:.92-.5*exp(-((u-.5)/.22)**2)*0+.03*sin(u*23),g,lining=vi,open_=64,flare=.22,h=.13,folds=8,amp=.02,cols=10,rows=5,ref=t,off=.026,first=12,hem=(.95,gr)))
-    f.add(shorts(f,bk,.26),stockings(f,bk,.46,gr),boots(f,pu,1.3,g,sole='#0c0610',heel=.055,c2=vi),collar(f,bk,g,.05,14,.008,lining=gr))
+    f.add(shorts(f,bk,.26),stockings(f,bk,.46,gr),boots(f,pu,1.3,g,sole='#0c0610',heel=.055,c2=vi))
     # vials on the belt
     for k in range(5):a=-60+30*k;f.add(f.attach(join(tube([(0,-.03,0),(0,.025,0)],.011,8,3,'#c8ffd0',0.),ball(.012,8,gr,0.).move(0,-.01,0),tube([(0,.025,0),(0,.035,0)],.006,6,2,g,.5)),'torso',.06,a,.035,ref=t))
     for z in 'LR':f.add(glove(f,z,bk,1.,1.1),f.wrap('arm'+z,1.08,1.12,off=.008,nu=28,nv=1,c=gr,a=.25,t=.004))

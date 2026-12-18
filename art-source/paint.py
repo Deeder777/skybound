@@ -116,7 +116,7 @@ def emblem(i,size,c,a=.5):
     m=grid(6,6,lambda u,v:((u-.5)*size,(.5-v)*size,0));m.UV=m.UV*[w,h]+[x,y];
     if m.normals()[0][2]<0:m.flip()
     return m.color(c,a)
-HERO=['kael','aeris','neris','nox','chronis','ignis','volt','lyra','silka','lucent','orin','rosalind','mercia','garrick','vespera']
+HERO=['kael','aeris','neris','nox','chronis','ignis','volt','lyra','silka','lucent','orin','rosalind','mercia','garrick','vespera','kasim','celestine','morwen','ossian','astrea']
 def finish(f,i,atlas,faceparts,out='/home/claude/art/out/'):
     os.makedirs(out,exist_ok=True)
     fo,ft=faceparts
