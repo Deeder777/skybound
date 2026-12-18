@@ -60,7 +60,7 @@ const PUSH=[14,1,24,7,1,10,5,19,0,6],STAGGER=[.24,.04,.23,.28,.29,.17,.68,.24,.1
 function hit(p,q,n,from=p,by=p.i){
 let b=q.buff;if(!n||!q.hp||b.dash||b.veil)return false
 let raw=n,strong=Math.min(1,Math.max(.3,raw/86)),t=dist(from,q)<.1?p.yaw:angle(from,q)
-n=Math.round(n*(p.buff.awake?1.14:1)*(b.awake?.89:1))
+n=Math.round(n*(p.buff.awake?1.14:1)*(s.bot&&p.id?AI[s.bot][6]:1)*(b.awake?.89:1))
 let absorb=Math.min(q.shield,n);q.shield-=absorb;n=Math.min(q.hp,n-absorb);q.hp-=n;if(!q.shield)delete b.armor
 let a=s.stats[p.id];a.damage+=n;a.hits++
 if(raw>=10){q.kx=Math.sin(t)*PUSH[by]*strong;q.kz=Math.cos(t)*PUSH[by]*strong
@@ -206,16 +206,18 @@ else if(!p.pending){p.wind=0;p.out=0}
 if(p.puppet||p.storm)p.out=.85+.11*Math.sin(s.elapsed*7)
 }
 function end(id,final=false){s.winner=id;if(final)s.score[id]=3;else s.score[id]++;phase(s.score[id]>=3?'result':'win',3)}
+// AI levels 1-4 (Easy, Normal, Hard, Expert): [think delay s, aim error rad, share of time attacking, special chance, dodge chance, awakening chance, damage]
+const AI=[,[.85,1.15,.32,.2,0,.15,.5],[.55,.6,.6,.55,.1,.6,.78],[.38,.32,.75,.8,.3,.9,.82],[.166,.058,1,1,.8,1,1]]
 function think(){
 let p=s.p[1],q=s.p[0],d=dist(p,q),t=angle(p,q),level=s.bot
 if((ai-=dt)>0)return
-ai=.59-level*.106;let close=[0,5].includes(p.i),danger=s.shots.some(o=>!o.id&&dist(o,p)<6)||s.zones.some(o=>!o.id&&dist(o,p)<o.size)
+let [wait,aim,busy,spec,dodge,awake]=AI[level];ai=wait;let close=[0,5].includes(p.i),danger=s.shots.some(o=>!o.id&&dist(o,p)<6)||s.zones.some(o=>!o.id&&dist(o,p)<o.size)
 let dir=t+(d>(close?3:12)?.17:d<(close?1:6)?3.14:Math.sin(s.elapsed*2)>0?1.6:-1.6)
-let hold=p.i===2?s.elapsed%1.6<1.15:1,hold2=!!(p.storm||p.puppet)||s.elapsed%4<3.2
-let special=!p.cd[1]&&p.mp>=kit[p.i][1][2]&&(p.i!==7||d<12)&&(p.i!==4||!q.buff.free)
+let on=s.elapsed%3<3*busy,hold=on&&(p.i===2?s.elapsed%1.6<1.15:1),hold2=!!(p.storm||p.puppet)||s.elapsed%4<3.2
+let special=Math.random()<spec&&!p.cd[1]&&p.mp>=kit[p.i][1][2]&&(p.i!==7||d<12)&&(p.i!==4||!q.buff.free)
 if(p.i===4&&q.buff.stun&&q.buff.stun<1.6)special=true
-let k=p.u===100?4:danger&&Math.random()<level*.2&&!p.cd[5]?5:special?1:p.i===4&&p.hp<600&&!p.cd[3]?3:p.i===4&&!p.cd[2]?2:0
-input(1,{yaw:t+(Math.random()-.5)*(.43-level*.093),range:d,x:Math.sin(dir),z:Math.cos(dir),cast:k,hold,hold2,up:!!p.buff.fly&&p.y<3})}
+let k=p.u===100&&Math.random()<awake?4:danger&&Math.random()<dodge&&!p.cd[5]?5:special?1:p.i===4&&p.hp<600&&!p.cd[3]?3:p.i===4&&!p.cd[2]?2:0
+input(1,{yaw:t+(Math.random()-.5)*aim,range:d,x:Math.sin(dir),z:Math.cos(dir),cast:k,hold,hold2,up:!!p.buff.fly&&p.y<3})}
 function tick(){
 if(s.phase=='result'||s.pause)return
 s.seq++;s.elapsed+=dt;s.left-=dt

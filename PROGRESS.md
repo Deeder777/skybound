@@ -1,5 +1,8 @@
 # Build notes, 18 December 2026
 
+## AI difficulty
+- Easy and Normal were far too hard. Each level now sets reaction time, aim, how often the AI attacks, specials, dodges, awakenings and damage (AI table in shared/rules.js). A scripted casual player wins about 98% on Easy, 67% Normal, 23% Hard, 5% Expert; Expert is unchanged.
+
 ## Online release
 - Private rooms have character choice, checked by the server: lobby and result screen, locked once Ready. Practice vs AI has the same choice. Quick Match was removed from the menu; the server still supports it.
 - Public server on Render, see DEPLOYMENT.md. Lobbies survive a dropped connection for 90 s, files are compressed at build time, and at most 300 rooms can be open.
