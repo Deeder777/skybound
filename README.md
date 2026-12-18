@@ -8,7 +8,9 @@
 4. To try multiplayer on one PC, open that address in two windows. Create a private room in one, join with the code in the other, then press Ready in both.
 5. Online rooms and invitations use the public server at https://skybound-51en.onrender.com, so friends can join from anywhere. The first connection can take a minute. See DEPLOYMENT.md.
 
-Survival Mode, the gallery and Practice vs AI also work without the server: open Skybound.html or Skybound/index.html directly.
+Survival Mode, the gallery and Practice vs AI also work without the server: open Skybound/index.html directly.
+
+Survival Mode: pick any of the twenty knights (or a random one each wave) and hold out against endless waves of AI knights, with a boss every fifth wave. It uses the same rules as every other mode, so new knights appear there automatically. Classic Survival, the original standalone game with the first ten schools, is still available from the Survival screen and from Skybound.html.
 
 ## Controls
 

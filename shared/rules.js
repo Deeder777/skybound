@@ -49,25 +49,40 @@ else if(!p.leap){if(u.up&&!p.y)p.vy=10;p.vy-=25*dt;p.y=Math.max(0,p.y+p.vy*dt);i
 
 // names: one per knight (2 to 4). pick: a school for knight 0, or one per knight; -1 is a new random school every round.
 // opt.teams: team of each knight (default everyone alone). opt.ai: AI level of each knight, 0 for a person (default: knight 1 uses bot)
+// opt.survival: one person against endless waves of AI knights; the roster of each wave is built by wave()
 function game(names,bot=0,pick=-1,opt={}){
-const N=names.length
+let N=names.length
 pick=[].concat(pick);while(pick.length<N)pick.push(-1);pick=pick.slice(0,N)
 let teams=opt.teams||names.map((_,i)=>i),ai=opt.ai||names.map((_,i)=>i&&bot?bot:0)
-let s={names,bot,pick,teams,ai,round:0,score:Array(Math.max(...teams)+1).fill(0),stats:names.map(()=>({damage:0,hits:0,ults:0,played:[]})),elapsed:0,seq:0,uid:0},inputs=names.map(()=>({})),hist=names.map(()=>[]),events=[],clock=names.map(()=>0)
+let s={names,bot,pick,teams,ai,survival:opt.survival?1:0,wave:0,kills:0,round:0,score:Array(Math.max(...teams)+1).fill(0),stats:names.map(()=>({damage:0,hits:0,ults:0,played:[]})),elapsed:0,seq:0,uid:0},inputs=names.map(()=>({})),hist=names.map(()=>[]),events=[],clock=names.map(()=>0)
 const foes=p=>s.p.filter(q=>q.team!=p.team),R=roster.length
 // the enemy a knight is facing: nearest the crosshair, living ones first. With one rival this is always that rival
 function foe(p){let best,low=1e9;for(let q of foes(p)){let v=(q.hp?0:100)+Math.acos(Math.max(-1,Math.min(1,Math.cos((p.yaw||0)-angle(p,q)))))+dist(p,q)*.01;if(v<low){low=v;best=q}}return best}
 function phase(k,t){s.phase=k;s.left=t}
 function round(){
+if(s.survival)return wave()
 let pair
 if(N==2){let pairs=[]
 for(let i=0;i<R;i++)for(let j=0;j<R;j++)if(i!=j&&[i,j].every((c,k)=>pick[k]>=0?c==pick[k]:c!=s.p?.[k].i))pairs.push([i,j])
 pair=pairs[Math.floor(Math.random()*pairs.length)]}
 else{pair=[];for(let k=0;k<N;k++){let all=[...Array(R).keys()].filter(c=>!pair.includes(c)&&(pick[k]>=0?c==pick[k]:!pick.includes(c))),ok=all.filter(c=>pick[k]>=0||c!=s.p?.[k].i);ok=ok.length?ok:all;pair.push(ok[Math.floor(Math.random()*ok.length)])}}
 s.round++;s.map=Math.floor(Math.random()*4);s.radius=20;s.shots=[];s.zones=[];s.blocks=[-1,1].flatMap(x=>[-1,1].map(z=>({x:x*9,z:z*7,hp:125,lift:0})))
-s.p=pair.map((i,id)=>{s.stats[id].played.push(i);return {id,i,team:teams[id],...spawn(id),y:0,hp:1000,mp:100,u:0,cd:[0,0,0,0,0,0],buff:{},gates:[],shield:0,vy:0,n:0,charge:0,survival:true,dx:0,dz:0,kx:0,kz:0,held:0,grip:0,clicks:0,by:''}})
+s.p=pair.map((i,id)=>{s.stats[id].played.push(i);return {id,i,team:teams[id],...spawn(id),y:0,hp:1000,max:1000,mp:100,u:0,cd:[0,0,0,0,0,0],buff:{},gates:[],shield:0,vy:0,n:0,charge:0,survival:true,dx:0,dz:0,kx:0,kz:0,held:0,grip:0,clicks:0,by:''}})
 hist=names.map(()=>[]);inputs=names.map(()=>({}));phase('reveal',5)
 }
+// Survival: each wave brings more and stronger AI knights, a boss every fifth wave. The survivor is healed between waves.
+function wave(){
+let w=++s.round,boss=w%5==0,count=boss?1+Math.floor(w/10):Math.min(1+Math.ceil(w/2),6),me=s.p?.[0]
+if(me)s.kills+=s.p.filter(p=>p.team==1).length
+if(w==1)s.random=pick[0]<0
+let mine=!s.random&&pick[0]>=0?pick[0]:!s.random&&me?me.i:Math.floor(Math.random()*R),pool=[...Array(R).keys()].filter(c=>c!=mine).sort(()=>Math.random()-.5).slice(0,count)
+s.wave=w;N=1+count;names=s.names=[names[0],...pool.map(i=>(boss?'Boss ':'Shadow ')+roster[i].name)];teams=s.teams=names.map((_,k)=>k?1:0)
+ai=s.ai=names.map((_,k)=>k?Math.min(4,1+Math.floor((w-1)/3)):0);pick=s.pick=[s.random?-1:mine,...pool];s.score=[0,0];s.stats=[s.stats[0]||{damage:0,hits:0,ults:0,played:[]},...pool.map(()=>({damage:0,hits:0,ults:0,played:[]}))]
+if(!s.map&&s.map!==0)s.map=Math.floor(Math.random()*4);s.radius=20;s.shots=[];s.zones=[];if(!s.blocks||w==1)s.blocks=[-1,1].flatMap(x=>[-1,1].map(z=>({x:x*9,z:z*7,hp:125,lift:0})))
+let fresh=(i,id,o)=>({id,i,team:id?1:0,y:0,mp:100,u:0,cd:[0,0,0,0,0,0],buff:{},gates:[],shield:0,vy:0,n:0,charge:0,survival:true,dx:0,dz:0,kx:0,kz:0,held:0,grip:0,clicks:0,by:'',...o})
+let hp=boss?1200+150*w:260+45*w
+s.p=[fresh(mine,0,{x:0,z:0,yaw:0,hp:me?Math.min(1000,me.hp+300):1000,max:1000,u:me?me.u:0}),...pool.map((i,k)=>{let a=k/count*2*Math.PI;return fresh(i,k+1,{x:Math.sin(a)*14,z:Math.cos(a)*14,yaw:a+Math.PI,hp,max:hp,boss:boss?1:0})})]
+s.stats[0].played.push(mine);hist=names.map(()=>[]);inputs=names.map(()=>({}));clock=names.map(()=>0);phase('reveal',w==1?3:2.5)}
 // 1v1 as before; two teams face each other in lines; a free-for-all starts round a circle
 function spawn(id){
 if(N==2)return {x:0,z:id?9:-9,yaw:id?Math.PI:0}
@@ -85,7 +100,7 @@ const PUSH=[14,1,24,7,1,10,5,19,0,6,4,6,3,16,1,8,4,6,12,9],STAGGER=[.24,.04,.23,
 function hit(p,q,n,from=p,by=p.i){
 let b=q.buff;if(!n||!q.hp||b.dash||b.veil||q.team==p.team)return false
 let raw=n,strong=Math.min(1,Math.max(.3,raw/86)),t=dist(from,q)<.1?p.yaw:angle(from,q)
-n=Math.round(n*(p.buff.awake?1.14:1)*(p.buff.weak?.75:1)*(p.buff.pact?1.35:1)*(s.ai[p.id]?AI[s.ai[p.id]][6]:1)*(b.awake?.89:1)*(b.iron?.6:1))
+n=Math.round(n*(p.buff.awake?1.14:1)*(p.buff.weak?.75:1)*(p.buff.pact?1.35:1)*(p.boss?1.2:1)*(s.ai[p.id]?AI[s.ai[p.id]][6]:1)*(b.awake?.89:1)*(b.iron?.6:1))
 let absorb=Math.min(q.shield,n);q.shield-=absorb;n=Math.min(q.hp,n-absorb);q.hp-=n;if(!q.shield)delete b.armor
 let a=s.stats[p.id];a.damage+=n;a.hits++
 if(raw>=10&&!b.iron){q.kx=Math.sin(t)*PUSH[by]*strong;q.kz=Math.cos(t)*PUSH[by]*strong
@@ -241,7 +256,7 @@ s.zones.push({u:++s.uid,...bound(o),size:2.6,delay:.3+j*.22,kind:'strike',count:
 case 7:s.zones.push({u:++s.uid,x:aim.x,z:aim.z,size:7,delay:.9,kind:'rend',count:1,n:140,id:p.id,i:7,w:1,yaw:p.yaw});p.collapse={x:aim.x,z:aim.z,left:.9};break // Dimensional Collapse
 case 8:for(let q of near(15)){if(q.buff.free){emit('resist',q);continue}hit(p,q,70);q.buff.web=2.5;emit('snare',p,q)}break // Web of Destiny
 case 10:p.hole={x:aim.x,z:aim.z,left:2};break // Event Horizon: a black hole that drags everything in, then collapses
-case 11:{s.zones.push({u:++s.uid,...at(p),size:9,delay:1.6,kind:'garden',count:1,n:0,id:p.id,i:11,w:1});p.hp=Math.min(1000,p.hp+120);let c=p.casts=(p.casts||0)+1
+case 11:{s.zones.push({u:++s.uid,...at(p),size:9,delay:1.6,kind:'garden',count:1,n:0,id:p.id,i:11,w:1});p.hp=Math.min(p.max||1000,p.hp+120);let c=p.casts=(p.casts||0)+1
 let spots=[...near(10).map(q=>at(q)),...[0,1,2,3,4].map(j=>({x:p.x+Math.sin(j*1.26)*5,z:p.z+Math.cos(j*1.26)*5}))]
 for(let j=0;j<spots.length;j++){let o=bound(spots[j]);s.zones.push({u:++s.uid,...o,size:3,delay:.25+j*.17,kind:'briar',count:1,n:38,id:p.id,i:11,w:.8,root:.8,tag:'g'+p.id+':'+c})}break} // Crimson Garden
 case 12:for(let j=0;j<22;j++){let a=j*2.4,r=Math.sqrt(j/22)*7,o=bound({x:aim.x+Math.sin(a)*r,z:aim.z+Math.cos(a)*r});s.zones.push({u:++s.uid,...o,size:1.7,delay:.3+j*.07,kind:'drop',count:1,n:17,id:p.id,i:12,w:.4})}break // Silver Deluge
@@ -250,7 +265,7 @@ case 14:s.zones.push({u:++s.uid,...at(p),size:18,delay:.1,kind:'bloom',count:1,n
 case 15:p.hole={x:aim.x,z:aim.z,left:1.6,sand:1};break // Desert Tomb: a sand vortex that buries its catch
 case 16:{let c=p.casts=(p.casts||0)+1,spots=[...near(11).map(q=>at(q)),...[0,1,2,3,4,5,6,7].map(j=>({x:p.x+Math.sin(j*Math.PI/4)*5,z:p.z+Math.cos(j*Math.PI/4)*5}))]
 for(let j=0;j<spots.length;j++)s.zones.push({u:++s.uid,...bound(spots[j]),size:2.6,delay:.3+j*.05,kind:'prism',count:1,n:120,id:p.id,i:16,w:.9,root:1,tag:'c'+p.id+':'+c});break} // Crystal Cathedral
-case 17:{s.zones.push({u:++s.uid,...at(p),size:16,delay:.1,kind:'moon',count:1,n:0,id:p.id,i:17,w:1});let got=0;for(let q of near(16)){let h=q.hp;hit(p,q,110);got+=h-q.hp}p.hp=Math.min(1000,p.hp+Math.round(got*.5));break} // Sanguine Moon
+case 17:{s.zones.push({u:++s.uid,...at(p),size:16,delay:.1,kind:'moon',count:1,n:0,id:p.id,i:17,w:1});let got=0;for(let q of near(16)){let h=q.hp;hit(p,q,110);got+=h-q.hp}p.hp=Math.min(p.max||1000,p.hp+Math.round(got*.5));break} // Sanguine Moon
 case 18:{let c=p.casts=(p.casts||0)+1;for(let ring=1;ring<=3;ring++)for(let j=0;j<6*ring;j++){let a=j*2*Math.PI/(6*ring);s.zones.push({u:++s.uid,...bound({x:p.x+Math.sin(a)*4*ring,z:p.z+Math.cos(a)*4*ring}),size:2.6,delay:.15+ring*.22,kind:'bones',count:1,n:130,id:p.id,i:18,w:.8,tag:'b'+p.id+':'+c})}break} // Graveyard Rise
 case 19:b.fly=3;p.vy=6;area(p,p,9,130,{power:1});for(let j=0;j<12;j++){let t=j*Math.PI/6;s.shots.push({u:++s.uid,...at(p),y:p.y+1.35,vx:Math.sin(t)*30,vy:0,vz:Math.cos(t)*30,id:p.id,i:19,t,width:1.4,ttl:1,kind:'star',n:24,w:.6})}break // Supernova
 case 9:reflect(p,40);b.copies=8;for(let j=0;j<12;j++){let t=j*Math.PI/6;s.shots.push({u:++s.uid,...at(p),y:p.y+1.35,vx:Math.sin(t)*31,vy:0,vz:Math.cos(t)*31,id:p.id,i:9,t,width:1.5,ttl:1.2,kind:'glass',n:60,w:.6})}break // Palace of Reflections
@@ -311,7 +326,7 @@ input(id,{yaw:t+(Math.random()-.5)*aim,range:d,x:Math.sin(dir),z:Math.cos(dir),c
 function tick(){
 if(s.phase=='result'||s.pause)return
 s.seq++;s.elapsed+=dt;s.left-=dt
-if(s.phase!='fight'){if(s.left<.00001){if(s.phase=='win')round();else if(s.phase=='reveal')phase('count',3);else phase('fight',120)}return}
+if(s.phase!='fight'){if(s.left<.00001){if(s.phase=='win')round();else if(s.phase=='reveal')phase('count',3);else phase('fight',s.survival?9999:120)}return}
 s.ai.forEach((v,id)=>v&&think(id))
 for(let p of s.p){
 let id=p.id,u=inputs[id],b=p.buff,h=hist[id];h.push({...at(p),hp:p.hp,y:p.y});if(h.length>241)h.shift()
@@ -361,7 +376,7 @@ if(o.pierce){if(!(o.hits||[]).includes(q.id)){o.hits=[...(o.hits||[]),q.id];hit(
 let landed=hit(p,q,o.n,{x:o.x-Math.sin(t)*2,z:o.z-Math.cos(t)*2},o.i)
 if(landed&&o.grav){q.buff.ground=1.2;q.buff.slow=Math.max(q.buff.slow||0,1)}
 if(landed&&o.venom)q.poison={left:4,dps:Math.min(24,(q.poison?.dps||0)+o.venom),id:p.id,t:q.poison?.t||0}
-if(landed&&o.leech)p.hp=Math.min(1000,p.hp+Math.round(o.n*o.leech*(p.buff.pact?1.7:1)))
+if(landed&&o.leech)p.hp=Math.min(p.max||1000,p.hp+Math.round(o.n*o.leech*(p.buff.pact?1.7:1)))
 if(landed&&o.chain)for(let b of s.blocks)if(b.hp&&dist(b,q)<11){emit('arc',p,b,{sx:q.x,sz:q.z});if((b.hp-=28)<=0){b.hp=1;crush(b,p,t)}}
 return false}}}
 return true})
@@ -374,6 +389,8 @@ for(let q of foes(p))if(dist(o,q)<o.size&&(!o.tag||q.cut!=o.tag)&&hit(p,q,o.n,o,
 emit('burst',p,o,{n:o.size,i:o.i,w:o.w,t:p.yaw,kind:o.kind,g:o.n>20?1:0});if(o.n>20)smash(p,o,o.w)
 o.delay+=o.gap||0;return --o.count>0})
 for(let a of s.p)for(let b of s.p)if(a.id<b.id&&(N==2||a.hp&&b.hp)&&!s.ghost&&dist(a,b)<1.46&&Math.abs(a.y-b.y)<1.9){let dir=dist(a,b)<.001?a.yaw:angle(a,b),gap=(1.46-dist(a,b))*.5;Object.assign(a,at(a,-gap,dir));Object.assign(b,at(b,gap,dir));collide(a);collide(b)}
+if(s.survival){let me=s.p[0];s.foes=s.p.filter(p=>p.team==1&&p.hp).length // Survival ends when the survivor falls; a cleared wave rests two seconds
+if(!me.hp){s.kills+=s.p.filter(p=>p.team==1&&!p.hp).length;s.winner=1;phase('result',0)}else if(!s.foes){s.winner=0;phase('win',2)}return}
 let health=s.score.map((_,k)=>s.p.reduce((n,p)=>n+(p.team==k?p.hp:0),0)),alive=health.map((h,k)=>h>0?k:-1).filter(k=>k>=0)
 if(s.left<=0){let top=Math.max(...health);if(s.radius==20&&health.filter(h=>h==top).length==1)return end(health.indexOf(top))
 s.radius=Math.max(.1,s.radius-dt*.83)

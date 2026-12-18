@@ -33,3 +33,9 @@ assert.equal(b.hp<1000,ay!=null,'sky shot '+ay)}
 for(let i=0;i<R;i++){let g=D.game(['a','b','c'],0,[i,(i+3)%R,(i+6)%R],{ai:[0,0,0]}),s=g.s;while(s.phase!='fight')g.tick();let [a,b,c]=s.p;Object.assign(a,{x:0,z:0,yaw:0,u:100});Object.assign(b,{x:1,z:6});Object.assign(c,{x:-2,z:5})
 g.input(0,{cast:4,yaw:0,range:6,ax:0,az:5.5});for(let t=0;t<240;t++){g.input(0,{yaw:0,range:6,ax:0,az:5.5});g.tick()}assert.ok(b.hp<1000&&c.hp<1000&&a.buff.awake,D.roster[i].moves[4])}
 console.log('Sky shots and all '+R+' ultimates passed')
+// Survival on the shared rules: waves grow, a boss every fifth, the survivor is healed and the run ends when they fall
+{let g=D.game(['Me'],0,3,{survival:true}),s=g.s
+for(let w=1;w<=5;w++){while(s.phase!='fight')g.tick();assert.equal(s.wave,w);assert.equal(s.p[0].i,3);assert.ok(s.p.slice(1).every(o=>o.team==1&&o.i!=3));if(w==5)assert.ok(s.p[1].boss&&s.p[1].max>1500)
+s.p[0].hp=500;s.p.forEach(o=>{if(o.team)o.hp=0});g.tick();assert.equal(s.phase,'win');while(s.phase=='win')g.tick()}
+assert.equal(s.p[0].hp,800);assert.equal(s.kills,2+2+3+3+1);while(s.phase!='fight')g.tick();s.p[0].hp=0;g.tick();assert.equal(s.phase,'result')
+console.log('Survival waves, bosses, healing and game over passed')}

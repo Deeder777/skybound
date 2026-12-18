@@ -125,7 +125,7 @@ build(s.map);environment(t);arenaRing.visible=s.radius<20;arenaRing.scale.set(s.
 stage.props.forEach((o,j)=>{let b=s.blocks[j];o.whole.visible=!!b?.hp;if(b?.hp){let l=b.lift||0;o.whole.position.set(l?sin(t*41)*.05*l:0,l*.8,0);o.whole.rotation.z=l?sin(t*9)*.12*l:0}})
 let staged=s.p.map(p=>model(p.i));heroT+=SFX.camera().stop>0&&!intro?dt*.06:dt                 // brief hit-stop on the animation only
 for(let p of s.p){let m=staged[p.id];if(!m)continue
-let o=m.root;if(!o.parent)scene.add(o);o.position.set(p.x,p.y,p.z);o.rotation.y=p.yaw;if(p.by&&p.grip){o.position.x+=sin(t*70)*.05*p.grip;o.position.z+=cos(t*61)*.05*p.grip}
+let o=m.root;if(!o.parent)scene.add(o);if(m.base==null)m.base=o.scale.x;o.scale.setScalar(m.base*(p.boss?1.4:1));o.position.set(p.x,p.y,p.z);o.rotation.y=p.yaw;if(p.by&&p.grip){o.position.x+=sin(t*70)*.05*p.grip;o.position.z+=cos(t*61)*.05*p.grip}
 let held=(s.p.some(o=>o.puppet?.v==p.id)||p.held>0)&&s.phase=='fight'
 m.pose(heroT,{...p,held,flinch:p.buff.stagger?.4:0,hold:p.storm||p.puppet?1:0,awMax:10},intro?1:0,['win','result'].includes(s.phase)&&s.winner>=0?p.team==s.winner?1:-1:0)
 o.visible=!SFX.hidden(p.id)}

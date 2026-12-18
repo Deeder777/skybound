@@ -197,7 +197,7 @@ function feedback(q,strength,finish){if(q.distanceTo(P)>32)return;stop=Math.max(
 function heave(p){debris(p.clone(),5,'stone',V(0,.6,0),17);plume(p.clone(),0x2a2433,4,1.7)}
 // ---- casts
 const at=(p,y=0)=>V(p.x,(p.y||0)+y,p.z),flat3=t=>V(Math.sin(t),0,Math.cos(t))
-let trails=[[],[],[],[]],hidden=[0,0,0,0],swings=[1,1,1,1]
+let trails=Array.from({length:8},()=>[]),hidden=Array(8).fill(0),swings=Array(8).fill(1)
 function cast(e,tip){
 let alt=e.k==3,a=active={i:e.i,right:e.k==1||alt,c:palette[e.i],power:e.w,combo:e.n,dir:flat3(e.t),origin:tip,goal:V(e.ax,(e.ay||0)+.02,e.az),p:at(e)}
 let {i,c,dir}=a,p=a.p,o=a.origin.clone(),b=a.goal.clone(),high=b.clone();high.y=(e.ay||0)+(e.l?1.35:1);cue(a,'release',o)
@@ -395,7 +395,7 @@ if(s.phase=='fight')for(let p of render){let b=p.buff,k=p.id,q=at(p,1)
 if(p.charge)sustain('charge'+k,2,q,.09+p.charge*.28,.86+p.charge*.58);if(p.storm)sustain('roar'+k,1,V(p.storm.x,1,p.storm.z),.44,.62);if(b.fly)sustain('fly'+k,1,q,.15,.96);if(b.armor)sustain('armor'+k,2,q,.046,.65);if(p.puppet)sustain('str'+k,8,at(render[p.puppet.v]),.119);if(b.volt)sustain('volt'+k,6,q,.109);if(b.fate)sustain('fate'+k,8,q,.048,.61);if(b.null)sustain('null'+k,0,q,.105,.58);p.gates.forEach((g,j)=>sustain('gate'+k+j,7,V(g.x,1,g.z),.092))}
 for(let o of s.shots.slice(0,4))sustain('shot'+o.u,o.i,V(o.x,1,o.z),.14,1.53);for(let z of s.zones)if(z.kind=='fire')sustain('fire'+z.u,5,V(z.x,.5,z.z),.22)
 for(let [n,o] of tails)if(!on.has(n)){o.gain.gain.setTargetAtTime(.0001,now,.034);o.src.stop(now+.16);tails.delete(n)}}
-function clear(){for(let e of [...fx])remove(fx,e);for(let v of live.values()){let g=v.o.userData?.ghost;if(g)g.dispose();else if(v.o.material===wardMat)v.o.removeFromParent();else teardown(v.o)}live.clear();for(let l of ghosts.values())for(let g of l){g.busy=false;g.root.removeFromParent()}queue=[];trails=[[],[],[],[]];hidden=[0,0,0,0];particles.forEach(k=>k.t=-1);pool.count=0;for(let r of rubbleTypes){r.pool.count=0;r.items.forEach(k=>k.t=0)}light.intensity=0;gray=lens=stop=shake=kickClock=rewinding=0;U.gray.value=0;for(let o of tails.values())try{o.src.stop()}catch{}tails.clear()}
+function clear(){for(let e of [...fx])remove(fx,e);for(let v of live.values()){let g=v.o.userData?.ghost;if(g)g.dispose();else if(v.o.material===wardMat)v.o.removeFromParent();else teardown(v.o)}live.clear();for(let l of ghosts.values())for(let g of l){g.busy=false;g.root.removeFromParent()}queue=[];trails=Array.from({length:8},()=>[]);hidden=Array(8).fill(0);particles.forEach(k=>k.t=-1);pool.count=0;for(let r of rubbleTypes){r.pool.count=0;r.items.forEach(k=>k.t=0)}light.intensity=0;gray=lens=stop=shake=kickClock=rewinding=0;U.gray.value=0;for(let o of tails.values())try{o.src.stop()}catch{}tails.clear()}
 // ---- Survival's screen pass: stopped time drains colour, impacts ripple, speed streaks
 let buffer,postCam=new T.OrthographicCamera(-1,1,1,-1,0,1),postScene=new T.Scene()
 const U={src:{value:null},center:{value:new T.Vector2()},intensity:{value:0},tm:filmTime,blur:{value:0},gray:{value:0},prism:{value:0}}

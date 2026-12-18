@@ -1,5 +1,9 @@
 # Build notes, 18 December 2026
 
+## Survival on the shared rules
+- Survival Mode in the menu now runs on shared/rules.js (game(names,0,pick,{survival:true}), wave() in rules.js), so every knight, current and future, is playable there. Waves grow by one enemy every second wave up to six, AI level rises every third wave, a boss (1.4 times the size, more health, 20% more damage) comes every fifth, and clearing a wave heals 300.
+- The original standalone Survival (Survival.html, ten schools, valley and monsters) stays as Classic Survival and is still the reference for the 125 comparison tests.
+
 ## Knights 16-20
 - Kasim (Sand), Celestine (Crystal), Morwen (Blood), Ossian (Bone), Astrea (Starlight). Recipes in art-source/heroes5.py; sigils in the second row of emblems2.png.
 - New mechanics: ground waves with their own speed and reach, quicksand pull, homing shots, lifesteal, an HP-for-power pact, a thorns aura.

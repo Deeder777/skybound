@@ -28,7 +28,8 @@ if(session){note('Reconnecting…');retry=setTimeout(()=>connect({action:'resume
 else{home();note('Connection closed')}}}
 function enter(){view='battle';panel.innerHTML=popup.innerHTML='';prevPhase='';example=null;awake=false;zoom=7.65;pitch=.084;shown=null;fresh=true;SFX.clear()}
 function practice(level,pick){unlock();me=0;practicePick=pick;local=Duel.game([username(),['','Novice','Adept','Elite','Master'][level]],level,pick);state=local.s;enter()}
-function rematch(){if(local)practice(local.s.bot,practicePick);else send({action:'again'})}
+function survive(pick){unlock();me=0;practicePick=pick;local=Duel.game([username()],0,pick,{survival:true});state=local.s;enter()}
+function rematch(){if(local?.s.survival)survive(practicePick);else if(local)practice(local.s.bot,practicePick);else send({action:'again'})}
 // Survival's crosshair: cast the camera ray onto the ground and softly lock a foe inside the same narrow cone
 let held2=false,taps=0,faceView=false,orbiting=false,orbitYaw=0,orbitPitch=0,lookMix=0,lookDist=3.1
 const aimFrom=V(),aimDir=V(0,0,1)
@@ -156,14 +157,14 @@ for(let e of events.splice(0))handle(e,t)
 if(phase=='result'||phase=='reveal')return
 {let v=Math.hypot(a.dx,a.dz);if(v>2&&!a.y&&!p.buff.fly&&t-lastStep>2.1/Math.max(5,v)+.06){SFX.cue({i:0},s.map==1?'grass':'stone',V(a.x,0,a.z),.11);lastStep=t}}
 for(let o of s.p){
-$('h'+o.id).style.width=o.hp/10+'%';$('m'+o.id).style.width=o.mp+'%'
+$('h'+o.id).style.width=o.hp/(o.max||1000)*100+'%';$('m'+o.id).style.width=o.mp+'%'
 $('b'+o.id).textContent=o.hp+' HP　'+Math.floor(o.mp)+' MP　'+'◆'.repeat(s.score[o.team])+' '+Object.keys(o.buff).filter(k=>BUFFS[k]).map(k=>BUFFS[k]+' '+Math.ceil(o.buff[k])).join(' · ')
 }
-$('timer').textContent=s.left<0?'Sudden death':phase=='fight'?Math.ceil(s.left):'120'
+$('timer').textContent=s.survival?s.kills+s.p.filter(o=>o.team&&!o.hp).length+' defeated':s.left<0?'Sudden death':phase=='fight'?Math.ceil(s.left):'120';if($('foes'))$('foes').textContent='　 '+(s.foes??s.p.length-1)+' left'
 hud.classList.toggle('danger',p.hp<240);hud.querySelector('.cross').classList.toggle('lock',locked&&!p.storm&&!p.puppet)
 let grab=hud.querySelector('.struggle'),by=phase=='fight'&&p.by;grab.hidden=!by;if(by){grab.querySelector('span').textContent={time:'Break out of stopped time',wind:'Tear free of the cyclone',thread:'Snap the threads'}[by];$('grip').style.width=Math.min(100,(p.grip||0)*100)+'%'}
 let look=hud.querySelector('.looking'),down=phase=='fight'&&!p.hp&&s.p.length>2;look.hidden=!down&&(lookMix<.5||!faceView);look.textContent=down?'Knocked out · watching until the round ends':'Face view · V to return · wheel to zoom'
-let mid=hud.querySelector('.middle');mid.classList.toggle('won',phase=='win');mid.textContent=s.pause|| (phase=='count'?Math.ceil(s.left):phase=='win'?s.winner<0?'Draw':wins(s,s.winner):s.left>119.3?'FIGHT':'')
+let mid=hud.querySelector('.middle');mid.classList.toggle('won',phase=='win');mid.textContent=s.pause|| (phase=='count'?Math.ceil(s.left):phase=='win'?s.survival?'Wave '+s.wave+' cleared':s.winner<0?'Draw':wins(s,s.winner):s.left>119.3?'FIGHT':'')
 for(let tag of hud.querySelectorAll('.tag')){let id=+tag.dataset.id,k=s.p[id],many=s.p.length>2;Object.assign(tag.style,projected(render.p[id]));if(cinema>.05||phase=='win'||many&&!k.hp)tag.style.display='none';tag.textContent=s.names[id]+(many?' · '+k.hp:'')+(k.by&&k.grip>.1?' · breaking free '+Math.round((k.grip||0)*100)+'%':'');tag.classList.toggle('ally',k.team==p.team);tag.classList.toggle('aim',many&&id==q.id)}hud.querySelector('.cross').style.opacity=cinema>.05||lookMix>.3||phase!='fight'?0:1;let chain=hud.querySelector('.combo');chain.hidden=!(combo>1&&t-lastHit<1.6);chain.innerHTML='<b>'+combo+'</b> hits'
 let arrow=hud.querySelector('.alert');arrow.hidden=t-injury>.6;arrow.style.transform='translate(-50%,-50%) rotate('+(yaw-Duel.angle(p,q))+'rad)'
 let ult=p.buff.awake
