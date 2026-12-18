@@ -32,7 +32,7 @@ $('username').oninput=e=>localStorage.knightName=e.target.value
 }
 let homeHero=Math.floor(Math.random()*10)
 function username(){return ($('username')?.value||localStorage.knightName||'Knight').replace(/[^a-zA-Z0-9 _-]/g,'').slice(0,16)||'Knight'}
-function survival(){location.href='Survival.html'} // the original standalone game with the first ten schools
+function survival(){location.href='Survival.html'} // the original valley game; it loads shared/rules.js and client/classic.js, so it has every knight
 // Survival on the shared rules: any of the knights against endless waves
 function survivalSetup(pick=practicePick){
 if(view!='survival'){if($('username'))localStorage.knightName=username();quit();view='survival';awake=false;zoom=2.9;spin=-.25}

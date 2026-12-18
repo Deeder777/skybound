@@ -31,6 +31,7 @@ em{background:linear-gradient(#bef9ba,#48bd85);transition:width .13s}#mana{backg
 #bar{bottom:2.6%;display:flex;flex-direction:column;align-items:center}
 #bar:before{content:'';position:absolute;inset:-32px -13vw -7vh;background:radial-gradient(ellipse at bottom,#061629cc,transparent 71%);z-index:-1}
 #school{font:clamp(12px,1vw,19px) Georgia;letter-spacing:.21em;color:#fff0cb!important}#skill{font:clamp(12px,.97vw,18px) Georgia}
+#keys[data-page]:after{content:attr(data-page);align-self:center;font:11px Segoe UI,Arial;letter-spacing:1px;color:#ffe099b0;white-space:nowrap}
 #keys{display:flex;gap:clamp(5px,.74vw,17px);margin:.55em 0 1em}
 #keys span{display:grid;place-items:center;position:relative;width:clamp(32px,3.32vw,73px);height:auto;aspect-ratio:1;padding:0;margin:0;background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--c) 38%,#0d1524),#081323 78%);border:2px solid #cbab71;box-shadow:0 0 0 2px #3a2c25,0 3px 9px #020819cc,inset 0 0 8px #0009}
 #keys span:after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#061129db var(--cool,0deg),transparent 0)}
@@ -44,7 +45,7 @@ em{background:linear-gradient(#bef9ba,#48bd85);transition:width .13s}#mana{backg
 
 
 #mixer{position:absolute;right:5%;top:12%;width:min(320px,37vw);padding:15px 22px;background:#08152ce8;border:1px solid #c0a16d;border-radius:8px;color:#ffe5ae;z-index:3}#mixer summary{cursor:pointer}#mixer label{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:13px 0}#mixer input{width:48%;accent-color:#facb81}</style>
-<div id=menu><small>━━　✦　 THE TEN SIGILS　 ✦　━━</small><h1>Skybound</h1><p id=desc>One mage. Ten schools of magic.<br>Defend the valley through five waves.</p><button class=gold id=start>Enter arena</button><button id=practice>Practice grounds</button><button onclick=location.href=&quot;index.html&quot;>1v1 Arena &amp; Gallery</button><button id=guide>Open spellbook</button><div class="settings"><button id="sound">Sound on</button><button id="preset">Graphics</button></div><footer>WASD · Move　　 Wheel · Zoom　　 Tab · Spells　　 P · Pause</footer></div>
+<div id=menu><small>━━　✦　 THE TWENTY SIGILS　 ✦　━━</small><h1>Skybound</h1><p id=desc>One mage. Twenty schools of magic.<br>Defend the valley through five waves.</p><button class=gold id=start>Enter arena</button><button id=practice>Practice grounds</button><button onclick=location.href=&quot;index.html&quot;>1v1 Arena &amp; Gallery</button><button id=guide>Open spellbook</button><div class="settings"><button id="sound">Sound on</button><button id="preset">Graphics</button></div><footer>WASD · Move　　 Wheel · Zoom　　 Tab · Spells　　 1-0 · School　　 Z · Next ten　　 P · Pause</footer></div>
 <div id=hud hidden><div id=stats><small id=mp></small><b id=hp></b><i><em id=life></em></i><i><em id=mana></em></i><div id=energy></div></div><div id=hint>Shift · Dash / Sprint　 Space · Jump　 V · See your face　 Tab · Spells　 P · Pause</div><div id=wave></div><div id=attackDir></div><div id=cross>✧</div><div id=note></div><div id=bar><b id=school></b><div id=keys></div><div id=skill></div></div></div><div id=meter hidden></div><div id=hurt></div>
 <div id=book hidden><b>✦　 Spellbook　 ✦</b><div style="margin:12px">Click a school to equip it　 •　 Left click casts　 •　 Right click unleashes a special</div><div id=grid></div><button id=back>Return　 Tab</button></div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -76,7 +77,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-*/</script><script src="client/loaders.js"></script><script src="client/heroes.js"></script><script>const opts={motion:.58,flash:.72,blur:.4,music:.42,effects:.84,ambience:.4}
+*/</script><script src="client/loaders.js"></script><script src="client/heroes.js"></script>
+<script src="shared/rules.js"></script>
+<script src="client/classic.js"></script><script>const opts={motion:.58,flash:.72,blur:.4,music:.42,effects:.84,ambience:.4}
 
 const $=id=>document.getElementById(id),T=THREE,V=(...a)=>new T.Vector3(...a),scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.06,420),renderer=new T.WebGLRenderer({antialias:true});
 document.body.append(renderer.domElement);function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));renderer.setSize(innerWidth,innerHeight)}onresize=resize;resize()
@@ -316,7 +319,7 @@ const spells=[
 ['Lightning','ϟ','#fbff85','Arc bolt · Fire a ranged lightning bolt','Overdrive · Faster movement and chain strikes for 7s'],
 ['Spatial','◇','#86a4ff','Spatial rend · Tear space open at your aim','Gate step · Teleport with a shockwave and leave linked portals for 5s'],
 ['Thread','⌘','#ff95da','Needle dance · Quick needles, every third throw fans out','Fate puppet · Intercept attacks for 8s, hold to drag a foe and release to fling it'],
-['Mirror','❖','#cafaff','Refraction · Strike with your doubles and reflect shots','Looking glass · Summon two fighting clones']]
+['Mirror','❖','#cafaff','Refraction · Strike with your doubles and reflect shots','Looking glass · Summon two fighting clones'],...ClassicKits.spells]
 
 let mode='menu',prev,idx=0,practice=false,wave=0,kills=0,hp=100,time=0,freeze=0,shield=0,delay=0,dash=0,vy=0,yaw=0,pitch=.15,held=false,cool=0,wait=0,msg=0,keys={},enemies=[],shots=[],fx=[],props=[],mute=false,audio,move=V(),P=hero.position,aim=V(),forward=V(),clock=new T.Clock()
 
@@ -396,6 +399,7 @@ let speed=clamp((o.distance??dist)-dist,-2,2);o.distance=dist
 let values=[[o.pan.pan,pan],[o.roll.gain,1/(1+.064*dist+.0013*dist*dist)],[o.lp.frequency,Math.max(780,o.cut/(1+dist*.052))],[o.src.playbackRate,o.rate*rate*(1+.061*speed)]]
 for(let [param,v] of values)if(immediate)param.value=v;else param.setTargetAtTime(v,t,.047)}
 function voice(i,key,p,vol,len,rate=1,delay=0,loop=false,cut=14500,reverse=false){
+i=ClassicKits.look(i)
 if(!master||mute||voices.size>=68)return
 let src=audio.createBufferSource(),gain=audio.createGain(),lp=audio.createBiquadFilter(),pan=audio.createStereoPanner(),roll=audio.createGain(),t=audio.currentTime+delay
 let variant=Math.floor(Math.random()*3),buffer=soundBuffer(key,i,len,variant)
@@ -406,7 +410,7 @@ src.connect(lp).connect(gain).connect(pan).connect(roll);roll.connect(i==4?buses
 panVoice(o,p,1,true);src.onended=()=>{for(let node of [src,gain,pan,lp,roll])node.disconnect();voices.delete(o)};src.start(t);return o}
 function cue(a,k,p,loud=1){
 if(!master||mute||!p)return
-let i=a.i,t=audio.currentTime,key=i+k;if(t-(cues[key]??-10)<(k==='impact'?.035:.06))return;cues[key]=t
+let i=ClassicKits.look(a.i),t=audio.currentTime,key=a.i+k;if(t-(cues[key]??-10)<(k==='impact'?.035:.06))return;cues[key]=t
 let rate=[.72,1.26,1.13,.61,.94,.8,1.61,.78,1.29,1.19][i]
 function play(key,v,d,r=1,delay=0,cut=14500,back=false){voice(i,key,p,v*loud,d,r,delay,false,cut,back)}
 if(k==='start'){play('cloth',.20,.17,rate);play('ring',.102,.88,rate,0,4100,i===3);return}
@@ -463,8 +467,9 @@ const art=[
 'M16 2L28 16 16 30 4 16Z M16 9L22 16 16 23 10 16Z M1 16H10 M22 16H31',
 'M16 3L20 10 29 12 24 20 25 28 16 24 7 28 8 20 3 12 12 10Z M16 3L8 20 29 12 7 28 20 10 25 28 3 12 24 20Z',
 'M16 3L23 14 16 29 9 14Z M10 4L3 14 10 27 M22 4L29 14 22 27 M12 14H20']
+art.push(...ClassicKits.art)
 const icon=i=>'<svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+art[i]+'"/></svg>'
-function showIcons(){let list=$('keys');list.innerHTML=spells.map((s,i)=>'<span style="--c:'+s[2]+'" class="'+(i===idx?'on':'')+'">'+icon(i)+'<sub>'+((i+1)%10)+'</sub></span>').join('')}
+function showIcons(){let list=$('keys'),page=idx>=10?10:0;list.innerHTML=spells.map((s,i)=>i<page||i>=page+10?'':'<span style="--c:'+s[2]+'" class="'+(i===idx?'on':'')+'">'+icon(i)+'<sub>'+((i+1)%10)+'</sub></span>').join('');list.dataset.page=page?'Z · knights 1-10':'Z · knights 11-20'}
 function healthHUD(d){
 mana=Math.min(100,mana+d*8);$('mana').style.width=mana+'%';$('mp').textContent=Math.floor(mana)+' MP'
 let cd=[12,11,14,8,14,9,14,8,15,15]
@@ -488,11 +493,11 @@ addEventListener('keydown',e=>{if(e.code=='KeyG'&&!e.repeat)preset((quality+1)%4
 
 
 
-const palette=['#ff244a','#9bffcb','#31cfff','#b174ff','#ffcf51','#ff6615','#8b9aff','#669aff','#ff77be','#b7ffff']
+const palette=['#ff244a','#9bffcb','#31cfff','#b174ff','#ffcf51','#ff6615','#8b9aff','#669aff','#ff77be','#b7ffff',...ClassicKits.spells.map(s=>s[2])]
 let action=null,serial=0,lastCombo=-1,stopTime=0,slowTime=0,kick=V(),kickClock=0,full=false,rewinding=0,active=null
 
 function context(i,right=false,alt=false){
-return {i,right,alt,c:palette[i],id:++serial,age:0,phase:0,windup:(right?(i==4&&!alt&&freeze>0?.12:.21):[.19,.12,.11,.16,.13,.086,.055,.094,.09,.135][i]),power:right?1:.54,combo,seen:new Set(),p:P.clone(),dir:forward.clone(),goal:aim.clone(),target:selected}
+return {i,right,alt,c:palette[i],id:++serial,age:0,phase:0,windup:(right?(i==4&&!alt&&freeze>0?.12:.21):Duel.windups[i]),power:right?1:.54,combo,seen:new Set(),p:P.clone(),dir:forward.clone(),goal:aim.clone(),target:selected}
 }
 function tip(a){
 let node=a.i==0?blade:a.i==2?spear:[5,6,8].includes(a.i)?hands[a.combo%2]:crystal
@@ -512,7 +517,7 @@ else if(cool>0||charge||storm||puppet)return
 target()
 combo=!right&&chain>0&&lastCombo==idx?(combo+1)%3:0;lastCombo=idx;chain=.89
 let a=action=context(idx,right,alt);a.hold=idx==2&&!right
-if(!right)cool=[.51,.4,.14,.79,.7,.305,.34,.5,.34,.53][idx]
+if(!right)cool=Duel.kit[idx][0][3]
 if(a.hold)charge=.01
 a.start=tip(a);cue(a,'start',a.start)
 }
@@ -549,7 +554,7 @@ body.position.x=0;torso.rotation.x=0;arms.forEach(g=>g.rotation.y=0);hands.forEa
 if(!a)return
 let t=a.age-a.launch,i=a.i,s=a.combo%2?1:-1,w=a.sent?1-smooth(t/.123):smooth(a.age/a.windup),out=a.sent?smooth(t/.078)*(1-smooth((t-a.impactDelay-.04)/(a.right?.32:.2))):0
 if(storm||puppet)out=.85+.11*sin(time*7)
-let f=w+out,twist=[1.32,.4,.63,1.02,.36,.98,.82,.48,.41,.77][i],lift=[.78,1.27,.67,1.05,1.69,.46,.55,1.28,.93,1.33][i]
+let f=w+out,twist=[1.32,.4,.63,1.02,.36,.98,.82,.48,.41,.77][ClassicKits.look(i)],lift=[.78,1.27,.67,1.05,1.69,.46,.55,1.28,.93,1.33][ClassicKits.look(i)]
 if(a.right){lift+=.46;twist*=.69}
 body.position.x=s*(out*.1-w*.06);body.position.y-=w*.127+out*.046
 torso.rotation.y+=twist*s*(w*.66-out*.85);torso.rotation.x=.16*w-.29*out+.035*f*sin(time*8)
@@ -576,10 +581,10 @@ if(!e||e.hp<=0)return
 a=a||context(idx);if(a.seen.has(e))return;a.seen.add(e)
 let q=e.o.position,dir=q.clone().sub(origin||a.origin||a.p);dir.y=0;if(dir.lengthSq()<.01)dir.copy(a.dir);dir.normalize()
 let point=q.clone().addScaledVector(up,e.boss?2.8:1.36).addScaledVector(dir,e.boss?-1.28:-.61)
-e.hp-=n;e.bar.scale.x=Math.max(.01,e.hp/e.max*1.6)
+n=ClassicKits.dealt(e,n,a);e.hp-=n;e.bar.scale.x=Math.max(.01,e.hp/e.max*1.6)
 if(n>=10){
-let strength=clamp(n/86,.3,1);e.flash=.093;e.stagger=[.24,.04,.23,.28,.29,.17,.68,.24,.12,.16][a.i];e.last=a.i;e.lean=dir.x*cos(e.o.rotation.y)-dir.z*sin(e.o.rotation.y)
-e.push=dir.clone().multiplyScalar([14,1,24,7,1,10,5,19,0,6][a.i]*strength*(e.boss?.33:1))
+let strength=clamp(n/86,.3,1);e.flash=.093;e.stagger=[.24,.04,.23,.28,.29,.17,.68,.24,.12,.16][ClassicKits.look(a.i)];e.last=a.i;e.lean=dir.x*cos(e.o.rotation.y)-dir.z*sin(e.o.rotation.y)
+e.push=dir.clone().multiplyScalar([14,1,24,7,1,10,5,19,0,6][ClassicKits.look(a.i)]*strength*(e.boss?.33:1))
 if(a.i==5)e.burn=1.3
 impact(a,point,'enemy',strength);feedback(a,point,strength,e.hp<=0&&(e.boss||enemies.length==1))}
 if(e.hp<=0){kills++;enemies.splice(enemies.indexOf(e),1);if(puppet===e)puppet=null
@@ -587,6 +592,7 @@ let base=q.clone(),size=e.o.scale.x;for(let o of e.o.children)if(o!==e.model)o.v
 spark(point,a.c,36,6);effect(e.o,.65,t=>{e.o.scale.setScalar(size*(1-smooth(t)));e.o.position.copy(base).addScaledVector(dir,t*2);e.o.position.y+=sin(Math.PI*t)*.85;e.model.rotation.x=t*3.2;e.model.rotation.z=t*5})}}
 function react(e,d){
 if(freeze>0)return true
+if(ClassicKits.react(e,d))return true
 if(e.push){e.o.position.addScaledVector(e.push,d);e.push.multiplyScalar(Math.exp(-6*d));resolve(e.o.position,.54);limit(e.o.position)}
 if(e.burn>0){e.burn-=d;if(trace<=0)spark(e.o.position.clone().add(up),0xff7920,6,2)}
 if(e==puppet)return true
@@ -781,7 +787,7 @@ renderer.setRenderTarget(targetBuffer);renderer.render(scene,cam);renderer.setRe
 
 
 
-function choose(i){if(typeof cancelHold=="function")cancelHold();idx=(i+10)%10;let s=spells[idx];$('school').textContent=s[0]+'   /   '+s[3].split(' · ')[0];$('school').style.color=s[2];showIcons();
+function choose(i){if(typeof cancelHold=="function")cancelHold();idx=(i+spells.length)%spells.length;let s=spells[idx];$('school').textContent=s[0]+'   /   '+s[3].split(' · ')[0];$('school').style.color=s[2];showIcons();
 [...$('grid').children].forEach((b,j)=>b.classList.toggle('active',idx==j))}
 function say(t){$('note').textContent=t;msg=2}
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
@@ -794,10 +800,10 @@ function remove(list,e){let j=list.indexOf(e);if(j<0)return;teardown(e.o);list.s
 function spawn(i,count,boss=false){let a=i*tau/count,r=practice?12:20,o=group(scene,r*sin(a),0,-r*cos(a));resolve(o.position,.64);o.position.y=height(o.position.x,o.position.z);let size=boss?2.1:1;o.scale.setScalar(size);if(boss)for(let j=-2;j<=2;j++)obj(o,gem,gold,j*.32,2.3,0,.18,.7-.12*Math.abs(j),.2);let model=group(o,0,1.35,0);glow(model,0xff5872,2,.46).position.z=.76;let enemyCore=loft(model,navy,[[-.97,.04,.05],[-.45,.47,.46],[.17,.71,.62],[.51,.6,.5],[.77,.28,.23],[.84,.01,.01]],12,.08);enemyCore.userData.fxGeo=true;for(let s of [-1,1])obj(model,gem,0x9b3755,s*.69,.25,0,.26,.86,.34).rotation.z=-s*.4;obj(model,ring,0xff4769,0,0,.66,.33,.33,.33,false);obj(model,gem,0xffde96,0,0,.73,.17,.33,.17,false);obj(o,box,navy,0,2.49,0,1.7,.101,.12);let bar=obj(o,box,0xff5972,0,2.49,.02,1.6,.059,.14,false),max=boss?520:65+wave*9;enemies.push({o,bar,model,boss,max,hp:max,cd:1+rand()*2,slow:0,flash:0})}
 function next(){wave++;let count=practice?5:wave+2;for(let i=0;i<count;i++)spawn(i,count,wave==5&&!i&&!practice);say(practice?'Practice  ·  R to rebuild':wave==5?'Final wave  ·  The Crown':'Wave '+wave+' / 5')}
 
-let attack=0,combo=0,armor=0,haste=0,flight=false,charge=0,puppet=null,storm=null,gates=[],gateLock=0,clones=[],mirror=0,fate=0,nullify=0,over=0,historyLog=[],sim=0,hasteCD=0,fireTest=false,selected=null,chain=0,shake=0,spin=0,trace=0,locks=Array(10).fill(0)
+let attack=0,combo=0,armor=0,haste=0,flight=false,charge=0,puppet=null,storm=null,gates=[],gateLock=0,clones=[],mirror=0,fate=0,nullify=0,over=0,historyLog=[],sim=0,hasteCD=0,fireTest=false,selected=null,chain=0,shake=0,spin=0,trace=0,locks=Array(spells.length).fill(0)
 
 function cancelHold(){cancelCast();held=heldR=false;charge=0;puppet=null;if(storm){teardown(storm);storm=null}}
-spells.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<b style="color:'+s[2]+'">'+(i+1)%10+'　'+s[1]+' '+s[0]+'</b><div>LMB　'+s[3]+'</div><div>RMB　'+s[4]+'</div>';b.onclick=()=>{choose(i);book()};$('grid').append(b)});choose(0)
+spells.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<b style="color:'+s[2]+'">'+(i>=10?'Z+':'')+(i+1)%10+'　'+s[1]+' '+s[0]+'</b><div>LMB　'+s[3]+'</div><div>RMB　'+s[4]+'</div>';b.onclick=()=>{choose(i);book()};$('grid').append(b)});choose(0)
 let aura=group(),clockface=group()
 for(let j=0;j<3;j++){let r=obj(aura,ring,mint,0,0,0,1.2,1.2,1.2,false);r.material=r.material.clone();r.rotation.x=j*1.04}
 for(let j=0;j<12;j++){let a=j*tau/12;obj(clockface,box,0xffdb6d,sin(a)*2,.07,cos(a)*2,.09,.08,.37,false).rotation.y=a}loop(clockface,0xffdc71,0,.08,0,2.4)
@@ -806,7 +812,7 @@ let dial=new T.Mesh(flat,new T.MeshBasicMaterial({map:dialTex,side:T.DoubleSide,
 let needle=group(clockface);obj(needle,box,gold,0,.19,-1.04,.054,.039,2.14,false)
 let stasisCD=0;function reset(){flight=false;flightLeft=armorLeft=portalLeft=0;gear.visible=wardShell.visible=false;for(let o of rubbleTypes){o.pool.count=0;o.items.forEach(k=>k.t=0)}clearVoices();stamp=phaseShift=lens=beat=timer=0;prevGround=true;emitTime=0;clockface.visible=false;bend.value.w=0;pool.count=0;filterUniforms.gray.value=0;action=null;active=null;stopTime=slowTime=kickClock=rewinding=0;light.intensity=0;lastCombo=-1;mana=100;scroll.visible=true;particles.forEach(k=>k.t=-1);entryPosition.copy(cam.position);entryTarget.copy(cam.position).addScaledVector(cam.getWorldDirection(V()),6);enter=.99;velocity.set(0,0,0);hero.visible=true;death=0;wound=0;cameraPitch=.084;cameraYaw=0;focus.set(1.31,1.88,2);stasisCD=0;rewindCD=bladeCut=0;
 cancelHold();for(let arr of [fx,enemies,shots,props,gates,clones]){arr.forEach(e=>teardown(e.o));arr.length=0}
-P.set(0,0,practice?2:6);hp=100;wave=kills=vy=delay=dash=cool=wait=freeze=shield=yaw=attack=armor=haste=gateLock=mirror=fate=nullify=over=sim=hasteCD=chain=shake=spin=0;locks.fill(0);historyLog=[];traveller.lock=0;pitch=.084;keys={};fireTest=false
+P.set(0,0,practice?2:6);hp=100;wave=kills=vy=delay=dash=cool=wait=freeze=shield=yaw=attack=armor=haste=gateLock=mirror=fate=nullify=over=sim=hasteCD=chain=shake=spin=0;locks.fill(0);ClassicKits.reset();historyLog=[];traveller.lock=0;pitch=.084;keys={};fireTest=false
 for(let pos of [[-3,-27,.29],[19,-20,-.54],[-20,-8,.94],[-7,24,3],[23,6,-1.5]])props.push(cottage(...pos));next()}
 
 
@@ -866,12 +872,12 @@ function launch(a,n,speed,o){
 function blade3(kind,c){let o=group()
   if(kind=='gale'){let pts=[];for(let j=-8;j<=8;j++)pts.push(V(j*.13,j*.03,.55-j*j*.012));trailMesh(o,pts,.2,c,0);trailMesh(o,pts.map(p=>p.clone().add(V(0,.02,-.05))),.07,0xffffff,0);glow(o,c,1.5,.5)}
   else if(kind=='hand'){let h=group(o);obj(h,gem,0xffe9a0,0,0,.42,.13,.05,.62,false);obj(h,box,gold,0,0,-.22,.075,.05,.55,false);obj(h,ring,0xffe9a0,0,0,-.5,.17,.17,.5,false).rotation.x=Math.PI/2;glow(o,0xffd24a,1.5,.6);o.userData.spin=h}
-  else{obj(o,gem,0xffffff,0,0,0,.035,.035,.62,false);obj(o,gem,c,0,0,-.5,.07,.07,.16,false);glow(o,c,.9,.6)}
+  else if(!ClassicKits.shape(o,kind,c)){obj(o,gem,0xffffff,0,0,0,.035,.035,.62,false);obj(o,gem,c,0,0,-.5,.07,.07,.16,false);glow(o,c,.9,.6)}
   return o}
 function rend(q,v,c){let o=group(scene,q.x,q.y,q.z);o.rotation.y=Math.atan2(v.x,v.z);let f=flux(o,7,c,1);f.position.y=1.4;let l=loop(o,c,0,.12,0,2.3);effect(o,.42,t=>{let k=t<.57?t/.57:1-(t-.57)/.43;f.scale.set(.25+k*1.5,.4+k*3.4,1);l.scale.set(2.3,2.3,.5);f.rotation.z=.5})}
 function stepMissile(s,d){
   const a=s.cast,q=s.o.position
-  s.lock=Math.max(0,s.lock-d)
+  s.lock=Math.max(0,s.lock-d);ClassicKits.steer(s,d)
   s.ttl-=d
   if(s.ttl<=0){remove(shots,s);return}
   if(s.kind=='hand'){s.o.userData.spin.rotation.y+=d*26;if(!s.back&&(s.far-=34*d)<=0){s.back=true;a.seen.clear()}
@@ -897,7 +903,7 @@ function stepMissile(s,d){
       const p=e.o.position,r=e.boss?2.1:1
       if(a.seen.has(e)||dist(p,q)>(s.width?s.width*r:r+.19)||Math.abs(q.y-p.y-1.35*r)>1.1*r)continue
       hit(e,s.damage,a,q)
-      if(s.kind=='hand')continue
+      if(s.kind=='hand'||s.pierce)continue
       if(a.i===2)continue // The original lance can pierce multiple targets.
       if(!s.kind)bolt(s.trail,q,a.c)
       if(s.chain)for(const other of [...enemies]){
@@ -974,7 +980,7 @@ $('cross').style.opacity=lookMix>.3?0:1}
 
 function reflect(p,r){for(let s of shots){if(s.friendly||dist(s.o.position,p)>r)continue;let e=s.from.hp>0?s.from:enemies[0];if(!e)continue;s.v.copy(e.o.position).sub(s.o.position);s.v.y=0;s.v.normalize().multiplyScalar(31);s.friendly=true;s.elevated=false;s.o.children[2].material.color.set(0x63ecff);s.o.children[0].material=mats['#cafaff:false']??=new T.MeshBasicMaterial({color:0xcafaff});cue({i:9},'glass',s.o.position);debris(s.o.position.clone(),9,'glass',forward,9);pulse(s.o.position.clone(),0xcafaff,1.3)}}
 function dispel(p,r){for(let s of [...shots])if(!s.friendly&&dist(p,s.o.position)<r){debris(s.o.position.clone(),0,'stone',forward,8);cue({i:0},'stone',s.o.position);spark(s.o.position,0xff4c56,28);pulse(s.o.position.clone(),0xff577b,1.4);remove(shots,s)}}
-function special(a){let {i,c}=a;cue(a,'impact',a.origin,.54);let p=P.clone(),b=aim.clone(),shatters=i===4&&!a.alt&&freeze>0;if(!shatters){if(mana<22){say('Recovering mana');return}mana-=22;if(a.alt)rewindCD=9;else locks[i]=[12,11,14,8,14,9,14,8,15,15][i]}energy(a.origin,c,1.8);attack=.37
+function special(a){let {i,c}=a;cue(a,'impact',a.origin,.54);let p=P.clone(),b=aim.clone(),shatters=i===4&&!a.alt&&freeze>0;if(!shatters){if(mana<22){say('Recovering mana');return}mana-=22;if(a.alt)rewindCD=9;else locks[i]=Duel.kit[i][1][3]}energy(a.origin,c,1.8);attack=.37
 switch(i){
 case 0:nullify=4;dispel(p,9);burst(p,6,52,c);break
 case 1:flight=true;flightLeft=6;vy=0;pulse(p,c,3);storm=tornado(b);stormLeft=3;stormMin=.5;say('Hold to steer the cyclone　Space ↑　C ↓');break
@@ -986,6 +992,7 @@ case 5:{let q=b.clone();let o=group();o.userData.sounding=5;for(let j=0;j<[5,8,1
 case 6:over=7;bolt(a.origin,p.clone().add(V(0,20,0)),c);break
 case 7:P.copy(b);resolve(P);pulse(p,c,2);closeGates(false);if(dist(p,P)>3.2){gate(p);gate(P.clone());traveller.gated=1}burst(b,6,55,c);shield=.45;break
 case 8:fate=8;pulse(p,c,4);if(a.target){puppet=a.target;puppetLeft=3;hit(a.target,12)}break
+default:ClassicKits.special(a);break
 case 9:mirror=8;for(let s of [-1,1]){let o=heroGhost('#87faff',.5)||group();o.position.copy(P).add(V(3*s,0,-.48).applyAxisAngle(up,yaw));debris(o.position.clone().add(up),9,'glass',forward,22);scene.add(o);clones.push({o,s})}break}}
 const mist=new T.MeshBasicMaterial({transparent:true,color:0xaaffed,opacity:.49,depthWrite:false,blending:T.AdditiveBlending});const glass=new T.MeshBasicMaterial({color:0x87faff,transparent:true,opacity:.38})
 function execute(a){
@@ -1001,6 +1008,7 @@ case 5:sweep(P,v,1.55,a);arc(P,c,2.1,combo%2?1:-1);burst(P,combo==2?6:3.6,combo=
 case 6:fireMissile(a,0);break
 case 7:{let q=(e?e.o.position:b).clone(),far=dist(P,q);if(far>18){q.sub(P).multiplyScalar(18/far).add(P)}q.y=height(q.x,q.z);rend(q,v,c);let k=context(7);k.dir.copy(v);effect(group(),.24,t=>{if(t<1)return;pulse(q,c,2.3);for(let j of [...enemies])if(dist(q,j.o.position)<2.3)hit(j,34,k,q);impact(k,q,'ground',.54)});break}
 case 8:for(let j of a.combo===2?[-1,0,1]:[0])launch(a,a.combo===2?16:20,44,{turn:j*.11,kind:'needle',width:1,ttl:.7});break
+default:ClassicKits.primary(a);break
 case 9:for(let h of [hero,...clones.map(k=>k.o)]){reflect(h.position,9);arc(h.position,c,2);if(e){beamFX(h===hero?a.origin:h.position.clone().add(up),e.o.position.clone().add(up),c,.085);hit(e,23,context(9),h.position)}}break}}
 
 let traveller={lock:0}
@@ -1015,7 +1023,8 @@ function update(d){
  if(portalLeft>0&&!(portalLeft=remaining(portalLeft,d)))closeGates(true)
  advance(d);
 sim+=d;stasisCD-=d;historyLog.push({p:P.clone(),hp,t:sim});while(historyLog.length>1&&sim-historyLog[0].t>4)historyLog.shift()
-for(let i=0;i<10;i++)locks[i]=Math.max(0,locks[i]-d)
+for(let i=0;i<locks.length;i++)locks[i]=Math.max(0,locks[i]-d)
+ClassicKits.update(d)
 for(let e of [...fx]){e.t+=d;e.fn(Math.min(1,e.t/e.d));if(e.t>=e.d)remove(fx,e)}
 if(storm){stormLeft-=d;stormMin-=d;if(stormLeft<=0||!heldR&&stormMin<=0)endChannel()}
 if(puppet&&(puppetLeft-=d)<=0)endChannel()
@@ -1033,12 +1042,12 @@ if(react(e,d))continue;e.lock=Math.max(0,(e.lock||0)-d);transit(e.o.position,e);
 
 e.model.position.y=1.4+sin(time*3+q.x)*.16;q.y=Math.max(height(q.x,q.z),q.y-d*6);resolve(q,.54)
 if(practice&&!fireTest)continue
-if(!practice&&r>4){q.addScaledVector(u,d*(2+wave*.35));if(resolve(q,.54))q.addScaledVector(V(-u.z,0,u.x),d*3)};e.cd-=d
+if(!practice&&r>4){q.addScaledVector(u,d*(2+wave*.35)*ClassicKits.speed(e));if(resolve(q,.54))q.addScaledVector(V(-u.z,0,u.x),d*3)};e.cd-=d
 if(e.cd<=0){for(let a of e.boss?[-.25,0,.25]:[0]){let o=group();o.position.copy(q).add(V(0,1.2,0));obj(o,gem,0xff2749,0,0,0,.29,.29,.52,false);obj(o,ring,gold,0,0,0,.35,.35,.35,false);let elevated=P.y-height(P.x,P.z)>.12;let v=(elevated?P.clone().addScaledVector(up,1.12).sub(o.position).normalize():u.clone()).applyAxisAngle(up,a).multiplyScalar(8+wave);glow(o,0xff233c,1.66);o.lookAt(o.position.clone().add(v));shots.push({o,v,elevated,from:e,ttl:7,lock:0})}e.cd=e.boss?1.45:2.7+rand()}}
 for(let s of [...shots]){let q=s.o.position;if(freeze>0&&!s.friendly)continue;if(s.cast){stepMissile(s,d);continue}q.addScaledVector(s.v,d);if(!s.elevated)q.y=height(q.x,q.z)+1.19;s.lock-=d;transit(q,s);if((s.ttl-=d)<0||Math.hypot(q.x,q.z)>35){remove(shots,s);continue}
 if(s.friendly){let e=enemies.find(e=>dist(q,e.o.position)<1.5);if(e){hit(e,68,context(9),q);remove(shots,s)}continue}
 if(fate>0&&dist(q,P)<3.4){line(P.clone().add(up),q,0xff93da,.06);pulse(q.clone(),0xff87dc,1.4);remove(shots,s);continue}
-if(dist(P,q)<1.05&&Math.abs(P.y+1.12-q.y)<1.14){remove(shots,s);if(shield<=0){let dmg=s.from.boss?18:10;hitAngle=Math.atan2(-s.v.x,s.v.z)+yaw;wound=1;hp-=Math.max(0,dmg-armor);armor=Math.max(0,armor-dmg);if(!armor)endArmor();shield=.45;tone(90);$('hurt').style.opacity=.78;if(hp<=0)return finish(false)}}}
+if(dist(P,q)<1.05&&Math.abs(P.y+1.12-q.y)<1.14){remove(shots,s);if(ClassicKits.guard(s))continue;if(shield<=0){let dmg=s.from.boss?18:10;hitAngle=Math.atan2(-s.v.x,s.v.z)+yaw;wound=1;hp-=Math.max(0,dmg-armor);armor=Math.max(0,armor-dmg);if(!armor)endArmor();shield=.45;tone(90);$('hurt').style.opacity=.78;if(hp<=0)return finish(false)}}}
 if(!enemies.length){if(wave>=5&&!practice)return finish(true);delay+=d;if(delay>1.4){delay=0;if(practice)wave=0;next()}}}
 
 
@@ -1049,7 +1058,7 @@ function book(){cancelHold();if(mode=='book'){mode=prev;$('book').hidden=true;if
 $('start').onclick=()=>{if(mode!='paused'){practice=false;reset()}play()};$('practice').onclick=()=>{practice=mode=='paused'?!practice:true;reset();play()};$('guide').onclick=$('back').onclick=book
 onkeydown=e=>{let k=e.code;if(k=='Tab'||k=='Space')e.preventDefault();if(e.repeat)return;if(k=='Tab'||k=='Escape'&&mode=='book')return book();if(k=='KeyM'){$('sound').click();$('hint').textContent='Shift · Dash　 Space · Jump　 Tab · Spells　 P · Pause　 '+(mute?'Muted':'Sound on');return}
 if(k=="Escape"&&mode=="paused")return;if(k=='KeyP'||k=='Escape'){if(mode=='paused')play();else pause();return}
-if(mode!='play')return;keys[k]=1;if(k=='KeyQ')extra();if(k.startsWith('Digit'))choose(+k.slice(-1)-1);if(k=='KeyR')reset();if(k=='Space'&&P.y<=height(P.x,P.z)+.06&&!flight)vy=10;if(k.startsWith('Shift')&&dash<=0){dash=1.25;shield=Math.max(shield,.32);pulse(P.clone(),mint,2)}if(k=='KeyE'){if(idx===4)cast(true,true);else{heldR=true;cast(true)}}if(k=='KeyV')faceView=!faceView}
+if(mode!='play')return;keys[k]=1;if(k=='KeyQ')extra();if(k.startsWith('Digit'))choose((idx>=10?10:0)+(+k.slice(-1)+9)%10);if(k=='KeyZ')choose((idx+10)%spells.length);if(k=='KeyR')reset();if(k=='Space'&&P.y<=height(P.x,P.z)+.06&&!flight)vy=10;if(k.startsWith('Shift')&&dash<=0){dash=1.25;shield=Math.max(shield,.32);pulse(P.clone(),mint,2)}if(k=='KeyE'){if(idx===4)cast(true,true);else{heldR=true;cast(true)}}if(k=='KeyV')faceView=!faceView}
 onkeyup=e=>{keys[e.code]=0;if(e.code=='KeyE'&&idx!==4)releaseR()};onblur=pause;oncontextmenu=e=>e.preventDefault();onwheel=e=>{if(mode=='play'&&lookMix>.5)lookDist=clamp(lookDist+Math.sign(e.deltaY)*.35,1.6,6);else if(mode=='play')zoom=clamp(zoom+Math.sign(e.deltaY)*.65,4.4,11.7)}
 onmousemove=e=>{if(mode=='play'){if(orbiting){orbitYaw-=clamp(e.movementX,-260,260)*.005;orbitPitch=clamp(orbitPitch+clamp(e.movementY,-135,135)*.004,-.3,1);return}yaw-=clamp(e.movementX,-260,260)*.003;pitch=clamp(pitch+clamp(e.movementY,-135,135)*.003,-.17,.91)}}
 onmousedown=e=>{if(mode!='play')return;if(e.button==0){held=true;cast(false)}else if(e.button==2){heldR=true;cast(true)}else if(e.button==1){e.preventDefault();orbiting=true}};onmouseup=e=>{if(e.button===0)release();else if(e.button===2)releaseR();else if(e.button===1)orbiting=false}
@@ -1068,13 +1077,13 @@ return function(){
 Heroes.shared.screen.value.set(renderer.domElement.width,renderer.domElement.height)
 body.visible=scroll.visible=false
 if(!Heroes.ready(idx)){Heroes.load(idx);if(!current)return}
-else if(!current||current.i!==idx){
+else if(!current||current.school!==idx){
 if(current)current.root.removeFromParent()
-current=models[idx]??=Heroes.build(idx);hero.add(current.root);current.reset()}
+current=models[idx]??=Heroes.build(idx);current.school=idx;hero.add(current.root);current.reset()}
 current.root.rotation.y=mode=='menu'?.5:Math.PI
 let a=action,wind=0,out=0
 if(a){let t=a.age-a.launch;wind=a.sent?1-smooth(t/.123):smooth(a.age/a.windup);out=a.sent?smooth(t/.078)*(1-smooth((t-a.impactDelay-.04)/(a.right?.32:.2))):0;if(storm||puppet)out=.85+.11*sin(time*7)}
-let form=mode!='menu'&&[nullify,flightLeft,armorLeft,0,Math.max(haste,freeze),0,over,portalLeft,fate,mirror][idx]>0;since=form?since+Math.max(0,time-t0):0;t0=time
+let form=mode!='menu'&&([nullify,flightLeft,armorLeft,0,Math.max(haste,freeze),0,over,portalLeft,fate,mirror][idx]??ClassicKits.active(idx))>0;since=form?since+Math.max(0,time-t0):0;t0=time
 hero.updateMatrixWorld(true);current.yawOffset=hero.rotation.y
 current.pose(time,{survival2:true,awMax:10,dx:velocity.x,dz:velocity.z,y:mode=='menu'?0:P.y-height(P.x,P.z),hp:mode=='play'?hp*10:1000,buff:{fly:flight?1:0,dash:dash>1.07?1:0,awake:form?Math.max(4,10-since):0},charge,hold:storm||puppet?1:0,anim:a?.right?1:0,n:a?.combo||0,wind,out},0,death>.05?-1:0)
 for(let k of clones)k.o.userData.g?.copyPose()
@@ -1093,7 +1102,7 @@ $('hurt').style.opacity=Math.max(0,+$('hurt').style.opacity-d*3)
 $('hp').textContent=Math.max(0,hp)+' / 100 HP';$('life').style.width=Math.max(0,hp)+'%'
 $('energy').textContent=armor>0?'Armor '+armor:shield>0?'Protected':dash>0?'Dash '+dash.toFixed(1):'Dash ready'
 $('wave').textContent=(practice?'F · '+(fireTest?'Stop fire':'Test enemy fire'):'Wave '+wave+' / 5')+'　✦　'+enemies.length+' left'
-let s=spells[idx],r=locks[idx];$('skill').textContent='LMB · '+(charge?'Charge '+Math.round(charge*100)+'%':(['Sweep','Wind blades','Hold to charge','Slice','Clock hand','Punch combo','Fire bolt','Tear space','Needles','Reflect'][idx]))+'　 RMB · '+s[4].split(' · ')[0]+(r>0?' '+r.toFixed(1)+'s':'')+(idx==4?'　E · Rewind '+(rewindCD>0?rewindCD.toFixed(1):'')+'　Q · Haste '+(hasteCD>0?hasteCD.toFixed(1):''):'')
+let s=spells[idx],r=locks[idx];$('skill').textContent='LMB · '+(charge?'Charge '+Math.round(charge*100)+'%':(['Sweep','Wind blades','Hold to charge','Slice','Clock hand','Punch combo','Fire bolt','Tear space','Needles','Reflect'][idx]??s[3].split(' · ')[0]))+'　 RMB · '+s[4].split(' · ')[0]+(r>0?' '+r.toFixed(1)+'s':'')+(idx==4?'　E · Rewind '+(rewindCD>0?rewindCD.toFixed(1):'')+'　Q · Haste '+(hasteCD>0?hasteCD.toFixed(1):''):'')
 $('cross').style.color=selected?'#ffde62':'white'
 needle.rotation.y=freeze>0?-.3:sim*4;clockface.visible=freeze>0||haste>0;clockface.position.copy(P);clockface.rotation.y+=d*(freeze>0?-.5:6)
 aura.visible=false;aura.position.copy(P).add(up);aura.rotation.y+=d*4;aura.scale.setScalar(charge?.4+charge:1);for(let r of aura.children)r.material.color.set(fate>0?0xff90da:nullify>0?0xff3756:over>0?gold:mint)

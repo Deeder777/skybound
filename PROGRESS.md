@@ -1,8 +1,17 @@
+# Build notes, 19 December 2026
+
+## Classic Survival bound to the full game
+- Survival.html (Classic: valley, monsters, Practice grounds) now loads shared/rules.js and the new client/classic.js. All twenty knights are playable there, including Practice grounds.
+- Names, colours, primary and special damage, cooldowns and cast times come from Duel.roster, Duel.kit and Duel.windups. The first ten keep Classic's own attack code (the 125 comparison tests still match); knights 11-20 use classic.js, which rebuilds their kits on Classic's world (zones, roots, poison, pierce, homing, shell, pact, cage, iron charge, meteors).
+- Keys: 1-0 picks within the current ten, Z flips to the other ten, Tab shows all twenty in the spellbook. The HUD shows ten at a time with a "Z · knights 11-20" hint.
+- Fixed: Classic rebuilt the new knights' models every frame (it compared the borrowed animation index), which left them pale and flashing.
+- The root Skybound.html is now a small page that opens Skybound/Survival.html, so there is one Classic file instead of two copies.
+
 # Build notes, 18 December 2026
 
 ## Survival on the shared rules
 - Survival Mode in the menu now runs on shared/rules.js (game(names,0,pick,{survival:true}), wave() in rules.js), so every knight, current and future, is playable there. Waves grow by one enemy every second wave up to six, AI level rises every third wave, a boss (1.4 times the size, more health, 20% more damage) comes every fifth, and clearing a wave heals 300.
-- The original standalone Survival (Survival.html, ten schools, valley and monsters) stays as Classic Survival and is still the reference for the 125 comparison tests.
+- The original Survival (Survival.html, valley and monsters) stays as Classic Survival and is still the reference for the 125 comparison tests.
 
 ## Knights 16-20
 - Kasim (Sand), Celestine (Crystal), Morwen (Blood), Ossian (Bone), Astrea (Starlight). Recipes in art-source/heroes5.py; sigils in the second row of emblems2.png.
