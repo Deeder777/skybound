@@ -189,7 +189,7 @@ const body=(lean,turn=0,tilt=0,hy=0,head=0)=>({hips:[0,turn*.35,tilt*.4],spine:[
 const P=(...a)=>Object.assign({},...a)
 // grip: how closed each hand rests
 const CFG=[
-{// Kael: greatsword over the shoulder, full-body cleaves
+{// Deeder: greatsword over the shoulder, full-body cleaves
 grip:[.5,1],idle:P(body(.05,-.22,.02,-.03),arm('L',.15,.34,.2,.7),arm('R',-.35,.5,0,.5,.9,.1),leg('L',.28,.1,.3),leg('R',-.16,.2,.22)),
 wind:P(body(-.1,-.95,0,-.1),arm('L',1.5,.3,.7,1.35),arm('R',2.35,.55,.3,1.5,.4,0),leg('L',.6,.12,.5),leg('R',-.4,.24,.4)),
 hit:P(body(.42,.95,0,-.17,-.1),arm('L',.9,.8,.2,.5),arm('R',1.05,-.35,-.2,.12,.5,0),leg('L',.9,.1,.95),leg('R',-.75,.2,.5)),

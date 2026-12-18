@@ -1,6 +1,6 @@
 const Duel=(()=>{
 const roster=[
-['Kael','Anti-Magic','ff365b','Voidbreaker','Fearless rebel • Breaks spells at close range / short reach','958325','Greatsword Sweep|Null Field|Void Dash|Magic Breaker|Oblivion Cleave'],
+['Deeder','Anti-Magic','ff365b','Voidbreaker','Fearless rebel • Breaks spells at close range / short reach','958325','Greatsword Sweep|Null Field|Void Dash|Magic Breaker|Oblivion Cleave'],
 ['Aeris','Wind','5cffc5','Sky Dancer','Playful spirit envoy • Air control / fragile on landing','649884','Gale Blades|Cyclone Flight|Wind Blade|Air Burst|Hurricane Domain'],
 ['Neris','Water','44caff','Tidecaller','Disciplined noble • Layered protection / slow charge','785865','Water Lance|Tide Armor|Aqua Prison|Tidal Surge|Leviathan Wave'],
 ['Nox','Darkness','ac74ff','Abyss Walker','Silent veteran • Flanking burst / exposed after stepping','958566','Dark Rift|Eclipse|Shadow Step|Abyss Pull|Endless Night'],
@@ -116,7 +116,7 @@ function crush(b,p,t=p.yaw){if(!b.hp)return;b.hp=0;b.lift=0;emit('break',p,b,{t}
 // Survival impacts above this power bring down scenery within 5.3 metres.
 function smash(p,o,power,t){if(power>.74)for(let b of s.blocks)if(b.hp&&dist(b,o)<5.3)crush(b,p,t)}
 function dispel(p,r,o=p,all=false){s.shots=s.shots.filter(e=>{if(s.p[e.id].team==p.team||e.kind=='rift'&&!all||dist(e,o)>r)return true;emit('dispel',p,e);return false})}
-// Kael's blade severs any hostile magic it reaches: shots, rifts, burning ground, cyclones, portals and puppet threads.
+// Deeder's blade severs any hostile magic it reaches: shots, rifts, burning ground, cyclones, portals and puppet threads.
 function sever(p,r){
 dispel(p,r,p,true)
 s.zones=s.zones.filter(z=>{if(s.p[z.id].team==p.team||dist(z,p)>r+z.size)return true;emit('dispel',p,{...z,y:.8});return false})
@@ -244,7 +244,7 @@ case 19:missile(32,36,{kind:'star',width:1.35,ttl:1.4,more:{home:q.hp&&dist(p,q)
 function ultimate(p,u){
 let b=p.buff,aim=target(p,u),them=foes(p).filter(q=>q.hp),near=r=>them.filter(q=>dist(q,p)<r)
 switch(p.i){
-case 0:sever(p,14);area(p,p,8.5,150,{power:1});break                                   // Oblivion Cleave: everything around Kael
+case 0:sever(p,14);area(p,p,8.5,150,{power:1});break                                   // Oblivion Cleave: everything around Deeder
 case 1:b.fly=6;p.vy=0;p.storm={x:aim.x,z:aim.z,left:3.5,min:3.5,big:1};p.bank=p.ticks=0;break // Hurricane Domain: a huge cyclone
 case 2:for(let j=-2;j<=2;j++){let t=p.yaw+j*.16;s.shots.push({u:++s.uid,...at(p),y:p.y+1.2,vx:Math.sin(t)*26,vy:0,vz:Math.cos(t)*26,id:p.id,i:2,t,width:2.2,kind:'water',n:55,w:1,ttl:1.6,r:.5})}break // Leviathan Wave
 case 3:p.casts=(p.casts||0)+1;for(let j=0;j<16;j++)s.shots.push({u:++s.uid,...at(p),ox:p.x,oz:p.z,l:0,id:p.id,i:3,c:p.casts,t:p.yaw+j*Math.PI/8,y:p.y,kind:'rift',n:70,delay:0});break // Endless Night

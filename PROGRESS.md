@@ -51,13 +51,13 @@
 - Rapid left clicks break cyclones, puppet threads and stopped time. The server counts clicks, at most fifteen a second. No hold outlasts three seconds or so, and an escape grants 2.5 s of immunity. The AI struggles too, faster on harder levels.
 - Reworked schools: Wind, Time, Spatial and Thread. Survival has the same changes so both modes still match. Rewind moved to E. A shatter now ends stopped time.
 - Nox: rift 74 to 48, Eclipse 74 to 55.
-- Kael's sweep cuts bolts, rifts, burning ground, cyclones, portals and threads, also for 0.22 s after the swing lands, and strips wards and clones from whoever it hits.
+- Deeder's sweep cuts bolts, rifts, burning ground, cyclones, portals and threads, also for 0.22 s after the swing lands, and strips wards and clones from whoever it hits.
 - V and the middle mouse button show the knight from the front or any side, in both modes. Aiming is unaffected.
 - A rival standing where Lyra arrives is no longer pulled through her portal.
 
 ## Combat
 shared/rules.js was audited line by line against Survival.html and corrected:
-- Added Kael's and Ignis's lunges, Ignis's third-hit ember, knockback and stagger for every school.
+- Added Deeder's and Ignis's lunges, Ignis's third-hit ember, knockback and stagger for every school.
 - Rifts cut scenery, hit each foe once per cast and cannot be reflected.
 - Bolts and lances fly in three dimensions, pass through gates, and strike pillars and ground.
 - Flings stop at walls and break them. Clones reflect on every cast. Strong impacts destroy scenery within 5.3 m, as in Survival.
@@ -68,7 +68,7 @@ tests/record-survival.mjs plays 109 scripted attacks and 16 scenery checks insid
 ### Where a duel deliberately differs
 - A locked bolt or lance leads a running rival by its flight time. Survival aims at the foe's current spot, which never hit a strafing player.
 - Stagger roots a player for Survival's duration but then gives half a second of immunity, so Volt cannot lock someone in place forever. Staggered players can still cast. A held player can use specials, but left click is for struggling.
-- Kael pushes rivals away from himself. Survival measures from the blade tip, which can drag a close foe behind him.
+- Deeder pushes rivals away from himself. Survival measures from the blade tip, which can drag a close foe behind him.
 - Duellists have solid bodies. Cyclone damage arrives four times a second at the same rate. Pillars keep their 125 HP, so repeated bolts wear them down.
 - Damage numbers are Survival's against 1,000 HP. Awakening keeps the Arena's existing 1.14x damage and 0.89x damage taken for ten seconds.
 

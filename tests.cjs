@@ -35,9 +35,9 @@ let t=clicks(g,1,7,200,()=>q.buff.free);assert(t>1&&t<2.2,'escape time '+t);asse
 p.cd=[0,0,0,0,0,0];p.mp=100;special(g,25);assert(!q.by,'immune after escaping')}
 g=fresh(1,0);[p,q]=g.s.p;q.i=6;q.z=-5;special(g,16);assert(!clicks(g,1,2,60,()=>q.buff.free),'slow clicks are not enough')
 g=fresh(8,6);[p,q]=g.s.p;q.z=-5;special(g,16);g.input(1,{taps:5});for(let k=0;k<3;k++)g.input(1,{taps:1e6});steps(g,20);assert(!q.buff.free,'forged click counts are capped')
-// ---- Kael's blade cuts magic
+// ---- Deeder's blade cuts magic
 for(let swing of [false,true]){g=fresh(0,3);[p,q]=g.s.p;q.z=4;p.z=-8;g.s.blocks=[];if(swing)use(g,0,3);else steps(g,3);g.input(1,{cast:0,yaw:Math.PI});steps(g,25);assert.equal(p.hp,swing?1000:952,'a rift meets the greatsword')}
-for(let [i,z0] of [[1,-4],[8,-4]]){g=fresh(0,i);[p,q]=g.s.p;q.z=z0;g.s.blocks=[];g.input(1,{cast:1,hold2:true,yaw:Math.PI,range:5});steps(g,20);assert(p.by,'Kael caught');g.input(0,{cast:0,range:5});steps(g,14);assert(!p.by&&!q.storm&&!q.puppet,'blade frees Kael')}
+for(let [i,z0] of [[1,-4],[8,-4]]){g=fresh(0,i);[p,q]=g.s.p;q.z=z0;g.s.blocks=[];g.input(1,{cast:1,hold2:true,yaw:Math.PI,range:5});steps(g,20);assert(p.by,'Deeder caught');g.input(0,{cast:0,range:5});steps(g,14);assert(!p.by&&!q.storm&&!q.puppet,'blade frees Deeder')}
 g=fresh(0,2);[p,q]=g.s.p;q.z=-5;q.buff.armor=8;q.shield=70;use(g,0,14);assert(!q.buff.armor);assert.equal(q.hp,934)
 // ---- unchanged schools
 g=fresh(2);use(g,0,110,{hold:true});assert.equal(g.s.shots.length,0);assert.equal(g.s.p[0].charge,1);use(g,null,40);assert.equal(g.s.p[1].hp,883)

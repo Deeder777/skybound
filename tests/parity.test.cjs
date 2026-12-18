@@ -17,7 +17,7 @@ let smooth=i==1 // Survival drains the cyclone every frame; the Arena sends quar
 if(Math.abs(a.total-r.total)>(smooth?9:1.01))notes.push(`damage ${r.total.toFixed(1)} -> ${a.total}`)
 if(!smooth&&a.hits.length!=r.hits.length)notes.push(`hits ${r.hits.length} -> ${a.hits.length}`)
 else if(!smooth)r.hits.forEach((h,j)=>{if(Math.abs(h[0]-a.hits[j][0])>.06+j*.012)notes.push(`hit ${j+1} at ${h[0]} -> ${a.hits[j][0]}`)})
-// Survival shoves foes away from the greatsword's tip, the Arena away from Kael, so only his spacing differs.
+// Survival shoves foes away from the greatsword's tip, the Arena away from Deeder, so only his spacing differs.
 // Where a foe leaves the spinning cyclone depends on its phase, so wind compares damage only.
 let spacing=!(i==0&&name=='primary held')&&i!=1
 if(spacing&&Math.abs(a.self-r.self)>.5)notes.push(`self moved ${r.self.toFixed(2)} -> ${a.self.toFixed(2)}`)
