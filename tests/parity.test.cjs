@@ -23,6 +23,7 @@ let spacing=!(i==0&&name=='primary held')&&i!=1
 if(spacing&&Math.abs(a.self-r.self)>.5)notes.push(`self moved ${r.self.toFixed(2)} -> ${a.self.toFixed(2)}`)
 let far=Math.min(r.foe,19.4) // the Arena is 19.4 m across, the Survival valley 31
 if(spacing&&Math.abs(a.foe-far)>.75)notes.push(`foe moved to ${r.foe.toFixed(2)} -> ${a.foe.toFixed(2)}`)
+if(r.cd!=null&&Math.abs(a.cd-r.cd)>.05)notes.push(`cooldown ${r.cd.toFixed(2)} -> ${a.cd.toFixed(2)}`)
 if(Math.abs(a.mana-r.mana)>1)notes.push(`mana ${r.mana.toFixed(1)} -> ${a.mana.toFixed(1)}`)
 for(let b in r.buffs)if(Math.abs((a.buffs[b]||0)-r.buffs[b])>.05)notes.push(`${b} ${r.buffs[b]}s -> ${a.buffs[b]||0}s`)
 rows.push([D.roster[i].school,name,d+'m',r.total.toFixed(0),a.total.toFixed(0),notes.join('; ')||'match']);if(notes.length)bad++})

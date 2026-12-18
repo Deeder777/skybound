@@ -24,3 +24,11 @@ for(let t=0;t<60;t++){g.input(1,{taps:t+1,yaw:0});g.input(0,{yaw:0,range:9,ax:0,
 {let g=D.game(['a','b','c','d'],0,-1,{teams:[0,1,0,1],ai:[0,0,0,0]}),s=g.s;while(s.phase!='fight')g.tick();s.p[1].hp=0;g.tick();assert.equal(s.phase,'fight');s.p[3].hp=0;g.tick();assert.equal(s.winner,0);assert.deepEqual(s.score,[1,0])}
 {let g=D.game(['a','b','c'],0,-1,{ai:[0,0,0]}),s=g.s;while(s.phase!='fight')g.tick();s.p[0].hp=0;g.tick();assert.equal(s.phase,'fight');s.p[2].hp=0;g.tick();assert.equal(s.winner,1)}
 console.log(matches+' team and free-for-all matches ('+rounds+' rounds), no friendly fire, shared area hits passed')
+// a shot aimed into the sky reaches a flying knight; without the aim height it passes beneath
+for(const ay of [9.3,undefined]){let g=D.game(['a','b'],0,[6,1],{ai:[0,0]}),s=g.s;while(s.phase!='fight')g.tick();let [a,b]=s.p;Object.assign(a,{x:0,z:-6,yaw:0});Object.assign(b,{x:0,z:6,y:8});b.buff.fly=9
+for(let t=0;t<40;t++){g.input(0,{yaw:0,range:12,ax:0,az:6,ay,sel:false,hold:t<2});g.tick();b.y=8}
+assert.equal(b.hp<1000,ay!=null,'sky shot '+ay)}
+// every ultimate damages enemies in front and starts the awakening
+for(let i=0;i<10;i++){let g=D.game(['a','b','c'],0,[i,(i+3)%10,(i+6)%10],{ai:[0,0,0]}),s=g.s;while(s.phase!='fight')g.tick();let [a,b,c]=s.p;Object.assign(a,{x:0,z:0,yaw:0,u:100});Object.assign(b,{x:1,z:6});Object.assign(c,{x:-2,z:5})
+g.input(0,{cast:4,yaw:0,range:6,ax:0,az:5.5});for(let t=0;t<240;t++){g.input(0,{yaw:0,range:6,ax:0,az:5.5});g.tick()}assert.ok(b.hp<1000&&c.hp<1000&&a.buff.awake,D.roster[i].moves[4])}
+console.log('Sky shots and all ten ultimates passed')

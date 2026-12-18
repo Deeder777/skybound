@@ -1,5 +1,12 @@
 # Build notes, 18 December 2026
 
+## Aiming, cooldowns, pause, ultimates
+- Shots aimed above the horizon carry an aim height (input ay), so flying knights can be hit without lock-on. The camera can tilt further up.
+- Right-click cooldowns x1.5 in Arena and Survival (Survival.html and Skybound.html, the real value is in special()). The comparison test now also checks cooldowns, and the reference was re-recorded.
+- Esc: the browser spends it on releasing the mouse, so losing pointer capture mid-duel opens a pause menu. Practice freezes the simulation.
+- R now fires a mega skill per knight 0.55 s after the awakening starts (ultimate() in shared/rules.js), with a name banner. The awakening camera shot is shorter.
+- Bugs fixed: knocked-out knights could still walk in 3-4 player matches; the "Portals closed" note appeared for other players' portals; the parity test never compared cooldowns; the Settings Close button left the pause menu.
+
 ## Team and free-for-all modes
 - shared/rules.js takes 2 to 4 knights with a team each (opt.teams) and an AI level per seat (opt.ai). 1v1 code paths are unchanged: all 125 Survival comparisons still pass.
 - Targeting picks the enemy nearest the crosshair; area attacks, zones, rifts and the cyclone hit every enemy in range; no friendly fire; a round ends when one team is left; scores are per team.

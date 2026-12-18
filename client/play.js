@@ -34,24 +34,31 @@ let held2=false,taps=0,faceView=false,orbiting=false,orbitYaw=0,orbitPitch=0,loo
 const aimFrom=V(),aimDir=V(0,0,1)
 let aim=V(),locked=false,focus=V(),camLen=7.65,camYaw=0,camPitch=.084,fresh=true,shown=null,show=null
 function target(p,q){
-let o=aimFrom,v=aimDir.clone(),r=2;for(;r<46;r+=.24)if(o.y+v.y*r<.15)break
-aim.copy(o).addScaledVector(v,r);Duel.bound(aim);locked=false
+// the crosshair ray meets the ground, or for a shot into the sky, the arena's edge at that height
+let o=aimFrom,v=aimDir.clone(),r=2,sky=false;for(;r<46;r+=.24){if(o.y+v.y*r<.15)break;if(Math.hypot(o.x+v.x*r,o.z+v.z*r)>19.4&&v.y>0){sky=true;break}}
+aim.copy(o).addScaledVector(v,r);aimHigh=sky&&aim.y>1.6?aim.y:undefined;Duel.bound(aim);locked=false
 if(q.hp){let w=V(q.x,q.y+1.42,q.z).sub(o),along=w.dot(v);if(along>.1&&w.addScaledVector(v,-along).length()/along<.125)locked=true}
-if(locked&&![3,7,8].includes(p.i)&&!p.storm)aim.set(q.x,0,q.z)}
+if(locked&&![3,7,8].includes(p.i)&&!p.storm){aim.set(q.x,0,q.z);aimHigh=undefined}}
+let aimHigh
 // the enemy nearest the crosshair; with one rival, always that rival
 function rival(s,p=s.p[me]){let best,low=1e9;for(let o of s.p)if(o.team!=p.team){let a=Duel.angle(p,o),v=(o.hp?0:100)+Math.abs(Math.atan2(sin(yaw-a),cos(yaw-a)))+Duel.dist(p,o)*.01;if(v<low){low=v;best=o}}return best}
 function controls(p,q){
 let f=+!!keys.KeyW-!!keys.KeyS,l=+!!keys.KeyA-!!keys.KeyD;target(p,show?.[q.id]||q)
-let m={action:'input',x:f*sin(yaw)+l*cos(yaw),z:f*cos(yaw)-l*sin(yaw),yaw,ax:+aim.x.toFixed(3),az:+aim.z.toFixed(3),sel:locked&&!p.puppet,cast:castKey,hold:held,hold2:held2,taps,sprint:!!(keys.ShiftLeft||keys.ShiftRight),walk:!!keys.KeyX,up:!!keys.Space,down:!!keys.KeyC,seq:++seq}
+let m={action:'input',x:f*sin(yaw)+l*cos(yaw),z:f*cos(yaw)-l*sin(yaw),yaw,ax:+aim.x.toFixed(3),az:+aim.z.toFixed(3),ay:aimHigh&&+aimHigh.toFixed(2),sel:locked&&!p.puppet,cast:castKey,hold:held,hold2:held2,taps,sprint:!!(keys.ShiftLeft||keys.ShiftRight),walk:!!keys.KeyX,up:!!keys.Space,down:!!keys.KeyC,seq:++seq}
 castKey=null
 if(local)local.input(0,m)
 else{send(m);queue.push({...m,at:performance.now()});if(queue.length>60)queue.shift()}}
+// Esc while the mouse is captured only releases it, so losing the capture during a duel opens this menu. Practice really pauses
+function pauseMenu(){if(!state||view!='battle'||state.phase=='result')return;keys={};held=held2=orbiting=false;flushInput();document.exitPointerLock?.()
+popup.innerHTML=card('<small>'+(local?'Practice':'Online match')+'</small><h2>Paused</h2>'+(local?'':'<p>The match keeps going for the other players.</p>')+btn('Resume','resume()','gold')+btn('Settings','settings()')+btn('Leave match','home()'))}
+function resume(){popup.innerHTML='';if(state&&state.phase!='result')renderer.domElement.requestPointerLock()?.catch(()=>{})}
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!popup.innerHTML&&state&&view=='battle'&&['reveal','count','fight','win'].includes(state.phase))pauseMenu()})
 function active(){return state?.phase=='fight'&&!popup.innerHTML}
 function flushInput(){
 if(!local&&active()){controls(state.p[me],rival(state));lastCall=performance.now()}}
 window.onkeydown=e=>{
 if(!state)return
-if(e.code=='Escape'){if(popup.innerHTML)popup.innerHTML='';else settings();keys={};held=false;return}
+if(e.code=='Escape'){if(popup.innerHTML)resume();else pauseMenu();return}
 if(e.code=='Tab'||e.code=='Space')e.preventDefault()
 if(!active())return
 keys[e.code]=true;if(e.repeat)return
@@ -71,14 +78,15 @@ onmousemove=e=>{
 if(drag){spin+=e.movementX*.012;return}
 if(!state||popup.innerHTML||state.phase=='result')return
 if(orbiting){orbitYaw-=Math.max(-260,Math.min(260,e.movementX))*.005;orbitPitch=Math.max(-.3,Math.min(1,orbitPitch+Math.max(-135,Math.min(135,e.movementY))*.004));return}
-yaw-=Math.max(-260,Math.min(260,e.movementX))*.003;pitch=Math.max(-.17,Math.min(.91,pitch+Math.max(-135,Math.min(135,e.movementY))*.003))}
+yaw-=Math.max(-260,Math.min(260,e.movementX))*.003;pitch=Math.max(-.5,Math.min(.91,pitch+Math.max(-135,Math.min(135,e.movementY))*.003))}
 onmouseup=e=>{if(e.button==0){held=drag=false;flushInput()}else if(e.button==2){held2=false;flushInput()}else if(e.button==1)orbiting=false}
 onwheel=e=>{if(state){if(lookMix>.5)lookDist=Math.max(1.6,Math.min(6,lookDist+Math.sign(e.deltaY)*.35));else if(active())zoom=Math.max(4.4,Math.min(11.7,zoom+Math.sign(e.deltaY)*.65))}else if(view=='gallery')zoom=Math.max(1,Math.min(6,zoom+Math.sign(e.deltaY)*.25))}
 function projected(q,h=2.8){let v=V(q.x,q.y+h,q.z).project(cam);return {left:50+v.x*50+'%',top:50-v.y*50+'%',display:v.z>1?'none':'block'}}
 function handle(e,t){
 if(!Number.isFinite(e.x+e.z))return
-if(e.type=='closed'){if(state?.p[e.id]?.i===7)note('Portals closed');return}
+if(e.type=='closed'){if(e.id==me&&state?.p[e.id]?.i===7)note('Portals closed');return}
 SFX.event(e,me,id=>{let h=state&&model(state.p[id].i)||example&&model(example.s.p[id].i);return h?h.tip():V(e.x,1.3,e.z)},id=>(show||state?.p||example.s.p)[id])
+if(e.type=='cast'&&e.k===4&&state){let n=document.createElement('div');n.className='ultname';n.style.setProperty('--c',R[e.i].color);n.innerHTML='<small>'+state.names[e.id]+'</small>'+R[e.i].moves[4];hud.append(n);setTimeout(()=>n.remove(),2200)}
 if(e.type=='hit'&&state&&e.n>0){
 let n=document.createElement('div'),big=e.n>=60;n.className='float'+(big?' big':'');n.textContent=e.n;n.style.color=e.id==me?'#ff6672':SFX.palette[e.i];Object.assign(n.style,projected(e,2.1+Math.random()*.3));n.style.marginLeft=(Math.random()*50-25)+'px';hud.append(n);setTimeout(()=>n.remove(),900)
 if(e.id==me)injury=t;else if(e.from==null||e.from==me){combo=t-lastHit<1.65?combo+1:1;lastHit=t}}}
@@ -106,7 +114,7 @@ let want=(orbiting||faceView)&&s.phase!='win';lookMix=damp(lookMix,want?1:0,want
 if(lookMix>.004){let turn=camYaw+Math.PI+(faceView?Math.PI+.35:0)*lookMix+orbitYaw,tilt=.06+orbitPitch,c=V(a.x,a.y+1.5,a.z),e=V(sin(turn)*cos(tilt),sin(tilt),cos(turn)*cos(tilt)),r=lookDist;for(let k=.5;k<=lookDist;k+=.2){let q=c.clone().addScaledVector(e,k);if(q.y<.25||blocked(q,s,.2)){r=Math.max(.9,k-.25);break}}
 let m=ease(lookMix*1.6);cam.position.lerp(c.clone().addScaledVector(e,r),m);look.lerp(c,m);fov+=(44-fov)*m}
 // awakening: a short low orbit around the transforming knight, then back behind the shoulder
-let u=p.buff.awake||0,since=10-u,w=u&&since<1.45?ease(since/.22)*(1-ease((since-1.02)/.43)):0;cinema=w
+let u=p.buff.awake||0,since=10-u,w=u&&since<.95?ease(since/.2)*(1-ease((since-.55)/.4)):0;cinema=w
 if(w>0){let g=camYaw+Math.PI*(1-w)+w*(.62-since*.55),dist=2.5+1.5*ease((since-.45)/.3),c=V(a.x+sin(g)*dist,a.y+.7+since*.5,a.z+cos(g)*dist);cam.position.lerp(c,Math.min(1,w*2.5));look.lerp(V(a.x,a.y+1.4,a.z),Math.min(1,w*2));fov+=(46-fov)*w}
 if(['win'].includes(s.phase)&&s.winner>=0){let h=render.p.find(o=>o.team==s.winner&&o.hp)||render.p.find(o=>o.team==s.winner),k=ease((3-s.left)/.9),g=h.yaw+.5+(3-s.left)*.22;cam.position.lerp(V(h.x+sin(g)*3.6,h.y+1.35,h.z+cos(g)*3.6),k);look.lerp(V(h.x,h.y+1.25,h.z),k);fov+=(42-fov)*k;fresh=s.left<.05||fresh}
 cam.lookAt(look);cam.fov=w||s.phase=='win'?fov:damp(cam.fov,fov,7,d);cam.updateProjectionMatrix()}
@@ -154,7 +162,7 @@ $('b'+o.id).textContent=o.hp+' HP　'+Math.floor(o.mp)+' MP　'+'◆'.repeat(s.s
 $('timer').textContent=s.left<0?'Sudden death':phase=='fight'?Math.ceil(s.left):'120'
 hud.classList.toggle('danger',p.hp<240);hud.querySelector('.cross').classList.toggle('lock',locked&&!p.storm&&!p.puppet)
 let grab=hud.querySelector('.struggle'),by=phase=='fight'&&p.by;grab.hidden=!by;if(by){grab.querySelector('span').textContent={time:'Break out of stopped time',wind:'Tear free of the cyclone',thread:'Snap the threads'}[by];$('grip').style.width=Math.min(100,(p.grip||0)*100)+'%'}
-hud.querySelector('.looking').hidden=lookMix<.5||!faceView
+let look=hud.querySelector('.looking'),down=phase=='fight'&&!p.hp&&s.p.length>2;look.hidden=!down&&(lookMix<.5||!faceView);look.textContent=down?'Knocked out · watching until the round ends':'Face view · V to return · wheel to zoom'
 let mid=hud.querySelector('.middle');mid.classList.toggle('won',phase=='win');mid.textContent=s.pause|| (phase=='count'?Math.ceil(s.left):phase=='win'?s.winner<0?'Draw':wins(s,s.winner):s.left>119.3?'FIGHT':'')
 for(let tag of hud.querySelectorAll('.tag')){let id=+tag.dataset.id,k=s.p[id],many=s.p.length>2;Object.assign(tag.style,projected(render.p[id]));if(cinema>.05||phase=='win'||many&&!k.hp)tag.style.display='none';tag.textContent=s.names[id]+(many?' · '+k.hp:'')+(k.by&&k.grip>.1?' · breaking free '+Math.round((k.grip||0)*100)+'%':'');tag.classList.toggle('ally',k.team==p.team);tag.classList.toggle('aim',many&&id==q.id)}hud.querySelector('.cross').style.opacity=cinema>.05||lookMix>.3||phase!='fight'?0:1;let chain=hud.querySelector('.combo');chain.hidden=!(combo>1&&t-lastHit<1.6);chain.innerHTML='<b>'+combo+'</b> hits'
 let arrow=hud.querySelector('.alert');arrow.hidden=t-injury>.6;arrow.style.transform='translate(-50%,-50%) rotate('+(yaw-Duel.angle(p,q))+'rad)'
@@ -179,7 +187,7 @@ frameAt=now;frames=0}
 if(ws&&now-lastPing>1800){send({ping:Date.now()});lastPing=now}
 if($('waiting'))$('waiting').textContent=(ws?.readyState==1?'Elapsed　':now-wait>4000?'Waking the server, this can take a minute　':'Connecting　')+Math.floor((now-wait)/1000)+'s'
 music(t,state?.phase=='fight',state?.p[me].hp<220)
-if(local||example){let g=local||example;debt+=d;while(debt>=1/60){if(example&&g.s.elapsed>demoHold)g.input(0,{hold:false,yaw:spin,range:3.4});g.tick();debt-=1/60}events.push(...g.events.splice(0))}
+if(local&&popup.innerHTML&&view=='battle')debt=0;else if(local||example){let g=local||example;debt+=d;while(debt>=1/60){if(example&&g.s.elapsed>demoHold)g.input(0,{hold:false,yaw:spin,range:3.4});g.tick();debt-=1/60}events.push(...g.events.splice(0))}
 let use=state?state.p.map(p=>p.i):example?example.s.p.map(p=>p.i):[chosen]
 for(let i=0;i<10;i++)if(models[i]&&!use.includes(i)&&models[i].root.parent){models[i].root.removeFromParent();models[i].reset()}
 if(state){if(use.every(i=>model(i))){hud.classList.remove('loading');if(state.phase=='reveal'&&state.left<2.9&&warmRound!=state.round+use.join()){warmRound=state.round+use.join();SFX.warm(use.map(model))}battle(state,t,d,now)}else{hud.classList.add('loading');build(state.map);environment(t)}}

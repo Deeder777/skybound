@@ -19,7 +19,8 @@ Survival Mode, the gallery and Practice vs AI also work without the server: open
 | Right click or E | Special. Hold it to steer Aeris's cyclone or drag with Silka |
 | E (Chronis only) | Rewind |
 | Q (Chronis only) | Haste |
-| R | Awakening at 100% |
+| R | Ultimate at 100%: a 10-second awakening plus the knight's mega skill |
+| Esc | Pause menu (Practice really pauses; online the match goes on) |
 | Rapid left clicks | Break free when a cyclone, puppet threads or stopped time holds you |
 | V | See your knight's face, press again to return |
 | Middle mouse, hold | Look around your knight |
@@ -38,6 +39,10 @@ Survival Mode, the gallery and Practice vs AI also work without the server: open
 | Lyra | Spatial rend: space tears open at your aim, 34 damage | Gate step: teleport, 55 damage shockwave, and linked portals left at both ends for 5 s |
 | Silka | Needle dance: 20 damage, every third throw is three needles of 16 | Fate puppet: guards against shots for 8 s, grabs a targeted rival for 12, flings for 73 |
 | Lucent | Refraction: 23 damage, reflects shots | Looking glass: two fighting clones, 8 s |
+
+Ultimates (R): Kael Oblivion Cleave (cuts all magic, 150 around him) · Aeris Hurricane Domain (giant cyclone) · Neris Leviathan Wave (five great water waves) · Nox Endless Night (16 rifts) · Chronis Frozen Eternity (stops time for every enemy within 22 m; right click shatters it) · Ignis Volcanic Cataclysm (meteor rain and burning ground) · Volt Thunderstorm Barrage (nine lightning strikes on enemies) · Lyra Dimensional Collapse (pulls enemies into a tear) · Silka Web of Destiny (binds enemies within 15 m) · Lucent Palace of Reflections (reflects every shot, clones, 12 shards).
+
+Right-click specials recharge 50% slower than before, in both modes. Shots follow the crosshair into the sky, so flying knights can be hit.
 
 Breaking free takes eight quick clicks, about a second and a half. After escaping, nobody can hold you again for 2.5 seconds.
 

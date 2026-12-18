@@ -467,7 +467,7 @@ const icon=i=>'<svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.8"
 function showIcons(){let list=$('keys');list.innerHTML=spells.map((s,i)=>'<span style="--c:'+s[2]+'" class="'+(i===idx?'on':'')+'">'+icon(i)+'<sub>'+((i+1)%10)+'</sub></span>').join('')}
 function healthHUD(d){
 mana=Math.min(100,mana+d*8);$('mana').style.width=mana+'%';$('mp').textContent=Math.floor(mana)+' MP'
-let cd=[8,7,9,5,9,6,9,5,10,10]
+let cd=[12,11,14,8,14,9,14,8,15,15]
 for(let i=0;i<10;i++)$('keys').children[i].style.setProperty('--cool',(360*locks[i]/cd[i])+'deg')
 $('attackDir').style.opacity=wound; $('attackDir').style.transform='rotate('+hitAngle+'rad)'
 $('note').style.opacity=clamp(msg*3);$('note').style.marginTop=-8*(1-clamp(msg))+'px'
@@ -974,7 +974,7 @@ $('cross').style.opacity=lookMix>.3?0:1}
 
 function reflect(p,r){for(let s of shots){if(s.friendly||dist(s.o.position,p)>r)continue;let e=s.from.hp>0?s.from:enemies[0];if(!e)continue;s.v.copy(e.o.position).sub(s.o.position);s.v.y=0;s.v.normalize().multiplyScalar(31);s.friendly=true;s.elevated=false;s.o.children[2].material.color.set(0x63ecff);s.o.children[0].material=mats['#cafaff:false']??=new T.MeshBasicMaterial({color:0xcafaff});cue({i:9},'glass',s.o.position);debris(s.o.position.clone(),9,'glass',forward,9);pulse(s.o.position.clone(),0xcafaff,1.3)}}
 function dispel(p,r){for(let s of [...shots])if(!s.friendly&&dist(p,s.o.position)<r){debris(s.o.position.clone(),0,'stone',forward,8);cue({i:0},'stone',s.o.position);spark(s.o.position,0xff4c56,28);pulse(s.o.position.clone(),0xff577b,1.4);remove(shots,s)}}
-function special(a){let {i,c}=a;cue(a,'impact',a.origin,.54);let p=P.clone(),b=aim.clone(),shatters=i===4&&!a.alt&&freeze>0;if(!shatters){if(mana<22){say('Recovering mana');return}mana-=22;if(a.alt)rewindCD=9;else locks[i]=[8,7,9,5,9,6,9,5,10,10][i]}energy(a.origin,c,1.8);attack=.37
+function special(a){let {i,c}=a;cue(a,'impact',a.origin,.54);let p=P.clone(),b=aim.clone(),shatters=i===4&&!a.alt&&freeze>0;if(!shatters){if(mana<22){say('Recovering mana');return}mana-=22;if(a.alt)rewindCD=9;else locks[i]=[12,11,14,8,14,9,14,8,15,15][i]}energy(a.origin,c,1.8);attack=.37
 switch(i){
 case 0:nullify=4;dispel(p,9);burst(p,6,52,c);break
 case 1:flight=true;flightLeft=6;vy=0;pulse(p,c,3);storm=tornado(b);stormLeft=3;stormMin=.5;say('Hold to steer the cyclone　Space ↑　C ↓');break

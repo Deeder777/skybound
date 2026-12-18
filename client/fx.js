@@ -257,7 +257,7 @@ case 'transit':pulse(p,0x88cdff,2);cue({i:7},'release',p);break
 case 'closed':break
 case 'stormEnd':cue({i:1},'impact',p);pulse(p,palette[1],3);break
 case 'fling':cue({i:8},'release',p);line(V(e.sx,1.5,e.sz),V(e.x,1,e.z),palette[8],.042);break
-case 'arc':bolt(V(e.sx,1.2,e.sz),p.clone().add(V(0,1.4,0)),palette[6]);break
+case 'arc':if(e.sy){flareAt(p.clone().add(V(0,.4,0)),6,3,.3);cue({i:6},'impact',p,.8)}bolt(V(e.sx,e.sy||1.2,e.sz),p.clone().add(V(0,1.4,0)),palette[6]);break
 case 'break':{let d=flat3(e.t),m=p.clone();m.y=1.4;cue({i:e.i},'stone',m);cue({i:e.i},'impact',m,.8);debris(m,e.i,'stone',d,20,true);for(let j=0;j<5;j++){let q=m.clone().add(V(rand()*2-1,rand()*1.6-.6,rand()*2-1));plume(q,e.i===5?0x30272b:0xbba98b,3.4,1.5);if(e.i===5)flareAt(q,5,2.6,1.6);if(e.i===2)debris(q,2,'water',d,6);if(e.i===6)bolt(q,m,palette[6])}if(e.i===3)beamFX(m.clone().add(V(-d.z*3,0,d.x*3)),m.clone().add(V(d.z*3,0,-d.x*3)),palette[3],.17);stampGround(p,3.2,e.i==2?0x294968:0x261c18,halo,12);shake=Math.max(shake,.16)}
 }}
 // ---- persistent spell visuals keyed by the simulation's ids

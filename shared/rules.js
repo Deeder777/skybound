@@ -17,7 +17,7 @@ const kit=roster.map((r,i)=>{
 r.moves=[r.moves[0],r.moves[1],i==4?'Haste':null,i==4?'Rewind':null,r.moves[4]]
 if(i==6)r.moves[0]='Arc Bolt'
 return [[[66,20,35,48,24,25,39,34,20,23][i],[5.8,19,52,52,14,3.6,52,18,30,35][i],0,[.51,.4,.14,.79,.7,.305,.34,.5,.34,.53][i]],
-[[52,0,0,55,52,58,0,55,73,0][i],35,22,[8,7,9,5,9,6,9,5,10,10][i]],[0,0,0,9],i==4?[0,0,22,9]:null,[0,0,0,0]]})
+[[52,0,0,55,52,58,0,55,73,0][i],35,22,[12,11,14,8,14,9,14,8,15,15][i]],[0,0,0,9],i==4?[0,0,22,9]:null,[0,0,0,0]]})
 const slots=i=>i===4?[0,1,3,2,4]:[0,1,4]
 // Escaping a hold: clicks needed, and the longest a hold can last without one
 const ESCAPE={clicks:8,hold:3,immune:2.5}
@@ -26,7 +26,7 @@ function bound(a,r=19.4){let l=Math.hypot(a.x,a.z);if(l>r){a.x*=r/l;a.z*=r/l}ret
 // Movement is shared with the client so prediction follows exactly the same path.
 function stride(p,u){
 let b=p.buff,l=Math.max(1,Math.hypot(u.x||0,u.z||0)),v=(b.dash?33:b.volt?21:b.fast?16:b.fly?12:u.sprint?11:u.walk?3:6.8)/l
-if(b.stagger&&!b.dash)v=0
+if(b.stagger&&!b.dash||b.web)v=0
 let blend=1-Math.exp(-dt*(b.dash?43:18)),forward=b.dash&&!u.x&&!u.z
 p.dx+=((forward?Math.sin(p.yaw):u.x||0)*v-p.dx)*blend;p.dz+=((forward?Math.cos(p.yaw):u.z||0)*v-p.dz)*blend
 if(p.held>0){p.held-=dt;p.dx=p.dz=0}
@@ -66,7 +66,7 @@ let a=Math.PI+id/N*2*Math.PI;return {x:Math.sin(a)*9,z:Math.cos(a)*9,yaw:a+Math.
 round()
 function input(id,v){if(s.phase!='fight'||!v||typeof v!='object')return
 let old=inputs[id],f=k=>Number.isFinite(v[k])?Math.max(-1,Math.min(1,v[k])):0
-inputs[id]={x:f('x'),z:f('z'),yaw:Number.isFinite(v.yaw)?v.yaw%6.283185307:0,range:Math.max(2,Math.min(35,Number(v.range)||15)),up:!!v.up,down:!!v.down,sprint:!!v.sprint,walk:!!v.walk,hold:!!v.hold,hold2:!!v.hold2,taps:v.taps>>>0,cast:Number.isInteger(v.cast)&&v.cast>=0&&v.cast<=5?v.cast:old.cast,ax:Number.isFinite(v.ax)?Math.max(-40,Math.min(40,v.ax)):undefined,az:Number.isFinite(v.az)?Math.max(-40,Math.min(40,v.az)):undefined,sel:v.sel==null?undefined:!!v.sel,lag:Math.min(8,Math.max(0,v.lag|0)),seq:v.seq>>>0}
+inputs[id]={x:f('x'),z:f('z'),yaw:Number.isFinite(v.yaw)?v.yaw%6.283185307:0,range:Math.max(2,Math.min(35,Number(v.range)||15)),up:!!v.up,down:!!v.down,sprint:!!v.sprint,walk:!!v.walk,hold:!!v.hold,hold2:!!v.hold2,taps:v.taps>>>0,cast:Number.isInteger(v.cast)&&v.cast>=0&&v.cast<=5?v.cast:old.cast,ax:Number.isFinite(v.ax)?Math.max(-40,Math.min(40,v.ax)):undefined,ay:Number.isFinite(v.ay)?Math.max(0,Math.min(30,v.ay)):undefined,az:Number.isFinite(v.az)?Math.max(-40,Math.min(40,v.az)):undefined,sel:v.sel==null?undefined:!!v.sel,lag:Math.min(8,Math.max(0,v.lag|0)),seq:v.seq>>>0}
 let p=s.p[id],n=inputs[id].taps-(old.taps??inputs[id].taps);if(n>0)p.clicks=Math.min(4,(p.clicks||0)+n)}
 function emit(type,p,q=p,more){events.push({type,id:p.id,i:p.i,...at(q),y:q.y||0,yaw:p.yaw,...more})}
 // Survival constants, indexed by school.
@@ -101,16 +101,16 @@ if(q.gates.some(g=>dist(g,p)<r)){for(let g of q.gates)emit('dispel',p,{...g,y:1.
 // a cyclone holds whoever it has pulled (with one rival, that rival); threads hold their own victim
 const windOf=(o,p)=>o.storm&&o.team!=p.team&&(N==2||p.windBy==o.id)
 function letGo(p){for(let q of s.p){if(windOf(q,p)){emit('stormEnd',q,q.storm);delete q.storm}if(q.puppet?.v==p.id){delete q.puppet;q.cd[0]=.42}}p.held=0;p.grip=0}
-function caught(p){return p.buff.stun?'time':s.p.some(o=>o.puppet?.v==p.id)?'thread':p.held>0&&s.p.some(o=>windOf(o,p))?'wind':''}
+function caught(p){return p.buff.stun?'time':p.buff.web?'thread':s.p.some(o=>o.puppet?.v==p.id)?'thread':p.held>0&&s.p.some(o=>windOf(o,p))?'wind':''}
 // Rapid left clicks break a hold. Every click counts once, at no more than fifteen a second.
 function struggle(p){
 let by=p.hp?caught(p):'';p.by=by;p.wait=Math.max(0,(p.wait||0)-dt)
 if(!by){p.clicks=0;p.grip=0;return}
 if(p.clicks&&!p.wait){p.clicks--;p.wait=1/15;p.grip=(p.grip||0)+1/ESCAPE.clicks;emit('struggle',p)}
 else p.grip=Math.max(0,(p.grip||0)-.25*dt)
-if(p.grip>.999){letGo(p);delete p.buff.stun;delete p.buff.stagger;p.by='';p.clicks=0;p.buff.free=ESCAPE.immune;p.buff.veil=Math.max(p.buff.veil||0,.35);p.kx=p.kz=0;emit('escape',p)}}
+if(p.grip>.999){letGo(p);delete p.buff.stun;delete p.buff.web;delete p.buff.stagger;p.by='';p.clicks=0;p.buff.free=ESCAPE.immune;p.buff.veil=Math.max(p.buff.veil||0,.35);p.kx=p.kz=0;emit('escape',p)}}
 function reflect(p,r,o=p){for(let e of s.shots)if(s.p[e.id].team!=p.team&&e.kind!='rift'&&dist(e,o)<r){let t=angle(e,s.p[e.id]);Object.assign(e,{t,id:p.id,i:9,n:68,vx:Math.sin(t)*31,vy:0,vz:Math.cos(t)*31,width:1.5,ttl:7,kind:'glass',seen:0});emit('reflect',p,e)}}
-function target(p,u){return bound(Number.isFinite(u.ax)&&Number.isFinite(u.az)?{x:u.ax,z:u.az}:at(p,u.range||15,p.yaw))}
+function target(p,u){let o=bound(Number.isFinite(u.ax)&&Number.isFinite(u.az)?{x:u.ax,z:u.az}:at(p,u.range||15,p.yaw));if(Number.isFinite(u.ay))o.y=u.ay;return o}
 // Aim assist is chosen by the crosshair, then checked here so a client cannot lock a foe behind it.
 function locks(p,u){let q=foe(p),off=Math.acos(Math.max(-1,Math.min(1,Math.cos((p.yaw||0)-angle(p,q)))));return u.sel==null?off<.1266:u.sel&&(off<.32+Math.atan2(1.7,dist(p,q))||dist(p,q)<4)}
 function area(p,o,r,n,{power=.54,t=p.yaw,by=p.i,show=true}={}){
@@ -123,7 +123,7 @@ let b=p.buff,i=p.i
 let shatter=i===4&&k===1&&foes(p).some(q=>q.buff.stun>0&&q.stunBy==p.id)
 if(k==null||b.stun||p.cd[k]>1e-6&&!shatter||k===0&&p.by&&i!==0||(k===3||k===2)&&i!==4)return
 if(k===5){b.dash=.18;b.veil=Math.max(b.veil||0,.32);delete b.stagger;p.cd[5]=1.25;emit('cast',p,p,{k});return}
-if(k===4){if(p.u<100||b.awake)return;b.awake=10;p.u=0;s.stats[p.id].ults++;emit('cast',p,p,{k});return}
+if(k===4){if(p.u<100||b.awake)return;b.awake=10;p.u=0;s.stats[p.id].ults++;emit('cast',p,p,{k});p.ult=.55;return} // the mega skill follows the transformation
 if(k===2){b.fast=5;p.cd[2]=9;emit('cast',p,p,{k});return}
 if(p.pending||p.leap||p.charge||p.storm||p.puppet)return
 if(!shatter&&p.mp<kit[i][k][2])return
@@ -169,7 +169,7 @@ case 9:b.copies=8;break
 function rift(t){s.shots.push({u:++s.uid,...at(p),ox:p.x,oz:p.z,l:0,id:p.id,i,c:p.casts,t,y:p.y,kind:'rift',n:k?55:48,delay:0})}
 function missile(n,speed,o={}){
 // Duellists run two to three times faster than Survival foes, so a locked shot leads them by its flight time.
-let y=p.y+1.35,turn=o.turn||0,lead=locked&&!q.buff.stun?dist(p,q)/speed:0,d={x:aim.x+q.dx*lead-p.x,y:(locked?q.y+1.35:.3)-y,z:aim.z+q.dz*lead-p.z},c=Math.cos(turn),e=Math.sin(turn);[d.x,d.z]=[d.x*c+d.z*e,d.z*c-d.x*e]
+let y=p.y+1.35,turn=o.turn||0,lead=locked&&!q.buff.stun?dist(p,q)/speed:0,d={x:aim.x+q.dx*lead-p.x,y:(locked?q.y+1.35:Number.isFinite(aim.y)?aim.y:.3)-y,z:aim.z+q.dz*lead-p.z},c=Math.cos(turn),e=Math.sin(turn);[d.x,d.z]=[d.x*c+d.z*e,d.z*c-d.x*e]
 let l=Math.hypot(d.x,d.y,d.z)||1
 s.shots.push({u:++s.uid,...at(p),y,vx:d.x/l*speed,vy:d.y/l*speed,vz:d.z/l*speed,id:p.id,i,t:Math.atan2(d.x,d.z),width:o.width||1.19,kind:o.kind||(i===2?'water':'bolt'),n,w:power,ttl:o.ttl||2.5,...o.more,r:i===2?.105+.105*p.charge:.145,chain:b.volt?1:0})}
 switch(i){
@@ -192,6 +192,23 @@ case 8:for(let j of p.n===2?[-1,0,1]:[0])missile(p.n===2?16:20,44,{turn:j*.11,ki
 case 9:{let from=b.copies?[p,...[-1,1].map(j=>({...at(p,j*3,p.yaw+Math.PI/2)}))]:[p]
 for(let o of from){reflect(p,9,o);if(locked)hit(p,q,23,o)}break}
 }}
+// R at 100%: the awakening plus each knight's signature mega skill
+function ultimate(p,u){
+let b=p.buff,aim=target(p,u),them=foes(p).filter(q=>q.hp),near=r=>them.filter(q=>dist(q,p)<r)
+switch(p.i){
+case 0:sever(p,14);area(p,p,8.5,150,{power:1});break                                   // Oblivion Cleave: everything around Kael
+case 1:b.fly=6;p.vy=0;p.storm={x:aim.x,z:aim.z,left:3.5,min:3.5,big:1};p.bank=p.ticks=0;break // Hurricane Domain: a huge cyclone
+case 2:for(let j=-2;j<=2;j++){let t=p.yaw+j*.16;s.shots.push({u:++s.uid,...at(p),y:p.y+1.2,vx:Math.sin(t)*26,vy:0,vz:Math.cos(t)*26,id:p.id,i:2,t,width:2.2,kind:'water',n:55,w:1,ttl:1.6,r:.5})}break // Leviathan Wave
+case 3:p.casts=(p.casts||0)+1;for(let j=0;j<16;j++)s.shots.push({u:++s.uid,...at(p),ox:p.x,oz:p.z,l:0,id:p.id,i:3,c:p.casts,t:p.yaw+j*Math.PI/8,y:p.y,kind:'rift',n:70,delay:0});break // Endless Night
+case 4:for(let q of near(22)){if(q.buff.free){emit('resist',q);continue}hit(p,q,45);q.buff.stun=2.6;q.stunBy=p.id}break // Frozen Eternity, shatter it with right click
+case 5:for(let j=0;j<7;j++){let a=j*2.39,r=j?3.2:0,o=bound({x:aim.x+Math.sin(a)*r,z:aim.z+Math.cos(a)*r});s.zones.push({u:++s.uid,...o,sx:p.x,sz:p.z,size:3.6,delay:.4+j*.16,kind:'ember',count:1,n:27,id:p.id,i:5,w:.9})}
+s.zones.push({u:++s.uid,...bound({x:aim.x,z:aim.z}),size:6,delay:1.6,kind:'fire',count:5,gap:.378,n:16,id:p.id,i:5,w:.54});break // Volcanic Cataclysm
+case 6:{let list=them.filter(q=>dist(q,p)<30);for(let j=0;j<9;j++){let q=list[j%Math.max(1,list.length)],o=q?{x:q.x,z:q.z}:{x:aim.x,z:aim.z};if(!q||j>=list.length){o.x+=(Math.random()-.5)*6;o.z+=(Math.random()-.5)*6}
+s.zones.push({u:++s.uid,...bound(o),size:2.6,delay:.3+j*.22,kind:'strike',count:1,n:38,id:p.id,i:6,w:.8})}break} // Thunderstorm Barrage
+case 7:s.zones.push({u:++s.uid,x:aim.x,z:aim.z,size:7,delay:.9,kind:'rend',count:1,n:140,id:p.id,i:7,w:1,yaw:p.yaw});p.collapse={x:aim.x,z:aim.z,left:.9};break // Dimensional Collapse
+case 8:for(let q of near(15)){if(q.buff.free){emit('resist',q);continue}hit(p,q,70);q.buff.web=2.5;emit('snare',p,q)}break // Web of Destiny
+case 9:reflect(p,40);b.copies=8;for(let j=0;j<12;j++){let t=j*Math.PI/6;s.shots.push({u:++s.uid,...at(p),y:p.y+1.35,vx:Math.sin(t)*31,vy:0,vz:Math.cos(t)*31,id:p.id,i:9,t,width:1.5,ttl:1.2,kind:'glass',n:60,w:.6})}break // Palace of Reflections
+}}
 function fling(p,q){
 delete p.puppet;p.cd[0]=.42;q.held=0;q.grip=0;if(!q.hp)return
 let from=at(q),wall=sweep(q,p.yaw,12,.54);collide(q);emit('fling',p,q,{sx:from.x,sz:from.z});if(wall)crush(wall,p)
@@ -206,14 +223,16 @@ let o=p.storm
 o.left-=dt;o.min-=dt
 if(o.left<=0||!u.hold2&&o.min<=0||!foes(p).some(q=>q.hp)){emit('stormEnd',p,o);delete p.storm;for(let q of foes(p))if(N==2||q.windBy==p.id)q.held=0}
 else{let v=Math.min(1,dt*6);o.x+=(aim.x-o.x)*v;o.z+=(aim.z-o.z)*v
-let pulled=foes(p).filter(q=>dist(o,q)<8&&!q.buff.veil&&!q.buff.free&&q.hp)
+let pulled=foes(p).filter(q=>dist(o,q)<(o.big?13:8)&&!q.buff.veil&&!q.buff.free&&q.hp)
 for(let q of pulled){let g=1-Math.exp(-dt*4);q.x+=(o.x+Math.sin(s.elapsed*6)*1.36-q.x)*g;q.z+=(o.z+Math.cos(s.elapsed*6)*1.36-q.z)*g;q.y=2.3+Math.sin(s.elapsed*6);q.vy=0;q.held=.1;q.windBy=p.id;bound(q)}
-if(pulled.length){p.bank=(p.bank||0)+34*dt;p.ticks=(p.ticks||0)+1;if(p.ticks%15===0){let n=Math.floor(p.bank+1e-6);p.bank-=n;for(let q of pulled)hit(p,q,n,o)}}
+if(pulled.length){p.bank=(p.bank||0)+(o.big?48:34)*dt;p.ticks=(p.ticks||0)+1;if(p.ticks%15===0){let n=Math.floor(p.bank+1e-6);p.bank-=n;for(let q of pulled)hit(p,q,n,o)}}
 for(let h of s.blocks)if(h.hp&&dist(h,o)<4.8){h.lift=(h.lift||0)+dt;if(h.lift>1.15)crush(h,p)}}}
 if(p.puppet){let q=s.p[p.puppet.v]
 if(!q.hp)delete p.puppet
 else if(u.hold2&&(p.puppet.left-=dt)>0){let v=Math.min(1,dt*8);q.x+=(aim.x-q.x)*v;q.z+=(aim.z-q.z)*v;q.y=1.5;q.vy=0;q.held=.1;bound(q)}
 else fling(p,q)}
+if(p.ult&&(p.ult-=dt)<=0){delete p.ult;ultimate(p,u)}
+if(p.collapse){let c=p.collapse;if((c.left-=dt)<=0)delete p.collapse;else for(let q of foes(p))if(q.hp&&!q.buff.free&&!q.buff.veil&&dist(q,c)<11&&dist(q,c)>.8){let g=1-Math.exp(-dt*3);q.x+=(c.x-q.x)*g;q.z+=(c.z-q.z)*g;bound(q)}}
 if(b.null)dispel(p,6)
 if(b.cut)dispel(p,6,p,true)
 if(b.copies)for(let j of [-1,1])reflect(p,3,at(p,j*3,p.yaw+Math.PI/2))
@@ -252,6 +271,7 @@ p.mp=Math.min(100,p.mp+dt*8);p.cd=p.cd.map((v,k)=>Math.max(0,v-dt*(k===0&&b.fast
 if(s.ai[id]&&p.by&&Math.random()<(1.5+s.ai[id]*1.6)*dt)p.clicks=Math.min(4,(p.clicks||0)+1) // the AI struggles too, faster on harder levels
 struggle(p)
 if(b.stun){u.cast=null;continue}
+if(!p.hp&&N>2)continue
 stride(p,u);collide(p);transit(p);if(!p.hp)continue
 let key=u.cast??(u.hold?0:null)
 cast(p,key,u);u.cast=null;animateCast(p,u);channels(p,u)
@@ -289,6 +309,7 @@ return true})
 s.zones=s.zones.filter(o=>{
 if((o.delay-=dt)>0)return true
 let p=s.p[o.id]
+if(o.kind=='strike')emit('arc',p,o,{sx:o.x,sy:16,sz:o.z})
 for(let q of foes(p))if(dist(o,q)<o.size)hit(p,q,o.n,o,o.i)
 emit('burst',p,o,{n:o.size,i:o.i,w:o.w,t:p.yaw,kind:o.kind,g:o.n>20?1:0});if(o.n>20)smash(p,o,o.w)
 o.delay+=o.gap||0;return --o.count>0})
