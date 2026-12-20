@@ -1,8 +1,13 @@
-const http=require('http'),fs=require('fs'),crypto=require('crypto'),{WebSocketServer}=require('ws'),D=require('./shared/rules')
+const stats=require('./stats.cjs'),http=require('http'),fs=require('fs'),crypto=require('crypto'),{WebSocketServer}=require('ws'),D=require('./shared/rules')
 const MIME={js:'text/javascript; charset=utf-8',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',glb:'model/gltf-binary',webp:'image/webp',jpg:'image/jpeg'},zlib=require('zlib'),cache=new Map()
 const server=http.createServer((req,res)=>{
 let file=req.url.split('?')[0].slice(1)||'index.html'
 if(file=='favicon.ico')return res.writeHead(204).end()
+// anonymous presence pings and the owner's stats page (see stats.cjs)
+if(file=='hello'){stats.hello(new URL(req.url,'http://x').searchParams);return res.writeHead(204,{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}).end()}
+if(file=='stats'||file=='stats.json'){let q=new URL(req.url,'http://x').searchParams;if(!stats.allowed(q))return res.writeHead(404).end()
+let s=stats.summary(rooms,wss.clients.size);return file=='stats'?res.writeHead(200,{'Content-Type':MIME.html,'Cache-Control':'no-store','X-Robots-Tag':'noindex'}).end(stats.html(s,D.roster)):res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(s,null,1))}
+if(file=='index.html'||file=='Survival.html')stats.page()
 if(!/^(index\.html|Survival\.html|(client|shared)\/[a-zA-Z]+\.(css|js)|assets\/(portraits\/)?[a-z]+\.(glb|webp|jpg))$/.test(file))return res.writeHead(404).end()
 let type=file.split('.').pop(),zip=/gzip/.test(req.headers['accept-encoding']||'')&&!['webp','jpg'].includes(type)
 fs.stat(__dirname+'/'+file,(err,st)=>{if(err)return res.writeHead(404).end()
@@ -25,7 +30,7 @@ let r={code,members:[],mode:'1v1',level:2};rooms.set(code,r);add(w,r);return r}
 function start(r){
 let h=r.members,n=MODES[r.mode],names=h.map(p=>p.name),teams=r.mode=='2v2'?h.map(p=>p.team):names.map((_,i)=>i),ai=h.map(()=>0)
 for(let k=h.length;k<n;k++){names.push(BOTS[k]+' (AI)');ai.push(r.level);teams.push(r.mode=='2v2'?(teams.filter(t=>t==0).length<2?0:1):k)}
-r.g=D.game(names,0,[...h.map(p=>p.pick),...names.slice(h.length).map(()=>-1)],{teams,ai});r.members.forEach(p=>p.again=false);r.until=0;notify(r)}
+stats.match(r.mode);r.g=D.game(names,0,[...h.map(p=>p.pick),...names.slice(h.length).map(()=>-1)],{teams,ai});r.members.forEach(p=>p.again=false);r.until=0;notify(r)}
 function drop(r,p){r.members.splice(r.members.indexOf(p),1);if(!r.members.length)rooms.delete(r.code);else notify(r)}
 function leave(w,explicit=false){
 queue.delete(w);let r=w.r,p=w.p;if(!r||p.w!==w)return
@@ -90,3 +95,5 @@ if(tick%3==0){let msg={s,events:events.splice(0)};for(let a of r.members)send(a.
 },8)
 if(require.main===module)server.listen(process.env.PORT||8080,()=>console.log('Skybound listening on port',server.address().port))
 module.exports={server,stop(){clearInterval(interval);for(let w of wss.clients)w.terminate();wss.close();server.close()}}
+
+setInterval(()=>stats.log(rooms,wss.clients.size),36e5).unref()

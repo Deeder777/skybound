@@ -82,7 +82,7 @@ THE SOFTWARE.
 <script src="client/classic.js"></script>
 <script src="client/lang.js"></script>
 <script src="client/sounds.js"></script>
-<script src="client/gamepad.js"></script><script>const opts={motion:.58,flash:.72,blur:.4,music:.42,effects:.84,ambience:.4}
+<script src="client/gamepad.js"></script><script src="client/hello.js"></script><script>const opts={motion:.58,flash:.72,blur:.4,music:.42,effects:.84,ambience:.4}
 
 const $=id=>document.getElementById(id),T=THREE,V=(...a)=>new T.Vector3(...a),scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.06,420),renderer=new T.WebGLRenderer({antialias:true});
 document.body.append(renderer.domElement);function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));renderer.setSize(innerWidth,innerHeight)}onresize=resize;resize()

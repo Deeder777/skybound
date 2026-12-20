@@ -1,5 +1,11 @@
 # Build notes, 19 December 2026
 
+## Owner stats page
+- /stats?key=<STATS_KEY> shows who is playing now (by activity: menu, practice, Survival, room lobby, online match, Classic), open rooms and online matches, visitors per day, peak players, most played knights, languages and controller use. /stats.json gives the raw numbers. The page refreshes every 15 seconds.
+- client/hello.js sends an anonymous ping once a minute and whenever activity changes: a random browser id, the activity, the knight in use, language and whether a controller is connected. No names. The Windows copy pings the public server too; a file opened from disk sends nothing.
+- stats.cjs keeps the numbers in memory, so they reset when the free server sleeps or redeploys. Once an hour a summary line goes to the Render log.
+- STATS_KEY is set only in Render's environment settings, not in the code. Without it the page answers 404.
+
 ## Game controllers
 - client/gamepad.js: Xbox, PlayStation and other standard controllers work through the browser. Left stick moves (click to sprint), right stick aims with light aim help, RT attacks (tap fast to break free), LT special, RB dash, A jump or rise, B descend, Y awaken, LB haste and X rewind for Chronis, right stick click face view, Start pauses.
 - In menus the d-pad or left stick moves a gold highlight between buttons, A presses, B goes back; left/right changes sliders. The right stick spins knights in the gallery.
