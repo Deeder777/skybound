@@ -7,7 +7,7 @@ if(file=='favicon.ico')return res.writeHead(204).end()
 if(file=='hello'){stats.hello(new URL(req.url,'http://x').searchParams);return res.writeHead(204,{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}).end()}
 if(file=='stats'||file=='stats.json'){let q=new URL(req.url,'http://x').searchParams;if(!stats.allowed(q))return res.writeHead(404).end()
 let s=stats.summary(rooms,wss.clients.size);return file=='stats'?res.writeHead(200,{'Content-Type':MIME.html,'Cache-Control':'no-store','X-Robots-Tag':'noindex'}).end(stats.html(s,D.roster)):res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(s,null,1))}
-if(file=='index.html'||file=='Survival.html')stats.page()
+if((file=='index.html'||file=='Survival.html')&&/Mozilla/.test(req.headers['user-agent']||''))stats.page() // Render's health check is not a browser
 if(!/^(index\.html|Survival\.html|(client|shared)\/[a-zA-Z]+\.(css|js)|assets\/(portraits\/)?[a-z]+\.(glb|webp|jpg))$/.test(file))return res.writeHead(404).end()
 let type=file.split('.').pop(),zip=/gzip/.test(req.headers['accept-encoding']||'')&&!['webp','jpg'].includes(type)
 fs.stat(__dirname+'/'+file,(err,st)=>{if(err)return res.writeHead(404).end()
