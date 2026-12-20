@@ -10,7 +10,7 @@
 
 Survival Mode, the gallery and Practice vs AI also work without the server: open Skybound/index.html directly.
 
-Game controllers: plug in or pair an Xbox or PlayStation controller and press a button; it works in menus and fights, and controller players can share rooms with keyboard players.
+Game controllers: plug in or pair an Xbox or PlayStation controller and press a button; it works in menus and fights, in Classic Survival and its Practice grounds too (D-pad left/right changes school, Y flips to knights 11-20, D-pad up opens the spellbook), and controller players can share rooms with keyboard players.
 
 Languages: English, Russian and Uzbek (picker in the top-right of the main menu, in Settings, and beside Sound in Classic Survival). Every knight has its own shot sound.
 

@@ -5,7 +5,8 @@
 - In menus the d-pad or left stick moves a gold highlight between buttons, A presses, B goes back; left/right changes sliders. The right stick spins knights in the gallery.
 - The controller rumbles when you are hit. Settings has a "Controller aim speed" slider and lists the layout.
 - It feeds the same inputs as keyboard and mouse, so controller and keyboard players share rooms.
-- The phone touch controls added earlier were removed at the owner's request. Classic Survival still uses keyboard and mouse.
+- The phone touch controls added earlier were removed at the owner's request.
+- Classic Survival (waves and Practice grounds) loads the same gamepad.js, which presses Classic's own keys and mouse buttons: left stick move, right stick aim, RT cast, LT special, A jump, B descend, RB dash/sprint, X = E, LB = Q, Y next ten knights, D-pad left/right previous/next school, D-pad up spellbook, D-pad down or Back toggles target fire in practice, right stick click face view, Start pause. Menus use the same highlight; B closes the spellbook or resumes. It rumbles when a monster hits you.
 
 ## Languages and shot sounds
 - client/lang.js: English, Russian and Uzbek. A picker sits in the top-right corner of the main menu and in Settings; Classic Survival has a language button beside Sound. The choice is saved (localStorage.skyLang) and shared by both games.

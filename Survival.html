@@ -81,7 +81,8 @@ THE SOFTWARE.
 <script src="shared/rules.js"></script>
 <script src="client/classic.js"></script>
 <script src="client/lang.js"></script>
-<script src="client/sounds.js"></script><script>const opts={motion:.58,flash:.72,blur:.4,music:.42,effects:.84,ambience:.4}
+<script src="client/sounds.js"></script>
+<script src="client/gamepad.js"></script><script>const opts={motion:.58,flash:.72,blur:.4,music:.42,effects:.84,ambience:.4}
 
 const $=id=>document.getElementById(id),T=THREE,V=(...a)=>new T.Vector3(...a),scene=new T.Scene,cam=new T.PerspectiveCamera(60,1,.06,420),renderer=new T.WebGLRenderer({antialias:true});
 document.body.append(renderer.domElement);function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));renderer.setSize(innerWidth,innerHeight)}onresize=resize;resize()
@@ -1051,7 +1052,7 @@ if(e.cd<=0){for(let a of e.boss?[-.25,0,.25]:[0]){let o=group();o.position.copy(
 for(let s of [...shots]){let q=s.o.position;if(freeze>0&&!s.friendly)continue;if(s.cast){stepMissile(s,d);continue}q.addScaledVector(s.v,d);if(!s.elevated)q.y=height(q.x,q.z)+1.19;s.lock-=d;transit(q,s);if((s.ttl-=d)<0||Math.hypot(q.x,q.z)>35){remove(shots,s);continue}
 if(s.friendly){let e=enemies.find(e=>dist(q,e.o.position)<1.5);if(e){hit(e,68,context(9),q);remove(shots,s)}continue}
 if(fate>0&&dist(q,P)<3.4){line(P.clone().add(up),q,0xff93da,.06);pulse(q.clone(),0xff87dc,1.4);remove(shots,s);continue}
-if(dist(P,q)<1.05&&Math.abs(P.y+1.12-q.y)<1.14){remove(shots,s);if(ClassicKits.guard(s))continue;if(shield<=0){let dmg=s.from.boss?18:10;hitAngle=Math.atan2(-s.v.x,s.v.z)+yaw;wound=1;hp-=Math.max(0,dmg-armor);armor=Math.max(0,armor-dmg);if(!armor)endArmor();shield=.45;tone(90);$('hurt').style.opacity=.78;if(hp<=0)return finish(false)}}}
+if(dist(P,q)<1.05&&Math.abs(P.y+1.12-q.y)<1.14){remove(shots,s);if(ClassicKits.guard(s))continue;if(shield<=0){let dmg=s.from.boss?18:10;hitAngle=Math.atan2(-s.v.x,s.v.z)+yaw;wound=1;hp-=Math.max(0,dmg-armor);armor=Math.max(0,armor-dmg);if(typeof Pad!='undefined')Pad.rumble(s.from.boss?.9:.55,.5,s.from.boss?260:140);if(!armor)endArmor();shield=.45;tone(90);$('hurt').style.opacity=.78;if(hp<=0)return finish(false)}}}
 if(!enemies.length){if(wave>=5&&!practice)return finish(true);delay+=d;if(delay>1.4){delay=0;if(practice)wave=0;next()}}}
 
 
