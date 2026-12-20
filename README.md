@@ -1,4 +1,6 @@
-# Skybound • Order of the Ten Sigils
+# Skybound • Order of the Twenty Sigils
+
+Full game guide: [DOCUMENTATION.md](DOCUMENTATION.md) (modes, controls, all 20 knights, online setup, project files).
 
 ## Start on Windows
 
