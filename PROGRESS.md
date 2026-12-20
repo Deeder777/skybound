@@ -1,5 +1,12 @@
 # Build notes, 19 December 2026
 
+## Phones and tablets (cross-play)
+- client/touch.js: on touch screens a control pad appears during fights: a floating move stick on the left (push to the edge to sprint), drag anywhere on the right to aim, and buttons for Attack (tap fast to break free), Special, Awaken (R), Jump, Descend, Dash, face view, plus Haste and Rewind for Chronis. A pause button sits under your portrait.
+- It feeds the same inputs as keyboard and mouse, so phone and PC players share private rooms on the same server with nothing special on the server.
+- Phones start on Medium graphics, go full screen and ask for landscape. Settings has a "Touch aim speed" slider on touch devices. The character gallery spins with a finger.
+- Tested with an emulated phone (touch only) against a desktop browser in one room: the phone moved, turned, hit for 288 damage and paused, with no errors.
+- Classic Survival (Survival.html) still needs a keyboard and mouse.
+
 ## Languages and shot sounds
 - client/lang.js: English, Russian and Uzbek. A picker sits in the top-right corner of the main menu and in Settings; Classic Survival has a language button beside Sound. The choice is saved (localStorage.skyLang) and shared by both games.
 - The code still writes English; lang.js watches the page and swaps visible text using its dictionary (English -> [Russian, Uzbek]), splitting mixed text at · / • and wide spaces and keeping numbers and knight names. New text that is not in the dictionary stays English, so add new phrases there.

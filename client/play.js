@@ -44,8 +44,8 @@ let aimHigh
 // the enemy nearest the crosshair; with one rival, always that rival
 function rival(s,p=s.p[me]){let best,low=1e9;for(let o of s.p)if(o.team!=p.team){let a=Duel.angle(p,o),v=(o.hp?0:100)+Math.abs(Math.atan2(sin(yaw-a),cos(yaw-a)))+Duel.dist(p,o)*.01;if(v<low){low=v;best=o}}return best}
 function controls(p,q){
-let f=+!!keys.KeyW-!!keys.KeyS,l=+!!keys.KeyA-!!keys.KeyD;target(p,show?.[q.id]||q)
-let m={action:'input',x:f*sin(yaw)+l*cos(yaw),z:f*cos(yaw)-l*sin(yaw),yaw,ax:+aim.x.toFixed(3),az:+aim.z.toFixed(3),ay:aimHigh&&+aimHigh.toFixed(2),sel:locked&&!p.puppet,cast:castKey,hold:held,hold2:held2,taps,sprint:!!(keys.ShiftLeft||keys.ShiftRight),walk:!!keys.KeyX,up:!!keys.Space,down:!!keys.KeyC,seq:++seq}
+let tp=typeof TouchPad!="undefined"&&TouchPad.pad||{f:0,l:0},f=Math.max(-1,Math.min(1,+!!keys.KeyW-!!keys.KeyS+tp.f)),l=Math.max(-1,Math.min(1,+!!keys.KeyA-!!keys.KeyD+tp.l));target(p,show?.[q.id]||q)
+let m={action:'input',x:f*sin(yaw)+l*cos(yaw),z:f*cos(yaw)-l*sin(yaw),yaw,ax:+aim.x.toFixed(3),az:+aim.z.toFixed(3),ay:aimHigh&&+aimHigh.toFixed(2),sel:locked&&!p.puppet,cast:castKey,hold:held,hold2:held2,taps,sprint:!!(keys.ShiftLeft||keys.ShiftRight||tp.sprint),walk:!!keys.KeyX,up:!!keys.Space,down:!!keys.KeyC,seq:++seq}
 castKey=null
 if(local)local.input(0,m)
 else{send(m);queue.push({...m,at:performance.now()});if(queue.length>60)queue.shift()}}

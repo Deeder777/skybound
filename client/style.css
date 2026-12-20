@@ -42,3 +42,28 @@ button:disabled{cursor:default;opacity:.5}button.on:disabled{opacity:1}.choose .
 .langbar{position:fixed;top:14px;right:16px;z-index:5}
 .langpick{font:14px Georgia,serif;color:#ffe9b8;background:#0b1424e0;border:1px solid #cbab71;border-radius:6px;padding:5px 8px;cursor:pointer}
 .langpick option{background:#0b1424;color:#fff}
+
+/* touch controls */
+#pad{display:none;position:fixed;inset:0;z-index:4;touch-action:none;-webkit-user-select:none;user-select:none}
+#pad.show{display:block}
+#pad .stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid #ffe7b055;background:#0b142433;display:none;pointer-events:none}
+#pad .stick.on{display:block}
+#pad .stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffe7b0aa;box-shadow:0 0 12px #ffd27a}
+#pad button{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid #f3d28c99;background:#0b1424a8;color:#ffe9b8;font:22px Georgia;padding:0;display:grid;place-items:center;touch-action:none}
+#pad button b{font-weight:normal;line-height:1}#pad button s{text-decoration:none;font:9px Segoe UI,Arial;letter-spacing:1px;text-transform:uppercase;margin-top:-14px;opacity:.75}
+#pad button.on{background:#f3d28ccc;color:#1b1206;transform:scale(.94)}
+#pad .btns{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:250px;height:240px}
+#pad [data-k=attack]{right:0;bottom:0;width:96px;height:96px;font-size:34px;border-color:#ff8a8acc}
+#pad [data-k=special]{right:104px;bottom:6px;border-color:#9fd8ffcc}
+#pad [data-k=ult]{right:10px;bottom:104px;border-color:#ffd25acc}
+#pad [data-k=jump]{right:178px;bottom:62px}
+#pad [data-k=dash]{right:92px;bottom:86px}
+#pad .small{width:46px;height:46px;font-size:17px}
+#pad [data-k=down]{right:196px;bottom:4px}
+#pad [data-k=face]{right:78px;bottom:162px}
+#pad [data-k=haste]{right:132px;bottom:150px;display:none}#pad [data-k=rewind]{right:186px;bottom:126px;display:none}
+#pad.chronis [data-k=haste],#pad.chronis [data-k=rewind]{display:grid}
+#pad .pause{left:max(12px,env(safe-area-inset-left));top:84px;width:44px;height:44px;font-size:15px}
+body.touch #battle .help,body.touch .keys{display:none}
+@media (max-height:500px){body.touch #panel{transform:scale(.78);transform-origin:top left;width:128%;height:128%}}
+@media (orientation:portrait){body.touch:after{content:'Turn your phone sideways';position:fixed;left:0;right:0;bottom:18px;text-align:center;font:14px Georgia;color:#ffe9b8;pointer-events:none;z-index:9}}
