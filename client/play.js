@@ -44,7 +44,7 @@ let aimHigh
 // the enemy nearest the crosshair; with one rival, always that rival
 function rival(s,p=s.p[me]){let best,low=1e9;for(let o of s.p)if(o.team!=p.team){let a=Duel.angle(p,o),v=(o.hp?0:100)+Math.abs(Math.atan2(sin(yaw-a),cos(yaw-a)))+Duel.dist(p,o)*.01;if(v<low){low=v;best=o}}return best}
 function controls(p,q){
-let tp=typeof TouchPad!="undefined"&&TouchPad.pad||{f:0,l:0},f=Math.max(-1,Math.min(1,+!!keys.KeyW-!!keys.KeyS+tp.f)),l=Math.max(-1,Math.min(1,+!!keys.KeyA-!!keys.KeyD+tp.l));target(p,show?.[q.id]||q)
+let tp=typeof Pad!="undefined"&&Pad.Analog||{f:0,l:0},f=Math.max(-1,Math.min(1,+!!keys.KeyW-!!keys.KeyS+tp.f)),l=Math.max(-1,Math.min(1,+!!keys.KeyA-!!keys.KeyD+tp.l));target(p,show?.[q.id]||q)
 let m={action:'input',x:f*sin(yaw)+l*cos(yaw),z:f*cos(yaw)-l*sin(yaw),yaw,ax:+aim.x.toFixed(3),az:+aim.z.toFixed(3),ay:aimHigh&&+aimHigh.toFixed(2),sel:locked&&!p.puppet,cast:castKey,hold:held,hold2:held2,taps,sprint:!!(keys.ShiftLeft||keys.ShiftRight||tp.sprint),walk:!!keys.KeyX,up:!!keys.Space,down:!!keys.KeyC,seq:++seq}
 castKey=null
 if(local)local.input(0,m)
@@ -90,7 +90,7 @@ SFX.event(e,me,id=>{let h=state&&model(state.p[id].i)||example&&model(example.s.
 if(e.type=='cast'&&e.k===4&&state){let n=document.createElement('div');n.className='ultname';n.style.setProperty('--c',R[e.i].color);n.innerHTML='<small>'+state.names[e.id]+'</small>'+R[e.i].moves[4];hud.append(n);setTimeout(()=>n.remove(),2200)}
 if(e.type=='hit'&&state&&e.n>0){
 let n=document.createElement('div'),big=e.n>=60;n.className='float'+(big?' big':'');n.textContent=e.n;n.style.color=e.id==me?'#ff6672':SFX.palette[e.i];Object.assign(n.style,projected(e,2.1+Math.random()*.3));n.style.marginLeft=(Math.random()*50-25)+'px';hud.append(n);setTimeout(()=>n.remove(),900)
-if(e.id==me)injury=t;else if(e.from==null||e.from==me){combo=t-lastHit<1.65?combo+1:1;lastHit=t}}}
+if(e.id==me){injury=t;if(typeof Pad!='undefined')Pad.rumble(Math.min(1,e.n/120),.5,big?260:120)}else if(e.from==null||e.from==me){combo=t-lastHit<1.65?combo+1:1;lastHit=t}}}
 const p_yaw=o=>o.yaw
 const BUFFS={null:'Null field',fly:'Flight',armor:'Tide armor',fast:'Haste',volt:'Overdrive',gate:'Portals',fate:'Fate weave',copies:'Clones',stun:'Frozen',awake:'Awakened',free:'Unbound'}
 let lastStep=-1,cinema=0,orbit=0

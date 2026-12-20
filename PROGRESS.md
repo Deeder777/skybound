@@ -1,11 +1,11 @@
 # Build notes, 19 December 2026
 
-## Phones and tablets (cross-play)
-- client/touch.js: on touch screens a control pad appears during fights: a floating move stick on the left (push to the edge to sprint), drag anywhere on the right to aim, and buttons for Attack (tap fast to break free), Special, Awaken (R), Jump, Descend, Dash, face view, plus Haste and Rewind for Chronis. A pause button sits under your portrait.
-- It feeds the same inputs as keyboard and mouse, so phone and PC players share private rooms on the same server with nothing special on the server.
-- Phones start on Medium graphics, go full screen and ask for landscape. Settings has a "Touch aim speed" slider on touch devices. The character gallery spins with a finger.
-- Tested with an emulated phone (touch only) against a desktop browser in one room: the phone moved, turned, hit for 288 damage and paused, with no errors.
-- Classic Survival (Survival.html) still needs a keyboard and mouse.
+## Game controllers
+- client/gamepad.js: Xbox, PlayStation and other standard controllers work through the browser. Left stick moves (click to sprint), right stick aims with light aim help, RT attacks (tap fast to break free), LT special, RB dash, A jump or rise, B descend, Y awaken, LB haste and X rewind for Chronis, right stick click face view, Start pauses.
+- In menus the d-pad or left stick moves a gold highlight between buttons, A presses, B goes back; left/right changes sliders. The right stick spins knights in the gallery.
+- The controller rumbles when you are hit. Settings has a "Controller aim speed" slider and lists the layout.
+- It feeds the same inputs as keyboard and mouse, so controller and keyboard players share rooms.
+- The phone touch controls added earlier were removed at the owner's request. Classic Survival still uses keyboard and mouse.
 
 ## Languages and shot sounds
 - client/lang.js: English, Russian and Uzbek. A picker sits in the top-right corner of the main menu and in Settings; Classic Survival has a language button beside Sound. The choice is saved (localStorage.skyLang) and shared by both games.

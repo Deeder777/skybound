@@ -29,7 +29,7 @@ const W={
 'Music & effects':['Музыка и эффекты','Musiqa va effektlar'],
 'Graphics':['Графика','Grafika'],
 'Low':['Низкая','Past'],'Medium':['Средняя','O‘rta'],'High':['Высокая','Yuqori'],'Ultra':['Ультра','Ultra'],
-'Touch aim speed':['Скорость прицела (касание)','Sensorli nishon tezligi'],'Camera shake':['Тряска камеры','Kamera silkinishi'],
+'Controller aim speed':['Скорость прицела (геймпад)','Geympad nishon tezligi'],'Controller':['Геймпад','Geympad'],'Left stick':['Левый стик','Chap stik'],'Right stick':['Правый стик','O‘ng stik'],'Aim':['Прицел','Nishon'],'Descend':['Спуск','Pastga tushish'],'Controller connected':['Геймпад подключён','Geympad ulandi'],'Camera shake':['Тряска камеры','Kamera silkinishi'],
 'Sound & motion':['Звук и движение','Ovoz va harakat'],
 'Music':['Музыка','Musiqa'],'Effects':['Эффекты','Effektlar'],'Ambience':['Окружение','Muhit'],
 'Light flashes':['Вспышки','Chaqnashlar'],'Motion blur':['Размытие','Harakat xiraligi'],

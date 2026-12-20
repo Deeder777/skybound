@@ -10,7 +10,7 @@
 
 Survival Mode, the gallery and Practice vs AI also work without the server: open Skybound/index.html directly.
 
-Phones and tablets: touch controls appear automatically, and phone and PC players can share the same private rooms.
+Game controllers: plug in or pair an Xbox or PlayStation controller and press a button; it works in menus and fights, and controller players can share rooms with keyboard players.
 
 Languages: English, Russian and Uzbek (picker in the top-right of the main menu, in Settings, and beside Sound in Classic Survival). Every knight has its own shot sound.
 
