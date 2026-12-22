@@ -61,7 +61,7 @@ return {make,LEN}
 
 // Three seconds of an original club beat for the victory dance: kick, clap, bass and a cheeky lead. Everything is synthesised.
 function VictoryBeat(audio,out){
-let t0=audio.currentTime+.03,b=.36,bus=audio.createGain();bus.gain.value=.95;bus.connect(out)
+let t0=audio.currentTime+.03,b=.345,bus=audio.createGain();bus.gain.value=.95;bus.connect(out)
 let tone=(type,f,t,len,v,f2)=>{let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+len*.6);g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(v,t0+t+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+t+len);o.connect(g).connect(bus);o.start(t0+t);o.stop(t0+t+len+.02)}
 let noise=audio.createBuffer(1,audio.sampleRate*.12,audio.sampleRate),x=noise.getChannelData(0);for(let j=0;j<x.length;j++)x[j]=(Math.random()*2-1)*(1-j/x.length)**2.5
 let hit=(t,f,v)=>{let s=audio.createBufferSource(),q=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noise;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(bus);s.start(t0+t)}
