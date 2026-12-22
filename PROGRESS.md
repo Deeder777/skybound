@@ -1,3 +1,12 @@
+# Build notes, 22 December 2026
+
+## Rosalind and Morwen redesigned
+- They shared the same hair mesh, neckline, corset and slit gown, so they looked like recolours of each other.
+- Rosalind: ginger hair pinned up with a rose crown and one thick braid, green eyes, green corset, gloves and boots, a layered petal skirt short in front and long behind.
+- Morwen: straight black hair dipped in red, straight fringe, bat-wing tiara, paler skin, black gown open in front, red corset, wide sleeves, wing-shaped collar.
+- Only the models and portraits changed; attacks, damage and hit sizes are the same. Portraits for knights 12-20 were rendered again, because some showed older outfits.
+- Vespera and Celestine still share the side-tail hairstyle.
+
 # Build notes, 19 December 2026
 
 ## Owner stats page

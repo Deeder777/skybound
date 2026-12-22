@@ -52,24 +52,40 @@ def rosalind():
     i=11;f=Figure('f',dict(GIRL));cr,dp,lf,g,rs='#9c1030','#33081a','#2f5a2a','#e8c070','#ff4f7a'
     t=top(f,cr,sleeves=False,low=.1,cut=neckline(f));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
     f.add(bodice(f,cr,ref=t),choker(f,dp,rs))
-    f.add(corset(f,dp,g,.1,.64,t,point=.1,lace=rs,off=.012),belt(f,.1,dp,g,.04,stone=rs,ref=t,big=.8,off=.022))
-    # long gown with a thigh-high side slit
-    f.add(coat(f,cr,lambda u:.98-.62*exp(-((u-.22)/.07)**2)+.02*sin(u*31),g,lining=lf,open_=0,flare=.2,h=.11,folds=9,amp=.02,cols=11,rows=5,ref=t,band=(.93,),hem=(.95,dp)))
-    f.add(shorts(f,dp,.26))
-    f.add(stockings(f,'#1c0a12',.44,rs),boots(f,dp,1.4,g,sole='#12040a',heel=.05,c2=cr))
+    f.add(corset(f,lf,g,.1,.6,t,point=.08,lace=g,off=.012),belt(f,.1,'#1d3a1c',g,.04,stone=rs,ref=t,big=.8,off=.022))
+    # layered petal skirt: short in front, falling long behind like a rose turned over
+    back=lambda u:(.5-.5*cos(u*tau))
+    f.add(coat(f,cr,lambda u:.36+.5*back(u)**1.5+.05*abs(sin(u*tau*4)),g,lining=rs,open_=0,flare=.3,h=.11,folds=8,amp=.03,cols=11,rows=5,ref=t))
+    f.add(coat(f,rs,lambda u:.25+.2*back(u)**1.5+.05*abs(sin(u*tau*3.5+.6)),'#ffd1dc',lining=cr,open_=0,flare=.36,h=.11,folds=7,amp=.03,cols=10,rows=3,ref=t,off=.024,first=12))
+    f.add(shorts(f,dp,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=dp,a=1.,t=.003))
+    f.add(stockings(f,'#1d3318',.44,rs),boots(f,'#24401f',1.4,g,sole='#0e1a0c',heel=.05,c2=lf))
     f.add(drop(f,g,rs,.018,.045))
     for z in 'LR':
-        f.add(glove(f,z,dp,1.,1.08),f.wrap('arm'+z,1.06,1.1,off=.008,nu=28,nv=1,c=g,a=.5,t=.004),vine(f,z,1.15,1.85,lf,'#7aa04a'))
+        f.add(glove(f,z,lf,1.,1.08),f.wrap('arm'+z,1.06,1.1,off=.008,nu=28,nv=1,c=g,a=.5,t=.004),vine(f,z,1.15,1.85,lf,'#7aa04a'))
         s=1 if z=='L' else -1;f.add(rose(rs,'#ffd1dc',.024).move(*(f.arm(z,1.08)+[0,.03,.03])).bone(f'J_Bip_{z}_LowerArm'))
     # shoulder roses and a petal half-cape
     f.add(f.attach(rose(cr,rs,.04),'torso',.95,52,.03,ref=t,bone=U),cape(f,cr,.75,.7,dp,g,i,cols=4,rows=4,em_size=.22,flare=.25,side_=-1.))
-    c0,dk='#c81e44','#5a0a1c';hd=f.b('C_Head');W=Wig(f,c0,dk,'#ffd6de',tip='#ff8aa4');W.cap('#8a1430',low=-18,out=-.002)
+    # warm red hair pinned up, one thick braid over the shoulder, a crown of roses
+    c0,dk='#d8402c','#6a1410';hd=f.b('C_Head');W=Wig(f,c0,dk,'#ffd6c0',tip='#ff9a5a');W.cap('#96281a',low=-18,out=-.002)
     f.o['F00_000_Hair_00_HAIR_02']=None;f.o={k:v for k,v in f.o.items() if v is not None}
-    b_=vroid_hair(f,'HairSample_Female',c0,dk,'#ff9ab0',xf=lambda P:P*[1.03,1.0,1.03],sel=lambda P,q:not(P[:,1].max()>.235 and np.abs(P[:,0]).max()>.1 and P[:,1].min()>.09))
-    backhair(W,.98,17,.08,.034,.035,5,3,92,-.06,-.2,11);locks(W,1,3,.48,66,.02,curl=.035,chain=9);locks(W,-1,3,.48,66,.02,curl=.035,chain=10);f.hairmesh=join(b_,rigplus(W))
-    for k in range(3):f.add(rose([rs,cr,rs][k],'#ffe0e8',.03-.004*k).rot('z',.4).move(*(hd+[.09+.012*k,.13-.03*k,.02-.03*k])).bone(H))
-    f.add(tube([hd+[.08,.16,.04],hd+[.11,.1,.02],hd+[.1,.04,-.02]],.004,5,8,lf,.75).bone(H))
-    at=skin_atlas(f,'#f6d2c0','#c4143c','#ff9ab0','round','#7a1a2c',lash='#2a0810',marks=lambda d,im:d.ellipse([1300,1262,1310,1272],fill=(120,30,50,255)))
+    def keep(P,q):a=np.abs(P[:,0]);return not(P[:,1].max()>.235 and a.max()>.1 and P[:,1].min()>.09) and not(a.min()>.05 and a.max()>.135)
+    b_=vroid_hair(f,'HairSample_Female',c0,dk,'#ff9a6a',xf=lambda P:P*[1.03,1.0,1.03],sel=keep)
+    for r_ in range(3):
+        for k in range(13):a=70+220*k/12;p0=W.skull(a,-14+22*r_,.004);W.strand([p0,W.skull(a+(180-a)*.3,8+20*r_,.02),W.skull(180+(a-180)*.35,30+9*r_,.03)],.036,.4,n=9,dark=k%4==0)
+    for k in range(16):a=k*tau/16;q=W.skull(180,36,.05);u_=np.array([.055*cos(a),.05*sin(a),0]);W.strand([q+u_*.4,q+u_*1.1+[0,0,-.02],q+u_*.7+[0,0,-.055],q+[0,0,-.06]],.026,.5,n=8,dark=k%5==0)
+    bp=curve([W.skull(118,-4,.012),hd+[.125,-.03,-.03],hd+[.135,-.13,.05],hd+[.12,-.27,.115],hd+[.115,-.44,.125],hd+[.12,-.58,.115]],22)
+    core=tube(list(bp),lambda v:.026*(1-.4*v),8,30,'#a82c1c',1.);W.m.append(core);core.chain=9;core.p=bp;core.tipaz=80.;core.tipy=bp[-1][1];core.len=np.clip((bp[0][1]-core.P[:,1])/(bp[0][1]-bp[-1][1]),0,1)
+    bq=curve(bp,34)
+    for k in range(32):
+        a,b2=bq[k],bq[k+2];w_=.034*(1-.4*k/32);sd=1 if k%2 else -1;x_=np.array([1,0,-.35])*sd*w_
+        W.strand([a+x_*.35+[0,.022,.012],a+x_*1.0+[0,.004,.014],(a+b2)/2+x_*.75+[0,-.012,.022],b2-x_*.15+[0,-.016,.026]],w_*.85,.8,n=7,dark=k%7==0,up=(.35,0,1)).chain=9
+    e=bp[-1]
+    for k in range(5):W.strand([e+[0,.02,0],e+[.012*(k-2),-.05,.004],e+[.016*(k-2),-.13,0]],.016,.6,n=7).chain=9
+    f.hairmesh=join(b_,rigplus(W))
+    for k in range(9):
+        a=-78+156*k/8;p0=W.skull(a,50-10*abs(k-4)/4,.03);f.add(rose([rs,cr,'#ffb0bc'][k%3],'#ffe0e8',.03-.0022*abs(k-4)).rot('x',.7).rot('y',math.radians(a)).move(*p0).bone(H))
+        f.add(hard(plate([(0,0),(.012,.02),(0,.045),(-.012,.02)],.004,.5,lf,.75)).rot('z',-.9 if k%2 else .9).rot('y',math.radians(a)).move(*(p0+[0,-.012,0])).bone(H))
+    at=skin_atlas(f,'#f7cdb4','#3f9a3c','#c8f08a','round','#8a2c1c',lash='#3a120c')
     # whip of braided thorn, coiled at the hip of the grip
     wp=[tube([(0,-.08,0),(0,.12,0)],.013,8,4,dp,.75),torus(.017,.005,16,6,g).rot('x',pi/2).move(0,.12,0),rose(rs,'#ffd1dc',.022).move(0,-.1,0)]
     coil=[(.05*cos(a)+.0,.12+.03*a/tau*1.4-.0,.05*sin(a)) for a in np.linspace(0,tau*3.2,90)]

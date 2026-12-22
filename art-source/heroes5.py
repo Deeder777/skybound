@@ -48,19 +48,24 @@ def celestine():
     f.bones['Halo']=(U,hd+[0,.03,-.3]);hl=join(torus(.42,.01,64,6,g,.5),*[gem(.03,.09,.024,[cr,ic][k%2]).rot('z',-k*tau/10).move(.44*sin(k*tau/10),.44*cos(k*tau/10),0) for k in range(10)])
     props(f,i,st,dp,g,cr,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.1,'MTH_Fun':.35}))
 def morwen():
-    i=17;f=Figure('f',dict(GIRL,bust=1.42,waist=.85));bk,cm,rd,sv,g='#140a10','#8a0a1e','#ff2a4a','#d8d0d8','#c9a86a'
-    t=top(f,cm,sleeves=False,low=.1,cut=neckline(f,.75));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.73))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
-    f.add(bodice(f,cm,.75,ref=t),choker(f,bk,rd),corset(f,bk,sv,.08,.62,t,point=.12,lace=rd,off=.012),belt(f,.08,bk,sv,.04,stone=rd,ref=t,big=.8,off=.022),shorts(f,bk,.26))
-    f.add(coat(f,bk,lambda u:.96-.58*exp(-((u-.25)/.07)**2)-.58*exp(-((u-.75)/.07)**2),sv,lining=cm,open_=0,flare=.2,h=.1,folds=9,amp=.02,cols=11,rows=5,ref=t,band=(.93,),hem=(.95,cm)))
+    i=17;f=Figure('f',dict(GIRL,bust=1.42,waist=.85));bk,cm,rd,sv,g='#17121c','#7a0818','#ff2a4a','#d8d0d8','#c9a86a'
+    t=top(f,bk,sleeves=False,low=.1,cut=neckline(f,.75));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.73))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
+    f.add(bodice(f,bk,.75,ref=t),choker(f,cm,rd),corset(f,cm,sv,.08,.62,t,point=.16,lace=sv,off=.012),belt(f,.08,bk,sv,.04,stone=rd,ref=t,big=.8,off=.022),shorts(f,bk,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=bk,a=1.,t=.003))
+    # floor-length black gown opening in front, with a hem cut like a bat's wing
+    f.add(coat(f,bk,lambda u:.9+.09*abs(sin(u*tau*3.5)),sv,lining=cm,open_=24,flare=.26,h=.1,folds=7,amp=.016,cols=11,rows=5,ref=t))
     f.add(stockings(f,bk,.44,rd),boots(f,bk,1.3,sv,sole='#0a0406',heel=.06,c2=cm))
-    for z in 'LR':f.add(glove(f,z,bk,1.,1.05),f.wrap('arm'+z,1.03,1.07,off=.008,nu=28,nv=1,c=rd,a=.25,t=.004))
+    for z in 'LR':f.add(bellsleeve(f,z,bk,sv,1.05,.34,.09,lining=cm),glove(f,z,cm,1.,1.5))
     # vampire cape: high collar standing behind the neck only
-    f.add(cape(f,bk,1.05,1.0,cm,sv,i,cols=5,rows=5,em_size=.3,flare=.3))
-    for s in(1,-1):f.add(f.attach(hard(plate([(0,0),(s*.11,.03),(s*.13,.16),(s*.04,.12)],.008,.5,cm,.75)),'torso',.99,s*150,.03,bone=U,ref=t))
-    c0,dk='#e8e2ec','#8a7a90';hd=f.b('C_Head');W=Wig(f,c0,dk,'#fff',tip='#ffb0c0');W.cap('#b0a4b8',low=-18,out=-.002)
-    b_=plainhair(f,'HairSample_Female',c0,dk,'#ffd0dc');backhair(W,1.05,17,.08,.034,.03,5,3,96,-.06,-.15,17);locks(W,1,3,.55,66,.02,curl=.03,chain=9);locks(W,-1,3,.55,66,.02,curl=.03,chain=10);f.hairmesh=join(b_,rigplus(W))
-    f.add(rose(rd,'#ffd0dc',.026).move(*(hd+[-.095,.12,.0])).bone(H))
-    at=skin_atlas(f,'#f6e0dc','#e0102e','#ff8a9a','slit','#5a4a5e',lash='#14080e')
+    f.add(cape(f,bk,.72,1.05,cm,sv,i,cols=5,rows=4,em_size=.3,flare=.42,tatter=.12))
+    for s in(1,-1):f.add(f.attach(hard(plate([(0,0),(s*.12,.03),(s*.2,.24),(s*.12,.17),(s*.07,.21),(s*.03,.15)],.008,.5,cm,.75)),'torso',.99,s*150,.03,bone=U,ref=t))
+    # centre-parted, dead-straight black hair to the hips, dipped in red
+    c0,dk='#2a2130','#08050a';hd=f.b('C_Head');W=Wig(f,c0,dk,'#6a5a78',tip='#a80f28');W.cap('#17101c',low=-18,out=-.002)
+    b_=vroid_hair(f,'Sendagaya_Shibu',c0,dk,'#4a1a2c',xf=lambda P:P*[1.03,1.0,1.03])
+    backhair(W,.92,19,.07,.036,.004,5,3,100,-.13,.05,17);locks(W,1,2,.5,70,.022,curl=.004,chain=9);locks(W,-1,2,.5,70,.022,curl=.004,chain=10);f.hairmesh=join(b_,rigplus(W))
+    # a tiara of two small bat wings round a blood stone
+    f.add(gem(.013,.022,.01,rd).move(*(W.skull(0,54,.03))).bone(H))
+    for s in(1,-1):f.add(hard(plate([(0,-.01),(s*.03,.0),(s*.06,-.012),(s*.075,.05),(s*.1,.095),(s*.055,.07),(s*.035,.05),(s*.015,.035)],.006,.5,sv,.5)).rot('x',-.25).move(*(W.skull(s*6,54,.028))).bone(H))
+    at=skin_atlas(f,'#f3e2e4','#e0102e','#ff8a9a','slit','#1c1420',lash='#0a0408',marks=lambda d,im:d.ellipse([1300,1262,1310,1272],fill=(60,16,30,255)))
     kn=join(blade_([(0,.08,0),(.04,.3,0),(.1,.48,0),(.06,.56,0)],.05,.008,sv,.25,16,edge=rd,prof=lambda t_:.4+.8*t_ if t_<.7 else (1-t_)*4),tube([(0,-.1,0),(0,.08,0)],.012,8,4,bk,.75),gem(.016,.026,.014,rd).move(0,-.12,0),torus(.024,.006,16,6,sv).rot('x',pi/2).move(0,.08,0)).rot('y',pi/2).mat(align((0,0,1)))
     A=f.aw;ch=f.b('C_UpperChest')
     for s in(1,-1):
