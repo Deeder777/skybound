@@ -59,13 +59,19 @@ return x}
 return {make,LEN}
 })()
 
-// Three seconds of an original club beat for the victory dance: kick, clap, bass and a cheeky lead. Everything is synthesised.
+// Victory dance music: three seconds of an original funk-style loop, 174 BPM. Stabs land on the moments the hands swap. Everything is synthesised.
 function VictoryBeat(audio,out){
-let t0=audio.currentTime+.03,b=.345,bus=audio.createGain();bus.gain.value=.95;bus.connect(out)
-let tone=(type,f,t,len,v,f2)=>{let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+len*.6);g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(v,t0+t+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+t+len);o.connect(g).connect(bus);o.start(t0+t);o.stop(t0+t+len+.02)}
-let noise=audio.createBuffer(1,audio.sampleRate*.12,audio.sampleRate),x=noise.getChannelData(0);for(let j=0;j<x.length;j++)x[j]=(Math.random()*2-1)*(1-j/x.length)**2.5
-let hit=(t,f,v)=>{let s=audio.createBufferSource(),q=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noise;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(bus);s.start(t0+t)}
-let bass=[49,49,58.27,49,43.65,43.65,49,65.41],lead=[392,0,466.16,392,0,349.23,392,523.25,0,466.16,392,0,349.23,293.66,392,784]
-for(let k=0;k<8;k++){tone('sine',150,k*b,.2,.9,44);if(k%2)hit(k*b,1700,1.1);hit((k+.5)*b,7600,.35);tone('sawtooth',bass[k],(k+.5)*b,.17,.22);tone('square',bass[k]*2,(k+.5)*b,.12,.07)}
-lead.forEach((f,k)=>f&&tone('triangle',f,k*b/2,.16,.3))
-setTimeout(()=>bus.disconnect(),4000)}
+let t0=audio.currentTime+.02,b=.345,bus=audio.createGain(),shape=audio.createWaveShaper(),curve=new Float32Array(1025);for(let j=0;j<1025;j++)curve[j]=Math.tanh((j/512-1)*1.7)
+shape.curve=curve;bus.gain.value=.9;bus.connect(shape);let end=audio.createGain();end.gain.setValueAtTime(1.5,t0);end.gain.setValueAtTime(1.5,t0+8.6*b);end.gain.linearRampToValueAtTime(0,t0+10*b);shape.connect(end).connect(out)
+let tone=(type,f,at,len,v,{to,cut,slide=.6}={})=>{let o=audio.createOscillator(),g=audio.createGain(),t=t0+at*b;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len*slide);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);let n=o;if(cut){let q=audio.createBiquadFilter();q.type='lowpass';q.Q.value=5;q.frequency.setValueAtTime(cut,t);q.frequency.exponentialRampToValueAtTime(cut*.25,t+len);n=o.connect(q)}n.connect(g).connect(bus);o.start(t);o.stop(t+len+.02)}
+let noise=audio.createBuffer(1,Math.ceil(audio.sampleRate*.16),audio.sampleRate),x=noise.getChannelData(0);for(let j=0;j<x.length;j++)x[j]=(Math.random()*2-1)*(1-j/x.length)**2.6
+let hit=(at,f,v,q=.8)=>{let s=audio.createBufferSource(),k=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noise;k.type='bandpass';k.frequency.value=f;k.Q.value=q;g.gain.value=v;s.connect(k).connect(g).connect(bus);s.start(t0+at*b)}
+// syncopated kick, claps, shaker
+for(let at of [0,1.5,2,3.5,4,5.5,6,7,8])tone('sine',165,at,.24,.95,{to:43,slide:.4})
+for(let at of [1,3,5,6.5,7.5]){hit(at,1500,1.3);hit(at+.04,2300,.9)}
+for(let k=0;k<18;k++)hit(k/2,8200,k%2?.42:.2,1.1)
+// sliding bass, one bell riff that answers itself, and a stab on every swap
+for(let [at,f,l] of [[0,55,.5],[1.5,55,.15],[2,65.41,.5],[3.5,65.41,.15],[4,73.42,.5],[5.5,65.41,.15],[6,82.41,.28],[7,73.42,.28],[8,55,.45]]){tone('sawtooth',f*2,at,l,.3,{cut:900});tone('sine',f,at,l,.5)}
+for(let [at,f] of [[0,880],[.5,880],[1,1046.5],[1.75,783.99],[2.5,1318.5],[3,1174.7],[3.5,1046.5],[4,880],[4.5,1046.5],[5,1318.5],[5.5,1568],[6,1760],[6.5,1568],[7,1318.5],[7.5,1174.7],[8,880]]){tone('square',f/2,at,.13,.13);tone('triangle',f*.7405,at,.09,.12);tone('triangle',f,at,.2,.16)}
+for(let at of [0,2,4,6,7,8])for(let f of [220,261.63,329.63])tone('sawtooth',f,at,at==8?.5:.16,.1,{cut:3200})
+setTimeout(()=>end.disconnect(),4200)}

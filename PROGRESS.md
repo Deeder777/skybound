@@ -1,6 +1,6 @@
 # Build notes, 22 December 2026
 
-- Victory dance: the winner of a round or match dances for three seconds (weapons put away, camera on the face) before the score card appears. The moves follow the "Я тебя могну" trend from a reference clip the owner supplied: forearm across the chest to the opposite shoulder, other arm hanging, same-side knee up, swapping slow-slow-slow-quick-quick at about 174 BPM, with an original synthesised beat (`VictoryBeat` in `client/sounds.js`). Classic Survival plays it when the shrine is cleared. Moves are in `DANCE` in `client/heroes.js`.
+- Victory dance: the winner of a round or match dances for three seconds (weapons put away, camera on the face) before the score card appears. The moves follow the "Я тебя могну" trend from a reference clip the owner supplied: forearm across the chest to the opposite shoulder, other arm hanging, same-side knee up, swapping slow-slow-slow-quick-quick at about 174 BPM, with an original synthesised funk loop (`VictoryBeat` in `client/sounds.js`). Classic Survival plays it when the shrine is cleared. Moves are in `DANCE` in `client/heroes.js`.
 - Orin has a medium layered haircut.
 - Private rooms now accept all 20 knights as a pick (the server only allowed the first ten).
 
