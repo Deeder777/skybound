@@ -71,12 +71,14 @@ class Figure:
         for m in s.meshes():
             g=np.exp(-((m.P[:,1]-y)/.075)**2)*(np.abs(m.P[:,0])<.16)*np.clip(m.P[:,2]/.05,0,1);m.P[:,2]=m.P[:,2]*(1-g*(1-k))
     def shape_figure(s,k):
-        """rounded, separate bust volumes instead of one flat shelf; clothes follow because every mesh is moved"""
-        y=s.b('C_UpperChest')[1]-.035
+        """adult bust built as two separate rounded volumes: long slope above, rounder underneath. k is the depth in metres"""
+        c=s.b('C_UpperChest');y=c[1]-.032
         for m in s.meshes():
             w=np.array([sum(v for b,v in q.items() if any(x in b for x in('Chest','Bust','Spine'))) for q in m.W])
-            dy=m.P[:,1]-y;g=np.exp(-((np.abs(m.P[:,0])-.056)/.043)**2-(dy/np.where(dy>0,.07,.043))**2)*np.clip(m.P[:,2]/.05,0,1)*np.clip(w,0,1)
-            m.P[:,2]+=k*g;m.P[:,0]+=np.sign(m.P[:,0])*k*.22*g
+            dy=m.P[:,1]-y;ax=np.abs(m.P[:,0]);dx=ax-.058
+            r2=(dx/np.where(dx>0,.066,.056))**2+(dy/np.where(dy>0,.098,.058))**2
+            g=np.clip(1-r2,0,1)**.8*np.clip((m.P[:,2]-.0)/.04,0,1)*np.clip(w*1.3,0,1)
+            m.P[:,2]+=k*g;m.P[:,0]+=np.sign(m.P[:,0])*k*.18*g*np.clip(dx/.05,-.3,1)
     def shape_hips(s,k):
         """wider hips and fuller upper thighs, kept off the waist"""
         y=s.b('C_Hips')[1]-.04;c=s.b('C_Hips')

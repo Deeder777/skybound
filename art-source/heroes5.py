@@ -30,7 +30,7 @@ def celestine():
     i=16;f=Figure('f',dict(GIRL));wh,ic,dp,cr,g='#eaf6ff','#7fc8ff','#3a5a9a','#bff0ff','#dfe9ff'
     t=top(f,dp,sleeves=False,low=.1,cut=neckline(f,.76));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
     pk,lv='#ffb3e0','#b79cff'
-    f.add(bodice(f,dp,.76,ref=t),choker(f,wh,pk),corset(f,wh,g,.1,.6,t,point=.12,lace=pk,off=.012),belt(f,.1,dp,g,.04,stone=pk,ref=t,big=.9,off=.022))
+    f.add(bodice(f,dp,.76,ref=t),choker(f,wh,pk),corset(f,wh,g,.1,.45,t,point=.12,lace=pk,off=.012),belt(f,.1,dp,g,.04,stone=pk,ref=t,big=.9,off=.022))
     f.add(shorts(f,dp,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=dp,a=1.,t=.003))
     # navy train open in front with a rose lining, over a short faceted skirt cut into prisms
     f.add(coat(f,dp,lambda u:.8+.12*abs(((u*7)%1)*2-1),g,lining=pk,open_=66,flare=.42,h=.16,folds=7,amp=.018,cols=11,rows=5,ref=t,off=.05,first=12))
@@ -64,9 +64,9 @@ def celestine():
     f.bones['Halo']=(U,hd+[0,.03,-.3]);hl=join(torus(.42,.01,64,6,g,.5),*[gem(.03,.09,.024,[cr,ic][k%2]).rot('z',-k*tau/10).move(.44*sin(k*tau/10),.44*cos(k*tau/10),0) for k in range(10)])
     props(f,i,st,dp,g,cr,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.1,'MTH_Fun':.35}))
 def morwen():
-    i=17;f=Figure('f',dict(GIRL,bust=1.42,waist=.85));bk,cm,rd,sv,g='#17121c','#7a0818','#ff2a4a','#d8d0d8','#c9a86a'
+    i=17;f=Figure('f',dict(GIRL,figure=.08,waist=.85));bk,cm,rd,sv,g='#17121c','#7a0818','#ff2a4a','#d8d0d8','#c9a86a'
     t=top(f,bk,sleeves=False,low=.1,cut=neckline(f,.75));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.73))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
-    f.add(bodice(f,bk,.75,ref=t),choker(f,cm,rd),corset(f,cm,sv,.08,.62,t,point=.16,lace=sv,off=.012),belt(f,.08,bk,sv,.04,stone=rd,ref=t,big=.8,off=.022),shorts(f,bk,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=bk,a=1.,t=.003))
+    f.add(bodice(f,bk,.75,ref=t),choker(f,cm,rd),corset(f,cm,sv,.08,.45,t,point=.16,lace=sv,off=.012),belt(f,.08,bk,sv,.04,stone=rd,ref=t,big=.8,off=.022),shorts(f,bk,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=bk,a=1.,t=.003))
     # floor-length black gown opening in front, with a hem cut like a bat's wing
     f.add(coat(f,bk,lambda u:.9+.09*abs(sin(u*tau*3.5)),sv,lining=cm,open_=24,flare=.26,h=.1,folds=7,amp=.016,cols=11,rows=5,ref=t))
     f.add(stockings(f,bk,.44,rd),boots(f,bk,1.3,sv,sole='#0a0406',heel=.06,c2=cm))
@@ -113,15 +113,15 @@ def ossian():
     f.bones['Halo']=(U,hd+[0,.02,-.3]);hl=join(torus(.44,.012,64,6,gl,0.),*[horn([np.array([.44*sin(a),.44*cos(a),0]),np.array([.58*sin(a),.58*cos(a),0])],.016,bn,.5,6,4) for a in np.linspace(0,tau,12,False)])
     props(f,i,sp,gy,bn,gl,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.15,'MTH_Fun':.1}))
 def astrea():
-    i=19;f=Figure('f',dict(GIRL,bust=1.34));nv,gd,wh,gl='#1a2050','#ffd86a','#fffbe8','#fff1a0'
+    i=19;f=Figure('f',dict(GIRL));nv,gd,wh,gl='#1a2050','#ffd86a','#fffbe8','#fff1a0'
     t=top(f,wh,sleeves=False,low=.1,cut=neckline(f,.76));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
     def starm(r,c,th=.006):return plate([(r*sin(a*pi/4)*(1 if a%2==0 else .4),r*cos(a*pi/4)*(1 if a%2==0 else .4)) for a in range(8)],th,.5,c,.25)
-    f.add(bodice(f,wh,.76,ref=t),choker(f,nv,gd),corset(f,nv,gd,.1,.6,t,point=.08,lace=gd,off=.012),belt(f,.1,gd,wh,.03,stone=gl,ref=t,big=.8,off=.022))
+    f.add(bodice(f,wh,.76,ref=t),choker(f,nv,gd),corset(f,nv,gd,.1,.45,t,point=.08,lace=gd,off=.012),belt(f,.1,gd,wh,.03,stone=gl,ref=t,big=.8,off=.022))
     f.add(shorts(f,nv,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=nv,a=1.,t=.003))
     # cropped navy stage jacket, open over the bodice, with gold braid and star epaulettes
-    f.add(f.wrap('torso',.6,.955,42,318,off=.02,nu=60,nv=10,c=nv,a=1.,t=.005,ref=t),f.wrap('torso',.595,.625,42,318,off=.024,nu=60,nv=1,c=gd,a=.5,t=.004,ref=t))
+    f.add(f.wrap('torso',.45,.955,42,318,off=.016,nu=100,nv=20,c=nv,a=1.,t=.005,ref=t),f.wrap('torso',.445,.475,42,318,off=.02,nu=60,nv=1,c=gd,a=.5,t=.004,ref=t))
     for s in(1,-1):
-        f.add(piping(f,[(.6,s*42),(.72,s*42),(.84,s*42),(.95,s*42)],.0055,gd,.5,t,.024));z='L' if s>0 else 'R'
+        f.add(piping(f,[(.45,s*42),(.6,s*42),(.72,s*42),(.84,s*42),(.95,s*42)],.0055,gd,.5,t,.024));z='L' if s>0 else 'R'
         for k in range(2):f.add(f.attach(ball(.011,10,gd),'torso',.68+.1*k,s*50,.026,ref=t))
         f.add(epaulette(f,z,nv,gd,gd,1.15),f.wrap('arm'+z,.0,.52,off=.014,nu=32,nv=6,c=nv,a=1.,t=.004),f.wrap('arm'+z,.47,.54,off=.018,nu=32,nv=1,c=gd,a=.5,t=.004))
         f.add(glove(f,z,wh,1.,1.15),f.wrap('arm'+z,1.1,1.2,off=.01,nu=28,nv=1,c=nv,a=1.,t=.004),f.wrap('arm'+z,1.13,1.17,off=.013,nu=28,nv=1,c=gd,a=.5,t=.004))
@@ -133,7 +133,7 @@ def astrea():
         a_=k*45+22;f.add(f.attach(starm(.022,gd,.005),'torso',-.02,a_,.075,ref=t))
     for s in(1,-1):
         o=[(s*.01,-.02),(s*.1,-.085),(s*.17,-.07),(s*.18,.02),(s*.165,.09),(s*.09,.085),(s*.01,.025)]
-        f.add(plate(o,.03,.6,gd,.5).rot('y',s*.25).move(0,f.y(.14),f.cz(.14)-.185).bone(HP),plate([(x*.92+s*.006,y*.86) for x,y in o],.03,.6,'#2a3478',1.).rot('y',s*.25).move(0,f.y(.14),f.cz(.14)-.191).bone(HP))
+        f.add(plate(o,.012,.5,gd,.5).rot('y',s*.25).move(0,f.y(.14),f.cz(.14)-.185).bone(HP),plate([(x*.92+s*.006,y*.86) for x,y in o],.022,.5,'#2a3478',1.).rot('y',s*.25).move(0,f.y(.14),f.cz(.14)-.187).bone(HP))
         for q,(L,dx) in enumerate(((.8,.22),(.6,.42))):f.add(ribbon(f,'rb',4+(0 if s>0 else 1)+2*q,[s*.02,f.y(.12),f.cz(.14)-.17],(s*dx,-.9,-.35),L,.05,'#2a3478' if q==0 else wh,HP,gd,rows=6,wave=.05))
     f.add(starm(.05,gd,.012).move(0,f.y(.14),f.cz(.14)-.225).bone(HP))
     f.add(stockings(f,nv,.46,gd),boots(f,nv,1.3,gd,sole='#0c1030',heel=.055,c2=wh))

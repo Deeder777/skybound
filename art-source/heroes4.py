@@ -6,11 +6,12 @@ def neckline(f,h=.77,rise=.15,w=.1):
     front=f.b('C_Chest')[2]
     return lambda P,_:np.where(P[:,2]>front-.02,f.y(h+rise*np.clip(np.abs(P[:,0])/w,0,1)**1.4)-P[:,1],1.)
 def bodice(f,c,h=.77,rise=.15,ref=None):
+    """fitted bodice that follows each side of the bust instead of bridging across it"""
     def top_(u):a=abs(((u*360+180)%360)-180);return h+.01+rise*min(1,a/38)**1.4 if a<90 else .93
-    return f.wrap('torso',lambda u:.5,top_,0,360,off=.006,nu=72,nv=12,c=c,a=1.,t=.003,ref=ref)
+    return f.wrap('torso',lambda u:.4,top_,0,360,off=.005,nu=120,nv=26,c=c,a=1.,t=.003,ref=ref)
 def choker(f,c,stone):
     n=f.b('C_Neck');return [torus(.058,.006,32,6,c,.75).rot('x',pi/2).scale(1,1,.9).move(n[0],n[1]-.012,n[2]+.004).bone('J_Bip_C_Neck'),gem(.009,.014,.008,stone).move(n[0],n[1]-.03,n[2]+.056).bone('J_Bip_C_Neck')]
-GIRL=dict(bust=1.38,figure=.042,hips=1.13,waist=.86,head=.97,torso=(.96,.98),legs=1.04)
+GIRL=dict(bust=.82,figure=.075,hips=1.13,waist=.86,head=.97,torso=(.96,.98),legs=1.04)
 def vine(f,z,t0,t1,c,thorn,r=.047,turns=3.2,bone=None):
     """a thorned vine spiralling round an arm"""
     pts=[];out=[]
@@ -52,7 +53,7 @@ def rosalind():
     i=11;f=Figure('f',dict(GIRL));cr,dp,lf,g,rs='#9c1030','#33081a','#2f5a2a','#e8c070','#ff4f7a'
     t=top(f,cr,sleeves=False,low=.1,cut=neckline(f));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
     f.add(bodice(f,cr,ref=t),choker(f,dp,rs))
-    f.add(corset(f,lf,g,.1,.6,t,point=.08,lace=g,off=.012),belt(f,.1,'#1d3a1c',g,.04,stone=rs,ref=t,big=.8,off=.022))
+    f.add(corset(f,lf,g,.1,.45,t,point=.08,lace=g,off=.012),belt(f,.1,'#1d3a1c',g,.04,stone=rs,ref=t,big=.8,off=.022))
     # layered petal skirt: short in front, falling long behind like a rose turned over
     back=lambda u:(.5-.5*cos(u*tau))
     f.add(coat(f,cr,lambda u:.36+.5*back(u)**1.5+.05*abs(sin(u*tau*4)),g,lining=rs,open_=0,flare=.3,h=.11,folds=8,amp=.03,cols=11,rows=5,ref=t))
@@ -100,7 +101,7 @@ def rosalind():
     f.bones['Halo']=(U,hd+[0,.03,-.3]);hl=join(torus(.44,.012,64,6,lf,.75),*[rose([rs,cr][k%2],'#ffd1dc',.05).rot('x',pi/2).move(.44*sin(k*tau/8),.44*cos(k*tau/8),0) for k in range(8)],*[horn([np.array([.44*sin(a),.44*cos(a),0]),np.array([.52*sin(a),.52*cos(a),0])],.012,'#7aa04a',.5,5,3) for a in np.linspace(0,tau,16,False)+.2])
     props(f,i,wp,dp,g,rs,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.0,'MTH_Fun':.45}))
 def mercia():
-    i=12;f=Figure('f',dict(GIRL,bust=1.32));dk,ch,sv,tl,gl='#1d2a36','#e9f1f7','#aeb9c4','#2bb7b0','#9ff6ff'
+    i=12;f=Figure('f',dict(GIRL));dk,ch,sv,tl,gl='#1d2a36','#e9f1f7','#aeb9c4','#2bb7b0','#9ff6ff'
     t=top(f,dk,low=.12,paint=lambda p,q:(sv,) if abs(p[0])>f.arm('L',1.55)[0] else None);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.97))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<f.arm('L',1.8)[0]))
     f.add(pants(f,dk),boots(f,ch,.5,tl,sole='#0e1820',heel=.05,c2=sv))
     # liquid-metal panels flowing over the suit
@@ -149,10 +150,10 @@ def garrick():
         for k in range(4):A.append(blade_([(0,0,0),(0,.3,0),(0,.62-.06*k,0)],.04,.008,[lt,st][k%2],.25,10,edge='#ffffff').rot('z',-s*(.5+.32*k)).move(*(ch+[s*.1,.1,-.2])).bone(U))
     props(f,i,sp,dk,g,'#6fa0ff',extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.0,'MTH_Fun':.1}))
 def vespera():
-    i=14;f=Figure('f',dict(GIRL,bust=1.42,waist=.85));pu,vi,gr,bk,g='#2a1438','#6a2a8a','#9be34c','#140a18','#cfae5a'
+    i=14;f=Figure('f',dict(GIRL,figure=.08,waist=.85));pu,vi,gr,bk,g='#2a1438','#6a2a8a','#9be34c','#140a18','#cfae5a'
     t=top(f,vi,sleeves=False,low=.1,cut=neckline(f,.76));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
     f.add(bodice(f,vi,.76,ref=t),choker(f,bk,gr))
-    f.add(corset(f,bk,g,.08,.6,t,point=.08,lace=gr,off=.012),belt(f,.08,bk,g,.04,stone=gr,ref=t,big=.8,off=.022))
+    f.add(corset(f,bk,g,.08,.45,t,point=.08,lace=gr,off=.012),belt(f,.08,bk,g,.04,stone=gr,ref=t,big=.8,off=.022))
     f.add(coat(f,pu,lambda u:.36+.05*abs(sin(u*tau*5)),g,lining=gr,open_=0,flare=.24,h=.1,folds=8,amp=.02,cols=10,rows=3,ref=t))
     f.add(coat(f,vi,lambda u:.8+.1*abs(sin(u*tau*2.5)),g,lining=gr,open_=74,flare=.4,h=.13,folds=7,amp=.022,cols=10,rows=5,ref=t,off=.026,first=12))
     f.add(shorts(f,bk,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=bk,a=1.,t=.003),stockings(f,bk,.46,gr),boots(f,pu,1.3,g,sole='#0c0610',heel=.055,c2=vi))

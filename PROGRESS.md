@@ -9,7 +9,7 @@
 ## Celestine and Astrea redesigned, fuller figures
 - Celestine: white hair fading to rose, a fan-shaped crystal crown, crystal shoulders, navy train lined in pink over a faceted white skirt.
 - Astrea: golden side ponytail fading to blue, cropped navy stage jacket with star epaulettes, full skirt with a white underskirt, star bow.
-- wear.py shape_figure: rounded bust volumes instead of one flat shape, used by the six adult women built on GIRL (Rosalind, Mercia, Vespera, Celestine, Morwen, Astrea). Always clothed.
+- wear.py shape_figure: the bust is two separate rounded volumes (long slope above, rounder below); corsets now end under the bust and the bodice follows the form instead of bridging it, used by the six adult women built on GIRL (Rosalind, Mercia, Vespera, Celestine, Morwen, Astrea). Always clothed.
 - All designs are original; no outside character models are used.
 
 ## Vespera redesigned as a moth witch
