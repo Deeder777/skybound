@@ -154,24 +154,55 @@ def vespera():
     f.add(bodice(f,vi,.76,ref=t),choker(f,bk,gr))
     f.add(corset(f,bk,g,.08,.6,t,point=.08,lace=gr,off=.012),belt(f,.08,bk,g,.04,stone=gr,ref=t,big=.8,off=.022))
     f.add(coat(f,pu,lambda u:.36+.05*abs(sin(u*tau*5)),g,lining=gr,open_=0,flare=.24,h=.1,folds=8,amp=.02,cols=10,rows=3,ref=t))
-    f.add(coat(f,bk,lambda u:.92-.5*exp(-((u-.5)/.22)**2)*0+.03*sin(u*23),g,lining=vi,open_=64,flare=.22,h=.13,folds=8,amp=.02,cols=10,rows=5,ref=t,off=.026,first=12,hem=(.95,gr)))
-    f.add(shorts(f,bk,.26),stockings(f,bk,.46,gr),boots(f,pu,1.3,g,sole='#0c0610',heel=.055,c2=vi))
+    f.add(coat(f,vi,lambda u:.8+.1*abs(sin(u*tau*2.5)),g,lining=gr,open_=74,flare=.4,h=.13,folds=7,amp=.022,cols=10,rows=5,ref=t,off=.026,first=12))
+    f.add(shorts(f,bk,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=bk,a=1.,t=.003),stockings(f,bk,.46,gr),boots(f,pu,1.3,g,sole='#0c0610',heel=.055,c2=vi))
     # vials on the belt
     for k in range(5):a=-60+30*k;f.add(f.attach(join(tube([(0,-.03,0),(0,.025,0)],.011,8,3,'#c8ffd0',0.),ball(.012,8,gr,0.).move(0,-.01,0),tube([(0,.025,0),(0,.035,0)],.006,6,2,g,.5)),'torso',.06,a,.035,ref=t))
-    for z in 'LR':f.add(glove(f,z,bk,1.,1.1),f.wrap('arm'+z,1.08,1.12,off=.008,nu=28,nv=1,c=gr,a=.25,t=.004))
+    for z in 'LR':f.add(bellsleeve(f,z,vi,g,1.02,.34,.1,lining=gr),glove(f,z,bk,1.,1.5))
+    # a cloak shaped like folded moth wings, each with an eyespot
+    ch=f.b('C_UpperChest')
+    def moth(s,L,c1,c2,eye,low=False):
+        o=[(0,0),(s*.12,.07),(s*.34,.05),(s*.5,-.1),(s*.47,-.3),(s*.36,-.36),(s*.3,-.45),(s*.18,-.42),(s*.06,-.24)] if not low else [(0,0),(s*.16,.02),(s*.28,-.14),(s*.3,-.38),(s*.2,-.5),(s*.17,-.66),(s*.09,-.5),(s*.01,-.3)]
+        rim=o;o=[tuple(q[:2]) for q in curve([(0,0,0)]+[(x,y,0) for x,y in o[1:]]+[(0,0,0)],30)][:-1]
+        k=lambda q,z:[(x*q+s*(.24 if not low else .15)*(1-q),y*q+(-.16 if not low else -.24)*(1-q)) for x,y in o]
+        e=(s*.33,-.13) if not low else (s*.18,-.3)
+        def disc(r,c,z,a=.25):return plate([(e[0]+r*cos(a_),e[1]+r*1.15*sin(a_)) for a_ in np.linspace(0,tau,18,False)],.004,.5,c,a).move(0,0,-z)
+        v=[tube([(0,0,z),(rim[n][0]*.5,rim[n][1]*.5+.012,z),(rim[n][0]*.93,rim[n][1]*.93,z)],lambda t_:.0042*(1-.6*t_),5,8,g,.5) for n in (2,3,5) for z in(-.012,.012)]
+        v+=[plate(k(.94,0),.008,.5,'#4f7a2c',.75).move(0,0,.005),plate(k(.72,0),.008,.5,'#7fbf46',.75).move(0,0,.009),disc(.05,bk,-.016),disc(.032,'#d8ff8a',-.02,0.)]
+        return join(plate(o,.008,.5,g,.5),plate(k(.95,0),.008,.5,c1,.75).move(0,0,-.005),plate(k(.74,0),.008,.5,c2,.75).move(0,0,-.009),disc(.062,bk,.016),disc(.046,eye,.02,0.),disc(.024,bk,.024),*v).scale(L)
+    for s in(1,-1):
+        f.add(moth(s,.76,pu,'#7a3aa0',gr,True).rot('x',.1).rot('y',s*.2).move(*(ch+[s*.03,-.02,-.17])).bone(U))
+        f.add(moth(s,.7,vi,'#8f4fb8','#d8ff8a').rot('x',.14).rot('y',s*.32).move(*(ch+[s*.03,.1,-.15])).bone(U))
+    f.add(gem(.022,.034,.014,gr).move(*(ch+[0,.08,-.2])).bone(U))
     c0,dk='#1f3a2a','#0a140e';hd=f.b('C_Head');W=Wig(f,c0,dk,'#7fd06a',tip=gr);W.cap('#14261a',low=-18,out=-.002)
-    f.o['F00_000_Hair_00_HAIR_02']=None;f.o={k:v for k,v in f.o.items() if v is not None}
-    b_=vroid_hair(f,'HairSample_Female',c0,dk,'#6fbf5a',xf=lambda P:P*[1.03,1.0,1.03],sel=lambda P,q:not(P[:,1].max()>.235 and np.abs(P[:,0]).max()>.1 and P[:,1].min()>.09));backhair(W,1.0,17,.08,.034,.02,5,3,96,-.06,-.1,7);locks(W,1,2,.5,70,.018,chain=9);locks(W,-1,2,.5,70,.018,chain=10)
+    # short, blunt bob that kicks out at the jaw, with one long glowing lock
+    b_=vroid_hair(f,'Sendagaya_Shibu',c0,dk,'#7fd05a',xf=lambda P:P*[1.04,1.0,1.04]);rng=np.random.default_rng(14)
+    for r_ in range(2):
+        for k in range(17):
+            a=68+224*k/16;p0=W.skull(a,50-12*r_,.004);q=W.skull(a,10,.02+.008*r_);d=np.array([math.sin(math.radians(a)),0,math.cos(math.radians(a))]);l=.17+.03*rng.random()-.03*r_
+            W.strand([p0,W.skull(a,34,.014+.008*r_),q,q+d*.012+[0,-l*.55,0],q+d*(.045+.02*rng.random())+[0,-l,0]],.034,.45,n=12,peak=.5,dark=k%4==0)
+    p0=W.skull(-72,40,.01);q=W.skull(-76,8,.022);W.strand([p0,q,q+[-.012,-.16,.03],q+[-.0,-.34,.06],q+[-.02,-.52,.05]],.022,.5,n=16,tipc='#d8ff8a').chain=10
     f.hairmesh=join(b_,rigplus(W))
     # wide witch hat with a bent tip
-    hy=hd+[0,.2,-.01];brim=thick(grid(40,4,lambda u,v:(cos(u*tau)*(.14+.13*v),.0-.015*v*v+.008*sin(u*tau*3)*v,sin(u*tau)*(.14+.13*v)),closed=True).color(pu),.006).move(*hy)
-    cone=tube([hy+[0,0,0],hy+[0,.12,-.01],hy+[0,.22,-.05],hy+[.0,.28,-.12],hy+[0,.27,-.18]],lambda t_:.135*(1-t_)**1.15+.006,20,16,pu,.75)
-    f.add(brim.bone(H),cone.bone(H),tube([hy+[.137*cos(a),.012,.137*sin(a)] for a in np.linspace(0,tau,41)],.012,6,smooth=False,c=gr,a=.5).bone(H),rose(gr,'#e6ffd0',.022).move(*(hy+[.12,.03,.05])).bone(H))
+    hy=np.array([0.,0,0]);wb=lambda a:.03*cos(2*a)+.012*sin(3*a)
+    brim=thick(grid(56,6,lambda u,v:(cos(u*tau)*(.13+.198*v),wb(u*tau)*v**1.4-.02*v*v,sin(u*tau)*(.13+.198*v)),closed=True).color(pu),.013)
+    cone=tube([hy,hy+[0,.1,-.01],hy+[.01,.19,-.04],hy+[.035,.25,-.1],hy+[.08,.24,-.17],hy+[.12,.19,-.2]],lambda t_:.135*(1-t_)**1.05+.008,20,20,pu,.75)
+    hat=[brim,cone,tube([(cos(a)*.332,wb(a)-.02,sin(a)*.332) for a in np.linspace(0,tau,65)],.0125,6,smooth=False,c=g,a=.5),
+        tube([(.137*cos(a),.02,.137*sin(a)) for a in np.linspace(0,tau,41)],.017,6,smooth=False,c=vi,a=.75),ball(.016,10,gr,0.).move(.12,.185,-.2)]
+    # feathered moth antennae and a nightshade flower on the band
+    for s in(1,-1):
+        an=curve([(s*.05,.03,.125),(s*.09,.14,.17),(s*.17,.25,.15),(s*.27,.29,.09)],16);hat.append(tube(list(an),.0045,6,16,g,.5))
+        for k in range(3,16):
+            for e in(1,-1):hat.append(horn([an[k],an[k]+[s*.012,.034*e*sin(pi*(k-2)/15)+.006*e,.02]],.0042,gr,.25,5,3))
+    hat+=[plate([(.026*sin(a+w)*r,.026*cos(a+w)*r) for a in [n*tau/5 for n in range(5)] for w,r in((0,1.5),(tau/10,.6))],.006,.6,'#b06ae0',.75).move(0,.03,.158),gem(.01,.02,.012,gr).move(0,.03,.168)]
+    f.add(join(*hat).rot('x',-.1).rot('z',.09).move(*(hd+[0,.195,-.012])).bone(H))
     at=skin_atlas(f,'#f2d6c8','#76c83a','#d8ffb8','slit','#2a4a2e',lash='#100a14')
     st=[tube([(0,-.55,0),(0,.75,0)],.011,8,10,'#2a1a20',.75),tube([(0,.75,0),(.04,.86,0),(-.02,.95,.01)],.008,6,8,'#2a1a20',.75),ball(.05,14,'#c8ffd0',0.).move(0,.88,0),ball(.035,12,gr,0.).move(0,.87,0),torus(.054,.006,24,6,g).rot('x',pi/2).move(0,.88,0)]+[ball(.01,6,gr,0.).move(.03*sin(k),.95+.02*k,.03*cos(k)) for k in range(3)]
     st=join(st).rot('y',pi/2).mat(align((0,0,1)))
-    A=f.aw;ch=f.b('C_UpperChest')
+    A=f.aw
     for s in(1,-1):
-        for k in range(4):A.append(ball(.05-.008*k,12,[gr,'#c8ffd0'][k%2],0.).move(*(ch+[s*(.35+.12*k),.3-.1*k,-.3-.05*k])).bone(U))
+        for n,(a_,L,low) in enumerate(((.55,1.25,False),(-.35,1.0,True))):
+            d_=np.array([s*cos(a_),sin(a_),-.3]);d_/=np.linalg.norm(d_);k_=n+(0 if s>0 else 5);r=wingbone(f,k_,ch+[s*.05,.04-.06*n,-.2],d_,L)
+            A.append(wingw(f,moth(s,1.9 if not low else 1.45,vi if not low else pu,'#a86ad0','#d8ff8a',low).rot('z',s*(.55 if not low else .75)).rot('y',s*.25).move(*r),k_,r,L))
     f.bones['Halo']=(U,hd+[0,.03,-.3]);hl=join(torus(.42,.012,64,6,gr,0.),*[join(ball(.04,10,'#c8ffd0',0.),ball(.025,8,gr,0.)).move(.42*sin(k*tau/8),.42*cos(k*tau/8),0) for k in range(8)],torus(.5,.006,64,6,vi,0.))
     props(f,i,st,pu,g,gr,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.0,'MTH_Fun':.55}))

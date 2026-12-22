@@ -5,7 +5,11 @@
 - Rosalind: ginger hair pinned up with a rose crown and one thick braid, green eyes, green corset, gloves and boots, a layered petal skirt short in front and long behind.
 - Morwen: straight black hair dipped in red, straight fringe, bat-wing tiara, paler skin, black gown open in front, red corset, wide sleeves, wing-shaped collar.
 - Only the models and portraits changed; attacks, damage and hit sizes are the same. Portraits for knights 12-20 were rendered again, because some showed older outfits.
-- Vespera and Celestine still share the side-tail hairstyle.
+- Celestine is now the only one with the old side-tail hairstyle.
+
+## Vespera redesigned as a moth witch
+- Original design: short green bob with one long glowing lock, wide tilted hat with feathered moth antennae and a nightshade flower, a cloak of folded moth wings with eyespots, bell sleeves, long violet overskirt lined in green. Awakened, large moth wings open behind her.
+- Looks only; attacks and damage are unchanged. No outside character models are used in the game.
 
 # Build notes, 19 December 2026
 
