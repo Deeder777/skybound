@@ -77,7 +77,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-*/</script><script src="client/loaders.js"></script><script src="client/heroes.js"></script>
+*/</script><script src="client/loaders.js"></script><script src="client/heroes.js"></script><script src="client/dragon.js"></script>
 <script src="shared/rules.js"></script>
 <script src="client/classic.js"></script>
 <script src="client/lang.js"></script>
@@ -592,7 +592,7 @@ let strength=clamp(n/86,.3,1);e.flash=.093;e.stagger=[.24,.04,.23,.28,.29,.17,.6
 e.push=dir.clone().multiplyScalar([14,1,24,7,1,10,5,19,0,6][ClassicKits.look(a.i)]*strength*(e.boss?.33:1))
 if(a.i==5)e.burn=1.3
 impact(a,point,'enemy',strength);feedback(a,point,strength,e.hp<=0&&(e.boss||enemies.length==1))}
-if(e.hp<=0){kills++;enemies.splice(enemies.indexOf(e),1);if(puppet===e)puppet=null
+if(e.hp<=0){kills++;enemies.splice(enemies.indexOf(e),1);if(e.drake){e.drake.fire.removeFromParent();if(master&&!mute)DragonSound(audio,buses.effects,'roar',.9)}if(puppet===e)puppet=null
 let base=q.clone(),size=e.o.scale.x;for(let o of e.o.children)if(o!==e.model)o.visible=false
 spark(point,a.c,36,6);effect(e.o,.65,t=>{e.o.scale.setScalar(size*(1-smooth(t)));e.o.position.copy(base).addScaledVector(dir,t*2);e.o.position.y+=sin(Math.PI*t)*.85;e.model.rotation.x=t*3.2;e.model.rotation.z=t*5})}}
 function react(e,d){
@@ -802,8 +802,8 @@ function effect(o,d,fn){fx.push({o,d,t:0,fn});return o}
 function line(a,b,c,w=.09){let o=obj(scene,box,c,0,0,0,w,w,a.distanceTo(b),false);o.position.lerpVectors(a,b,.5);o.lookAt(b);effect(o,.24,t=>o.scale.x=o.scale.y=w*(1-t))}
 function remove(list,e){let j=list.indexOf(e);if(j<0)return;teardown(e.o);list.splice(j,1)}
 
-function spawn(i,count,boss=false){let a=i*tau/count,r=practice?12:20,o=group(scene,r*sin(a),0,-r*cos(a));resolve(o.position,.64);o.position.y=height(o.position.x,o.position.z);let size=boss?2.1:1;o.scale.setScalar(size);if(boss)for(let j=-2;j<=2;j++)obj(o,gem,gold,j*.32,2.3,0,.18,.7-.12*Math.abs(j),.2);let model=group(o,0,1.35,0);glow(model,0xff5872,2,.46).position.z=.76;let enemyCore=loft(model,navy,[[-.97,.04,.05],[-.45,.47,.46],[.17,.71,.62],[.51,.6,.5],[.77,.28,.23],[.84,.01,.01]],12,.08);enemyCore.userData.fxGeo=true;for(let s of [-1,1])obj(model,gem,0x9b3755,s*.69,.25,0,.26,.86,.34).rotation.z=-s*.4;obj(model,ring,0xff4769,0,0,.66,.33,.33,.33,false);obj(model,gem,0xffde96,0,0,.73,.17,.33,.17,false);obj(o,box,navy,0,2.49,0,1.7,.101,.12);let bar=obj(o,box,0xff5972,0,2.49,.02,1.6,.059,.14,false),max=boss?520:65+wave*9;enemies.push({o,bar,model,boss,max,hp:max,cd:1+rand()*2,slow:0,flash:0})}
-function next(){wave++;let count=practice?5:wave+2;for(let i=0;i<count;i++)spawn(i,count,wave==5&&!i&&!practice);say(practice?'Practice  ·  R to rebuild':wave==5?'Final wave  ·  The Crown':'Wave '+wave+' / 5')}
+function spawn(i,count,boss=false){let a=i*tau/count,r=practice?12:20,o=group(scene,r*sin(a),0,-r*cos(a));resolve(o.position,.64);o.position.y=height(o.position.x,o.position.z);let size=boss?2.1:1;o.scale.setScalar(size);let model=group(o,0,1.35,0),drake=boss?Dragon.build():null;if(drake){drake.root.scale.setScalar(.5);drake.root.position.y=-1.4;model.add(drake.root);scene.add(drake.fire)}else{glow(model,0xff5872,2,.46).position.z=.76;let enemyCore=loft(model,navy,[[-.97,.04,.05],[-.45,.47,.46],[.17,.71,.62],[.51,.6,.5],[.77,.28,.23],[.84,.01,.01]],12,.08);enemyCore.userData.fxGeo=true;for(let s of [-1,1])obj(model,gem,0x9b3755,s*.69,.25,0,.26,.86,.34).rotation.z=-s*.4;obj(model,ring,0xff4769,0,0,.66,.33,.33,.33,false);obj(model,gem,0xffde96,0,0,.73,.17,.33,.17,false)}let top=drake?3.1:2.49;obj(o,box,navy,0,top,0,1.7,.101,.12);let bar=obj(o,box,0xff5972,0,top,.02,1.6,.059,.14,false),max=boss?520:65+wave*9;enemies.push({o,bar,model,boss,drake,max,hp:max,cd:1+rand()*2,slow:0,flash:0})}
+function next(){wave++;let count=practice?5:wave+2;for(let i=0;i<count;i++)spawn(i,count,wave==5&&!i&&!practice);if(wave==5&&!practice&&master&&!mute)DragonSound(audio,buses.effects,'roar',1);say(practice?'Practice  ·  R to rebuild':wave==5?'Final wave  ·  The Dragon':'Wave '+wave+' / 5')}
 
 let attack=0,combo=0,armor=0,haste=0,flight=false,charge=0,puppet=null,storm=null,gates=[],gateLock=0,clones=[],mirror=0,fate=0,nullify=0,over=0,historyLog=[],sim=0,hasteCD=0,fireTest=false,selected=null,chain=0,shake=0,spin=0,trace=0,locks=Array(spells.length).fill(0)
 
@@ -1043,12 +1043,13 @@ if(nullify>0||bladeCut>0)dispel(P,6)
 for(let k of [...clones]){if(mirror<=0){debris(k.o.position.clone().add(up),9,'glass',forward,21);cue({i:9},'impact',k.o.position);remove(clones,k);continue}k.o.position.copy(P).add(V(3*k.s,0,-.48).applyAxisAngle(up,yaw));k.o.rotation.y=yaw;k.o.scale.setScalar(clamp((8-mirror)*3));reflect(k.o.position,3)}
 if(trace<=0){if(haste>0||over>0)line(P.clone().add(up),P.clone().add(up).addScaledVector(move,-2.5),gold,.065);trace=.085}
 for(let e of [...enemies]){
-if(react(e,d))continue;e.lock=Math.max(0,(e.lock||0)-d);transit(e.o.position,e);let q=e.o.position,u=P.clone().sub(q);u.y=0;let r=u.length();u.normalize();e.o.rotation.y=Math.atan2(u.x,u.z);e.flash-=d;e.model.scale.setScalar(e.flash>0?1.22:1)
+if(react(e,d))continue;e.lock=Math.max(0,(e.lock||0)-d);transit(e.o.position,e);let q=e.o.position,u=P.clone().sub(q);u.y=0;let r=u.length();u.normalize();e.o.rotation.y=Math.atan2(u.x,u.z);e.flash-=d;e.model.scale.setScalar(e.flash>0&&!e.drake?1.22:1)
 
-e.model.position.y=1.4+sin(time*3+q.x)*.16;q.y=Math.max(height(q.x,q.z),q.y-d*6);resolve(q,.54)
+e.model.position.y=1.4+(e.drake?0:sin(time*3+q.x)*.16);q.y=Math.max(height(q.x,q.z),q.y-d*6);resolve(q,.54)
 if(practice&&!fireTest)continue
 if(!practice&&r>4){q.addScaledVector(u,d*(2+wave*.35)*ClassicKits.speed(e));if(resolve(q,.54))q.addScaledVector(V(-u.z,0,u.x),d*3)};e.cd-=d
-if(e.cd<=0){for(let a of e.boss?[-.25,0,.25]:[0]){let o=group();o.position.copy(q).add(V(0,1.2,0));obj(o,gem,0xff2749,0,0,0,.29,.29,.52,false);obj(o,ring,gold,0,0,0,.35,.35,.35,false);let elevated=P.y-height(P.x,P.z)>.12;let v=(elevated?P.clone().addScaledVector(up,1.12).sub(o.position).normalize():u.clone()).applyAxisAngle(up,a).multiplyScalar(8+wave);glow(o,0xff233c,1.66);o.lookAt(o.position.clone().add(v));shots.push({o,v,elevated,from:e,ttl:7,lock:0})}e.cd=e.boss?1.45:2.7+rand()}}
+if(e.cd<=0){for(let a of e.boss?[-.25,0,.25]:[0]){let o=group();o.position.copy(e.drake?e.drake.tip():q.clone().add(V(0,1.2,0)));obj(o,gem,0xff2749,0,0,0,.29,.29,.52,false);obj(o,ring,gold,0,0,0,.35,.35,.35,false);let elevated=P.y-height(P.x,P.z)>.12;let v=(elevated?P.clone().addScaledVector(up,1.12).sub(o.position).normalize():u.clone()).applyAxisAngle(up,a).multiplyScalar(8+wave);glow(o,0xff233c,1.66);o.lookAt(o.position.clone().add(v));shots.push({o,v,elevated,from:e,ttl:7,lock:0})}if(e.drake&&master&&!mute)DragonSound(audio,buses.effects,'spit',.7);e.cd=e.boss?1.45:2.7+rand()}}
+for(let e of enemies)if(e.drake){let far=dist(e.o.position,P)>4&&!practice?3.7:0,k=e.cd<.42?.42-e.cd:e.cd>1&&e.cd<1.45?.42+1.45-e.cd:0;e.drake.pose(time,{hp:e.hp,rage:e.hp<e.max*.35,dx:far,dz:0,act:k?{k:'balls',t:k,n:1}:{k:'walk',t:0}})}
 for(let s of [...shots]){let q=s.o.position;if(freeze>0&&!s.friendly)continue;if(s.cast){stepMissile(s,d);continue}q.addScaledVector(s.v,d);if(!s.elevated)q.y=height(q.x,q.z)+1.19;s.lock-=d;transit(q,s);if((s.ttl-=d)<0||Math.hypot(q.x,q.z)>35){remove(shots,s);continue}
 if(s.friendly){let e=enemies.find(e=>dist(q,e.o.position)<1.5);if(e){hit(e,68,context(9),q);remove(shots,s)}continue}
 if(fate>0&&dist(q,P)<3.4){line(P.clone().add(up),q,0xff93da,.06);pulse(q.clone(),0xff87dc,1.4);remove(shots,s);continue}
@@ -1058,7 +1059,7 @@ if(!enemies.length){if(wave>=5&&!practice)return finish(true);delay+=d;if(delay>
 
 let party=0
 // clearing the shrine: three seconds of victory dance before the menu
-function finish(win){if(!win)return ending(win);cancelHold();mode='dance';party=3;held=false;keys={};action=null;charge=0;flight=false;P.y=height(P.x,P.z);velocity.set(0,0,0);document.exitPointerLock?.();$('hud').hidden=true;$('hurt').style.opacity=0;if(master&&!mute)VictoryBeat(audio,buses.music)}
+function finish(win){if(!win)return ending(win);cancelHold();mode='dance';party=3;for(let k of [...shots])remove(shots,k);held=false;keys={};action=null;charge=0;flight=false;P.y=height(P.x,P.z);velocity.set(0,0,0);document.exitPointerLock?.();$('hud').hidden=true;$('hurt').style.opacity=0;if(master&&!mute)VictoryBeat(audio,buses.music)}
 function ending(win){cancelHold();mode='end';document.exitPointerLock?.();$('menu').hidden=false;$('hud').hidden=true;$('hurt').style.opacity=0;$('desc').textContent=(win?'Shrine defended!':'You fell on wave '+wave+'.')+'　'+kills+' foes defeated.';$('start').textContent='Try again';held=false;keys={};$('practice').textContent='Practice grounds'}
 function play(){mixer.hidden=true;mixer.open=false;clock.getDelta();mode='play';$('menu').hidden=$('book').hidden=true;$('hud').hidden=false;music();try{renderer.domElement.requestPointerLock()?.catch(()=>say('Move mouse to aim'))}catch{}}
 function pause(){if(mode!='play')return;cancelHold();mixer.hidden=false;mode='paused';held=false;keys={};document.exitPointerLock?.();$('menu').hidden=false;$('hud').hidden=true;$('desc').textContent='Paused　·　R to restart during play';$('start').textContent='Resume';$('practice').textContent=practice?'Enter arena':'Practice grounds'}

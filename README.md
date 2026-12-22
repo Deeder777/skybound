@@ -16,7 +16,7 @@ Game controllers: plug in or pair an Xbox or PlayStation controller and press a 
 
 Languages: English, Russian and Uzbek (picker in the top-right of the main menu, in Settings, and beside Sound in Classic Survival). Every knight has its own shot sound.
 
-Survival Mode: pick any of the twenty knights (or a random one each wave) and hold out against endless waves of AI knights, with a boss every fifth wave. It uses the same rules as every other mode, so new knights appear there automatically. Classic Survival, the original valley-and-monsters game (five waves plus Practice grounds), is available from the Survival screen and from Skybound.html. It has all twenty knights: 1-0 picks a school, Z flips between knights 1-10 and 11-20, Tab opens the spellbook. It reads names, colours, damage, cooldowns and cast times from shared/rules.js, so it stays in step with the rest of the game.
+Survival Mode: pick any of the twenty knights (or a random one each wave) and hold out against endless waves of AI knights, with a boss every fifth wave (the dragon Vharzul on waves 5, 15, 25…). It uses the same rules as every other mode, so new knights appear there automatically. Classic Survival, the original valley-and-monsters game (five waves plus Practice grounds), is available from the Survival screen and from Skybound.html. It has all twenty knights: 1-0 picks a school, Z flips between knights 1-10 and 11-20, Tab opens the spellbook. It reads names, colours, damage, cooldowns and cast times from shared/rules.js, so it stays in step with the rest of the game.
 
 ## Controls
 

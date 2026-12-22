@@ -75,3 +75,21 @@ for(let [at,f,l] of [[0,55,.5],[1.5,55,.15],[2,65.41,.5],[3.5,65.41,.15],[4,73.4
 for(let [at,f] of [[0,880],[.5,880],[1,1046.5],[1.75,783.99],[2.5,1318.5],[3,1174.7],[3.5,1046.5],[4,880],[4.5,1046.5],[5,1318.5],[5.5,1568],[6,1760],[6.5,1568],[7,1318.5],[7.5,1174.7],[8,880]]){tone('square',f/2,at,.13,.13);tone('triangle',f*.7405,at,.09,.12);tone('triangle',f,at,.2,.16)}
 for(let at of [0,2,4,6,7,8])for(let f of [220,261.63,329.63])tone('sawtooth',f,at,at==8?.5:.16,.1,{cut:3200})
 setTimeout(()=>end.disconnect(),4200)}
+
+// The dragon's voice: layered saw growls and filtered noise, all synthesised. k is the sound, loud its level by distance.
+function DragonSound(audio,out,k,loud=1){
+let t0=audio.currentTime+.01,bus=audio.createGain(),comp=audio.createWaveShaper(),c=new Float32Array(513);for(let j=0;j<513;j++)c[j]=Math.tanh((j/256-1)*2.4);comp.curve=c;bus.connect(comp);let g=audio.createGain();g.gain.value=loud*.62;comp.connect(g).connect(out)
+let len={roar:1.7,growl:.6,inhale:.65,fire:2.4,spit:.45,flap:.4,swing:.5,slam:1}[k]||.5
+let env=(v,a,b)=>{let e=audio.createGain();e.gain.setValueAtTime(.0001,t0);e.gain.exponentialRampToValueAtTime(v,t0+a);e.gain.setValueAtTime(v,t0+a+b);e.gain.exponentialRampToValueAtTime(.0001,t0+len);e.connect(bus);return e}
+let noise=(f0,f1,q,v,a,b,type='bandpass')=>{let n=audio.createBuffer(1,Math.ceil(audio.sampleRate*len),audio.sampleRate),x=n.getChannelData(0);for(let j=0;j<x.length;j++)x[j]=Math.random()*2-1;let s=audio.createBufferSource(),f=audio.createBiquadFilter();s.buffer=n;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+len);s.connect(f).connect(env(v,a,b));s.start(t0)}
+let voice=(f0,f1,f2,v,a,b,rough)=>{for(let d of [1,1.013,.502]){let o=audio.createOscillator(),l=audio.createOscillator(),m=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f0*d,t0);o.frequency.exponentialRampToValueAtTime(f1*d,t0+len*.25);o.frequency.exponentialRampToValueAtTime(f2*d,t0+len);l.frequency.value=rough*d;m.gain.value=f1*.2;l.connect(m).connect(o.frequency);f.type='lowpass';f.frequency.setValueAtTime(500,t0);f.frequency.exponentialRampToValueAtTime(1900,t0+len*.3);f.frequency.exponentialRampToValueAtTime(320,t0+len);o.connect(f).connect(env(v,a,b));o.start(t0);l.start(t0);o.stop(t0+len+.05);l.stop(t0+len+.05)}}
+let thud=(f,v)=>{let o=audio.createOscillator();o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(26,t0+len*.7);o.connect(env(v,.005,.05));o.start(t0);o.stop(t0+len)}
+if(k=='roar'){voice(95,178,58,.34,.12,.75,31);noise(700,260,.8,.55,.15,.7)}
+else if(k=='growl'){voice(62,74,48,.3,.08,.2,23)}
+else if(k=='inhale')noise(300,1500,1.4,.5,.45,.05)
+else if(k=='fire'){noise(420,300,.5,1,.12,1.6);noise(110,80,.7,1.1,.1,1.7,'lowpass')}
+else if(k=='spit'){noise(1300,220,.8,.9,.02,.05);thud(150,.6)}
+else if(k=='flap')noise(240,90,.7,1,.1,.04,'lowpass')
+else if(k=='swing')noise(260,900,1,.8,.18,.03)
+else if(k=='slam'){thud(120,1.2);noise(500,70,.6,1.1,.01,.12,'lowpass')}
+setTimeout(()=>g.disconnect(),(len+.4)*1000)}

@@ -68,9 +68,9 @@ const W={
 'Novice':['Новичок','Yangi'],'Adept':['Адепт','Mohir'],'Elite':['Элита','Elita'],'Master':['Мастер','Ustoz'],
 'Start duel':['Начать дуэль','Duelni boshlash'],'Start':['Начать','Boshlash'],
 'Endless waves':['Бесконечные волны','Cheksiz to‘lqinlar'],'Survival':['Выживание','Omon qolish'],
-'Waves of AI knights grow stronger, with a boss every fifth wave. Clearing a wave heals you 300.':[
-'Волны рыцарей ИИ становятся сильнее, каждая пятая — с боссом. За пройденную волну вы восстанавливаете 300 HP.',
-'SI ritsarlari to‘lqinlari kuchayib boradi, har beshinchisida boss bor. To‘lqinni yengsangiz, 300 HP tiklanadi.'],
+'Waves of AI knights grow stronger, with a boss every fifth wave: first the dragon Vharzul. Clearing a wave heals you 300.':[
+'Волны рыцарей ИИ становятся сильнее, каждая пятая — с боссом. Первый босс — дракон Вхарзул. За пройденную волну вы восстанавливаете 300 HP.',
+'SI ritsarlari to‘lqinlari kuchayib boradi, har beshinchisida boss bor. Birinchisi — ajdaho Vharzul. To‘lqinni yengsangiz, 300 HP tiklanadi.'],
 'Classic Survival':['Классическое выживание','Klassik omon qolish'],
 'Private room':['Приватная комната','Shaxsiy xona'],'Join duel':['Присоединиться','Duelga qo‘shilish'],'Room code':['Код комнаты','Xona kodi'],'Join':['Войти','Kirish'],
 'Starts when everyone in the room is Ready':['Начнётся, когда все в комнате будут готовы','Xonadagi hamma tayyor bo‘lganda boshlanadi'],
@@ -82,6 +82,7 @@ const W={
 'Taken':['Занят','Band'],'AI':['ИИ','SI'],'Room':['Комната','Xona'],
 // ---- matches
 'FIGHT':['БОЙ!','JANG!'],'VS':['VS','VS'],'Draw':['Ничья','Durang'],'Sudden death':['Внезапная смерть','To‘satdan o‘lim'],'Round':['Раунд','Raund'],
+'Fight the Dragon':['Бой с драконом','Ajdaho bilan jang'],'The Dragon':['Дракон','Ajdaho'],'Dragon':['Дракон','Ajdaho'],'Vharzul':['Вхарзул','Vharzul'],
 'Wave':['Волна','To‘lqin'],'Boss wave':['Волна босса','Boss to‘lqini'],'defeated':['побеждено','yengildi'],'left':['осталось','qoldi'],
 'enemies':['врагов','dushman'],'enemy':['враг','dushman'],'Awakened':['Пробуждён','Uyg‘ongan'],'Lance':['Копьё','Nayza'],
 'breaking free':['вырывается','qutulmoqda'],'Offline':['Офлайн','Oflayn'],'Online':['Онлайн','Onlayn'],
@@ -218,6 +219,7 @@ const P=[
 [/^You fell on wave (\d+)\.$/,['Вы пали на волне $1.','Siz $1-to‘lqinda yiqildingiz.']],
 [/^Wave (\d+) \/ 5$/,['Волна $1 / 5','To‘lqin $1 / 5']],
 [/^Shadow (.+)$/,['Тень $1','Soya $1']],
+[/^Dragon Vharzul$/,['Дракон Вхарзул','Ajdaho Vharzul']],
 [/^Boss (.+)$/,['Босс $1','Boss $1']],
 [/^The (.+)$/,['T:$1','T:$1']],
 ]

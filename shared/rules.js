@@ -29,9 +29,10 @@ if(i==6)r.moves[0]='Arc Bolt'
 return [[[66,20,35,48,24,25,39,34,20,23,46,32,13,50,18,36,13,30,44,32][i],[5.8,19,52,52,14,3.6,52,18,30,35,22,8,30,30,32,24,20,30,30,30][i],0,[.51,.4,.14,.79,.7,.305,.34,.5,.34,.53,.62,.46,.5,.68,.45,.55,.5,.48,.62,.5][i]],
 [[52,0,0,55,52,58,0,55,73,0,14,40,40,65,0,12,35,0,20,70][i],35,22,[12,11,14,8,14,9,14,8,15,15,12,11,12,12,13,12,12,14,13,11][i]],[0,0,0,9],i==4?[0,0,22,9]:null,[0,0,0,0]]})
 const slots=i=>i===4?[0,1,3,2,4]:[0,1,4]
+const DRAGON={hp:2300,wave:180}
 // Escaping a hold: clicks needed, and the longest a hold can last without one
 const ESCAPE={clicks:8,hold:3,immune:2.5}
-const maps=['The Sky Temple','Emerald Valley','The Obsidian Crater','Crystal Sanctuary'],dt=1/60,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=(a,r=0,t=a.yaw||0)=>({x:a.x+Math.sin(t)*r,z:a.z+Math.cos(t)*r}),angle=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z)
+const maps=['The Sky Temple','Emerald Valley','The Obsidian Crater','Crystal Sanctuary'],dt=1/60,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),at=(a,r=0,t=a.yaw||0)=>({x:a.x+Math.sin(t)*r,z:a.z+Math.cos(t)*r}),angle=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),gap=(o,q)=>dist(o,q)-(q.big||0)
 function bound(a,r=19.4){let l=Math.hypot(a.x,a.z);if(l>r){a.x*=r/l;a.z*=r/l}return a}
 // Movement is shared with the client so prediction follows exactly the same path.
 function stride(p,u){
@@ -55,6 +56,7 @@ let N=names.length
 pick=[].concat(pick);while(pick.length<N)pick.push(-1);pick=pick.slice(0,N)
 let teams=opt.teams||names.map((_,i)=>i),ai=opt.ai||names.map((_,i)=>i&&bot?bot:0)
 let s={names,bot,pick,teams,ai,survival:opt.survival?1:0,wave:0,kills:0,round:0,score:Array(Math.max(...teams)+1).fill(0),stats:names.map(()=>({damage:0,hits:0,ults:0,played:[]})),elapsed:0,seq:0,uid:0},inputs=names.map(()=>({})),hist=names.map(()=>[]),events=[],clock=names.map(()=>0)
+if(opt.from>1)s.round=s.first=Math.floor(opt.from)-1 // Survival can open at a later wave, such as the dragon's
 const foes=p=>s.p.filter(q=>q.team!=p.team),R=roster.length
 // the enemy a knight is facing: nearest the crosshair, living ones first. With one rival this is always that rival
 function foe(p){let best,low=1e9;for(let q of foes(p)){let v=(q.hp?0:100)+Math.acos(Math.max(-1,Math.min(1,Math.cos((p.yaw||0)-angle(p,q)))))+dist(p,q)*.01;if(v<low){low=v;best=q}}return best}
@@ -72,17 +74,17 @@ hist=names.map(()=>[]);inputs=names.map(()=>({}));phase('reveal',5)
 }
 // Survival: each wave brings more and stronger AI knights, a boss every fifth wave. The survivor is healed between waves.
 function wave(){
-let w=++s.round,boss=w%5==0,count=boss?1+Math.floor(w/10):Math.min(1+Math.ceil(w/2),6),me=s.p?.[0]
+let w=++s.round,drake=w%10==5,boss=w%5==0,count=drake?(w>10?3:1):boss?1+Math.floor(w/10):Math.min(1+Math.ceil(w/2),6),me=s.p?.[0]
 if(me)s.kills+=s.p.filter(p=>p.team==1).length
-if(w==1)s.random=pick[0]<0
+if(!me)s.random=pick[0]<0
 let mine=!s.random&&pick[0]>=0?pick[0]:!s.random&&me?me.i:Math.floor(Math.random()*R),pool=[...Array(R).keys()].filter(c=>c!=mine).sort(()=>Math.random()-.5).slice(0,count)
-s.wave=w;N=1+count;names=s.names=[names[0],...pool.map(i=>(boss?'Boss ':'Shadow ')+roster[i].name)];teams=s.teams=names.map((_,k)=>k?1:0)
-ai=s.ai=names.map((_,k)=>k?Math.min(4,1+Math.floor((w-1)/3)):0);pick=s.pick=[s.random?-1:mine,...pool];s.score=[0,0];s.stats=[s.stats[0]||{damage:0,hits:0,ults:0,played:[]},...pool.map(()=>({damage:0,hits:0,ults:0,played:[]}))]
-if(!s.map&&s.map!==0)s.map=Math.floor(Math.random()*4);s.radius=20;s.shots=[];s.zones=[];if(!s.blocks||w==1)s.blocks=[-1,1].flatMap(x=>[-1,1].map(z=>({x:x*9,z:z*7,hp:125,lift:0})))
+s.wave=w;N=1+count;names=s.names=[names[0],...pool.map((i,k)=>drake&&!k?'Dragon Vharzul':(boss&&!drake?'Boss ':'Shadow ')+roster[i].name)];teams=s.teams=names.map((_,k)=>k?1:0)
+ai=s.ai=names.map((_,k)=>k?drake&&k==1?0:Math.min(4,1+Math.floor((w-1)/3)):0);pick=s.pick=[s.random?-1:mine,...pool];s.score=[0,0];s.stats=[s.stats[0]||{damage:0,hits:0,ults:0,played:[]},...pool.map(()=>({damage:0,hits:0,ults:0,played:[]}))]
+if(!s.map&&s.map!==0||drake)s.map=drake?2:Math.floor(Math.random()*4);s.radius=20;s.shots=[];s.zones=[];if(!s.blocks||!me)s.blocks=[-1,1].flatMap(x=>[-1,1].map(z=>({x:x*9,z:z*7,hp:125,lift:0})))
 let fresh=(i,id,o)=>({id,i,team:id?1:0,y:0,mp:100,u:0,cd:[0,0,0,0,0,0],buff:{},gates:[],shield:0,vy:0,n:0,charge:0,survival:true,dx:0,dz:0,kx:0,kz:0,held:0,grip:0,clicks:0,by:'',...o})
 let hp=boss?1200+150*w:260+45*w
-s.p=[fresh(mine,0,{x:0,z:0,yaw:0,hp:me?Math.min(1000,me.hp+300):1000,max:1000,u:me?me.u:0}),...pool.map((i,k)=>{let a=k/count*2*Math.PI;return fresh(i,k+1,{x:Math.sin(a)*14,z:Math.cos(a)*14,yaw:a+Math.PI,hp,max:hp,boss:boss?1:0})})]
-s.stats[0].played.push(mine);hist=names.map(()=>[]);inputs=names.map(()=>({}));clock=names.map(()=>0);phase('reveal',w==1?3:2.5)}
+s.p=[fresh(mine,0,{x:0,z:0,yaw:0,hp:me?Math.min(1000,me.hp+300):1000,max:1000,u:me?me.u:0}),...pool.map((i,k)=>{let a=k/count*2*Math.PI;return fresh(i,k+1,{x:Math.sin(a)*14,z:Math.cos(a)*14,yaw:a+Math.PI,hp,max:hp,boss:boss?1:0,...drake?k?{hp:260+45*w,max:260+45*w,boss:0}:{x:0,z:12,yaw:Math.PI,i:5,boss:1,dragon:1,big:2,hp:DRAGON.hp+DRAGON.wave*w,max:DRAGON.hp+DRAGON.wave*w,act:{k:'roar',t:0},last:'',flown:0}:{}})})]
+s.stats[0].played.push(mine);hist=names.map(()=>[]);inputs=names.map(()=>({}));clock=names.map(()=>0);phase('reveal',drake?4:!me?3:2.5)}
 // 1v1 as before; two teams face each other in lines; a free-for-all starts round a circle
 function spawn(id){
 if(N==2)return {x:0,z:id?9:-9,yaw:id?Math.PI:0}
@@ -108,7 +110,7 @@ if(raw>=10&&!b.iron){q.kx=Math.sin(t)*PUSH[by]*strong;q.kz=Math.cos(t)*PUSH[by]*
 if(!b.steady){b.stagger=STAGGER[by];b.steady=STAGGER[by]+.5}}
 if(!p.buff.awake)p.u=Math.min(100,p.u+n*.138+(raw>=10?3:.9))
 if(!b.awake)q.u=Math.min(100,q.u+n*.08)
-emit('hit',q,q,{from:p.id,i:by,n,absorb,w:strong,t,dead:q.hp?0:1});return true}
+emit('hit',q,q,{big:q.big,from:p.id,i:by,n,absorb,w:strong,t,dead:q.hp?0:1});return true}
 function transit(o){if(o.lock>0)return;if(o.gated&&s.p.some(p=>p.gates.some(g=>dist(o,g)<1.6)))return;o.gated=0;for(let p of s.p)if(p.gates.length==2)for(let j=0;j<2;j++)if(dist(o,p.gates[j])<1.45&&Math.abs(1.54-o.y)<1.8){let g=p.gates[1-j];o.x=g.x;o.z=g.z;o.lock=.65;if(o.buff)o.gated=1;emit('transit',p,o);return true}}
 function collide(p){bound(p);for(let b of s.blocks)if(b.hp&&dist(b,p)<1.55&&p.y<2.9)Object.assign(p,at(b,1.56,angle(b,p)))}
 function solid(o,r=.32){return s.blocks.find(b=>b.hp&&dist(b,o)<1.13+r&&o.y<2.8)}
@@ -138,9 +140,9 @@ if(p.grip>.999){letGo(p);delete p.buff.stun;delete p.buff.web;delete p.buff.stag
 function reflect(p,r,o=p){for(let e of s.shots)if(s.p[e.id].team!=p.team&&e.kind!='rift'&&dist(e,o)<r){let t=angle(e,s.p[e.id]);Object.assign(e,{t,id:p.id,i:9,n:68,vx:Math.sin(t)*31,vy:0,vz:Math.cos(t)*31,width:1.5,ttl:7,kind:'glass',seen:0});emit('reflect',p,e)}}
 function target(p,u){let o=bound(Number.isFinite(u.ax)&&Number.isFinite(u.az)?{x:u.ax,z:u.az}:at(p,u.range||15,p.yaw));if(Number.isFinite(u.ay))o.y=u.ay;return o}
 // Aim assist is chosen by the crosshair, then checked here so a client cannot lock a foe behind it.
-function locks(p,u){let q=foe(p),off=Math.acos(Math.max(-1,Math.min(1,Math.cos((p.yaw||0)-angle(p,q)))));return u.sel==null?off<.1266:u.sel&&(off<.32+Math.atan2(1.7,dist(p,q))||dist(p,q)<4)}
+function locks(p,u){let q=foe(p),off=Math.acos(Math.max(-1,Math.min(1,Math.cos((p.yaw||0)-angle(p,q)))));return u.sel==null?off<.1266:u.sel&&(off<.32+Math.atan2(1.7,dist(p,q))||gap(p,q)<4)}
 function area(p,o,r,n,{power=.54,t=p.yaw,by=p.i,show=true}={}){
-for(let q of foes(p))if(dist(o,q)<r)hit(p,q,n,o,by)
+for(let q of foes(p))if(gap(o,q)<r)hit(p,q,n,o,by)
 if(show)emit('burst',p,o,{n:r,i:by,w:power,t,g:n>20?1:0});if(n>20)smash(p,o,power,t)}
 // Advance in short steps and stop at scenery or the arena edge.
 function sweep(o,t,l,r=.32){let y=o.y||0;for(let x=0;x<l;x+=.22){let n=at(o,Math.min(.22,l-x),t);n.y=y;bound(n);if(y<2.9&&s.blocks.some(b=>b.hp&&dist(b,n)<1.13+r))return s.blocks.find(b=>b.hp&&dist(b,n)<1.13+r);o.x=n.x;o.z=n.z}}
@@ -181,14 +183,14 @@ case 3:for(let j=0;j<8;j++)rift(p.yaw+j*Math.PI/4);break
 case 4:
 if(k===3){let h=hist[p.id][0];if(h){letGo(p);p.hp=h.hp;p.x=h.x;p.z=h.z;p.y=h.y;p.vy=0;p.kx=p.kz=0;b.veil=1;hist[p.id]=[];collide(p)}}
 else if(shatter){for(let o of stopped){delete o.buff.stun;if(dist(o,aim)<5)hit(p,o,52,aim)}dispel(p,5,aim)}
-else if(q.buff.free)emit('resist',q);else{q.buff.stun=3.2;q.stunBy=p.id}
+else if(q.buff.free)emit('resist',q);else{q.buff.stun=q.big?1.6:3.2;q.stunBy=p.id}
 break
 case 5:p.leap={start:at(p),y:p.y,aim,left:.48};b.veil=.74;break
 case 6:b.volt=7;break
 case 7:{ // step through space and leave both ends of the journey linked
 let from={...at(p),yaw:p.yaw};letGo(p);Object.assign(p,{x:aim.x,z:aim.z,y:0,vy:0});collide(p);p.gates=dist(from,p)>3.2?[from,{...at(p),yaw:p.yaw}]:[];if(p.gates.length)b.gate=5;p.gated=1;for(let o of foes(p))o.gated=1;area(p,p,6,55,{power});b.veil=.45;break}
 case 8:b.fate=8 // the weave guards Silka while its loose ends seize the rival
-if(locked&&q.hp){if(q.buff.free)emit('resist',q);else if(!q.buff.veil&&!q.buff.dash){hit(p,q,12);if(u.hold2)p.puppet={left:ESCAPE.hold,v:q.id};else fling(p,q)}}
+if(locked&&q.hp){if(q.buff.free)emit('resist',q);else if(q.big)hit(p,q,73);else if(!q.buff.veil&&!q.buff.dash){hit(p,q,12);if(u.hold2)p.puppet={left:ESCAPE.hold,v:q.id};else fling(p,q)}}
 break
 case 9:b.copies=8;break
 case 10:{let o=dist(p,aim)>24?bound(at(p,24,angle(p,aim))):aim;s.zones.push({u:++s.uid,x:o.x,z:o.z,size:4.5,delay:.25,kind:'well',count:7,gap:.5,n:14,id:p.id,i:10,w:.4});break} // a well that pins and crushes
@@ -212,7 +214,7 @@ switch(i){
 case 0:{
 sweep(p,t,1.65)
 // Judge the swing against where the rival stood on the attacker's screen as well.
-let near=o=>dist(p,o)<5.8&&dist(p,o)*Math.cos(t-angle(p,o))>-1
+let near=o=>gap(p,o)<5.8&&dist(p,o)*Math.cos(t-angle(p,o))>-1
 for(let q of foes(p)){let old=hist[q.id].at(-1-(u.lag||0))||q
 if(q.hp&&(near(q)||near(old))){let w=q.buff;if(w.armor||w.fate||w.copies){q.shield=0;delete w.armor;delete w.fate;delete w.copies;emit('dispel',p,{...at(q),y:q.y+1.2})}hit(p,q,66)}}
 sever(p,6);b.cut=.22;smash(p,at(p,3,t),.83,t);break}
@@ -229,7 +231,7 @@ case 9:{let from=b.copies?[p,...[-1,1].map(j=>({...at(p,j*3,p.yaw+Math.PI/2)}))]
 for(let o of from){reflect(p,9,o);if(locked)hit(p,q,23,o)}break}
 case 10:missile(46,28,{kind:'orb',width:1.75,ttl:1.3,more:{grav:1,r:.3}});break
 case 11:{ // an 8 m lash in a wide arc
-let near=o=>dist(p,o)<8&&Math.abs(Math.atan2(Math.sin(angle(p,o)-t),Math.cos(angle(p,o)-t)))<.75
+let near=o=>gap(p,o)<8&&Math.abs(Math.atan2(Math.sin(angle(p,o)-t),Math.cos(angle(p,o)-t)))<.75
 for(let q of foes(p)){let old=hist[q.id].at(-1-(u.lag||0))||q;if(q.hp&&(near(q)||near(old))&&hit(p,q,32,p))q.buff.slow=Math.max(q.buff.slow||0,.8)}break}
 case 12:for(let j of [-1,0,1])missile(13,46,{turn:j*.05,kind:'drop',width:1.05,ttl:.75});break
 case 13:missile(50,46,{kind:'lance',width:1.55,ttl:.7,more:{pierce:1}});break
@@ -238,20 +240,20 @@ case 15:s.shots.push({u:++s.uid,...at(p),ox:p.x,oz:p.z,l:0,id:p.id,i,c:p.casts,t
 case 16:for(let j of [-2,-1,0,1,2])missile(13,46,{turn:j*.065,kind:'shard',width:1.1,ttl:.6});break
 case 17:missile(30,44,{kind:'blood',width:1.15,ttl:.8,more:{leech:.35}});break
 case 18:missile(44,36,{kind:'bone',width:1.3,ttl:.9});break
-case 19:missile(32,36,{kind:'star',width:1.35,ttl:1.4,more:{home:q.hp&&dist(p,q)<34?q.id:null}});break
+case 19:missile(32,36,{kind:'star',width:1.35,ttl:1.4,more:{home:q.hp&&gap(p,q)<34?q.id:null}});break
 }}
 // R at 100%: the awakening plus each knight's signature mega skill
 function ultimate(p,u){
-let b=p.buff,aim=target(p,u),them=foes(p).filter(q=>q.hp),near=r=>them.filter(q=>dist(q,p)<r)
+let b=p.buff,aim=target(p,u),them=foes(p).filter(q=>q.hp),near=r=>them.filter(q=>gap(p,q)<r)
 switch(p.i){
 case 0:sever(p,14);area(p,p,8.5,150,{power:1});break                                   // Oblivion Cleave: everything around Deeder
 case 1:b.fly=6;p.vy=0;p.storm={x:aim.x,z:aim.z,left:3.5,min:3.5,big:1};p.bank=p.ticks=0;break // Hurricane Domain: a huge cyclone
 case 2:for(let j=-2;j<=2;j++){let t=p.yaw+j*.16;s.shots.push({u:++s.uid,...at(p),y:p.y+1.2,vx:Math.sin(t)*26,vy:0,vz:Math.cos(t)*26,id:p.id,i:2,t,width:2.2,kind:'water',n:55,w:1,ttl:1.6,r:.5})}break // Leviathan Wave
 case 3:p.casts=(p.casts||0)+1;for(let j=0;j<16;j++)s.shots.push({u:++s.uid,...at(p),ox:p.x,oz:p.z,l:0,id:p.id,i:3,c:p.casts,t:p.yaw+j*Math.PI/8,y:p.y,kind:'rift',n:70,delay:0});break // Endless Night
-case 4:for(let q of near(22)){if(q.buff.free){emit('resist',q);continue}hit(p,q,45);q.buff.stun=2.6;q.stunBy=p.id}break // Frozen Eternity, shatter it with right click
+case 4:for(let q of near(22)){if(q.buff.free){emit('resist',q);continue}hit(p,q,45);q.buff.stun=q.big?1.8:2.6;q.stunBy=p.id}break // Frozen Eternity, shatter it with right click
 case 5:for(let j=0;j<7;j++){let a=j*2.39,r=j?3.2:0,o=bound({x:aim.x+Math.sin(a)*r,z:aim.z+Math.cos(a)*r});s.zones.push({u:++s.uid,...o,sx:p.x,sz:p.z,size:3.6,delay:.4+j*.16,kind:'ember',count:1,n:27,id:p.id,i:5,w:.9})}
 s.zones.push({u:++s.uid,...bound({x:aim.x,z:aim.z}),size:6,delay:1.6,kind:'fire',count:5,gap:.378,n:16,id:p.id,i:5,w:.54});break // Volcanic Cataclysm
-case 6:{let list=them.filter(q=>dist(q,p)<30);for(let j=0;j<9;j++){let q=list[j%Math.max(1,list.length)],o=q?{x:q.x,z:q.z}:{x:aim.x,z:aim.z};if(!q||j>=list.length){o.x+=(Math.random()-.5)*6;o.z+=(Math.random()-.5)*6}
+case 6:{let list=them.filter(q=>gap(p,q)<30);for(let j=0;j<9;j++){let q=list[j%Math.max(1,list.length)],o=q?{x:q.x,z:q.z}:{x:aim.x,z:aim.z};if(!q||j>=list.length){o.x+=(Math.random()-.5)*6;o.z+=(Math.random()-.5)*6}
 s.zones.push({u:++s.uid,...bound(o),size:2.6,delay:.3+j*.22,kind:'strike',count:1,n:38,id:p.id,i:6,w:.8})}break} // Thunderstorm Barrage
 case 7:s.zones.push({u:++s.uid,x:aim.x,z:aim.z,size:7,delay:.9,kind:'rend',count:1,n:140,id:p.id,i:7,w:1,yaw:p.yaw});p.collapse={x:aim.x,z:aim.z,left:.9};break // Dimensional Collapse
 case 8:for(let q of near(15)){if(q.buff.free){emit('resist',q);continue}hit(p,q,70);q.buff.web=2.5;emit('snare',p,q)}break // Web of Destiny
@@ -284,8 +286,8 @@ let o=p.storm
 o.left-=dt;o.min-=dt
 if(o.left<=0||!u.hold2&&o.min<=0||!foes(p).some(q=>q.hp)){emit('stormEnd',p,o);delete p.storm;for(let q of foes(p))if(N==2||q.windBy==p.id)q.held=0}
 else{let v=Math.min(1,dt*6);o.x+=(aim.x-o.x)*v;o.z+=(aim.z-o.z)*v
-let pulled=foes(p).filter(q=>dist(o,q)<(o.big?13:8)&&!q.buff.veil&&!q.buff.free&&q.hp)
-for(let q of pulled){let g=1-Math.exp(-dt*4);q.x+=(o.x+Math.sin(s.elapsed*6)*1.36-q.x)*g;q.z+=(o.z+Math.cos(s.elapsed*6)*1.36-q.z)*g;q.y=2.3+Math.sin(s.elapsed*6);q.vy=0;q.held=.1;q.windBy=p.id;bound(q)}
+let pulled=foes(p).filter(q=>gap(o,q)<(o.big?13:8)&&!q.buff.veil&&!q.buff.free&&q.hp)
+for(let q of pulled){if(q.big)continue;let g=1-Math.exp(-dt*4);q.x+=(o.x+Math.sin(s.elapsed*6)*1.36-q.x)*g;q.z+=(o.z+Math.cos(s.elapsed*6)*1.36-q.z)*g;q.y=2.3+Math.sin(s.elapsed*6);q.vy=0;q.held=.1;q.windBy=p.id;bound(q)}
 if(pulled.length){p.bank=(p.bank||0)+(o.big?48:34)*dt;p.ticks=(p.ticks||0)+1;if(p.ticks%15===0){let n=Math.floor(p.bank+1e-6);p.bank-=n;for(let q of pulled)hit(p,q,n,o)}}
 for(let h of s.blocks)if(h.hp&&dist(h,o)<4.8){h.lift=(h.lift||0)+dt;if(h.lift>1.15)crush(h,p)}}}
 if(p.puppet){let q=s.p[p.puppet.v]
@@ -293,12 +295,12 @@ if(!q.hp)delete p.puppet
 else if(u.hold2&&(p.puppet.left-=dt)>0){let v=Math.min(1,dt*8);q.x+=(aim.x-q.x)*v;q.z+=(aim.z-q.z)*v;q.y=1.5;q.vy=0;q.held=.1;bound(q)}
 else fling(p,q)}
 if(p.ult&&(p.ult-=dt)<=0){delete p.ult;ultimate(p,u)}
-if(b.cage){p.cageT=(p.cageT||0)+dt;if(p.cageT>=.5){p.cageT-=.5;for(let q of foes(p))if(q.hp&&dist(p,q)<2.6)hit(p,q,20,p)}}
+if(b.cage){p.cageT=(p.cageT||0)+dt;if(p.cageT>=.5){p.cageT-=.5;for(let q of foes(p))if(q.hp&&gap(p,q)<2.6)hit(p,q,20,p)}}
 if(p.mshell&&(!p.shield||!b.shell)){delete p.mshell;delete b.shell;delete b.armor;p.shield=0;area(p,p,4.2,40,{power:.6})}
-if(p.rush){let r=p.rush;r.left-=dt;sweep(p,r.t,30*dt,.32);for(let q of foes(p))if(q.hp&&!r.hit.includes(q.id)&&dist(p,q)<1.9&&Math.abs(q.y-p.y)<2.4){r.hit.push(q.id);hit(p,q,65)}if(r.left<=0)delete p.rush}
-if(p.hole){let h=p.hole;h.left-=dt;for(let q of foes(p))if(q.hp&&!q.buff.free&&!q.buff.veil&&dist(q,h)<13){let g=1-Math.exp(-dt*2.2);q.x+=(h.x-q.x)*g;q.z+=(h.z-q.z)*g;q.buff.ground=.2;if(h.sand)q.buff.slow=.3;bound(q)}
+if(p.rush){let r=p.rush;r.left-=dt;sweep(p,r.t,30*dt,.32);for(let q of foes(p))if(q.hp&&!r.hit.includes(q.id)&&gap(p,q)<1.9&&Math.abs(q.y-p.y)<2.4){r.hit.push(q.id);hit(p,q,65)}if(r.left<=0)delete p.rush}
+if(p.hole){let h=p.hole;h.left-=dt;for(let q of foes(p))if(q.hp&&!q.big&&!q.buff.free&&!q.buff.veil&&gap(h,q)<13){let g=1-Math.exp(-dt*2.2);q.x+=(h.x-q.x)*g;q.z+=(h.z-q.z)*g;q.buff.ground=.2;if(h.sand)q.buff.slow=.3;bound(q)}
 if(h.left<=0){delete p.hole;area(p,h,5.5,h.sand?140:150,{power:1,show:false});emit('burst',p,h,{n:6,i:p.i,w:1,t:p.yaw,kind:h.sand?'tomb':'hole',g:1})}}
-if(p.collapse){let c=p.collapse;if((c.left-=dt)<=0)delete p.collapse;else for(let q of foes(p))if(q.hp&&!q.buff.free&&!q.buff.veil&&dist(q,c)<11&&dist(q,c)>.8){let g=1-Math.exp(-dt*3);q.x+=(c.x-q.x)*g;q.z+=(c.z-q.z)*g;bound(q)}}
+if(p.collapse){let c=p.collapse;if((c.left-=dt)<=0)delete p.collapse;else for(let q of foes(p))if(q.hp&&!q.big&&!q.buff.free&&!q.buff.veil&&gap(c,q)<11&&dist(q,c)>.8){let g=1-Math.exp(-dt*3);q.x+=(c.x-q.x)*g;q.z+=(c.z-q.z)*g;bound(q)}}
 if(b.null)dispel(p,6)
 if(b.cut)dispel(p,6,p,true)
 if(b.copies)for(let j of [-1,1])reflect(p,3,at(p,j*3,p.yaw+Math.PI/2))
@@ -308,6 +310,50 @@ p.wind=1-ease(age/.123);p.out=ease(age/.078)*(1-ease((age-impact-.04)/(p.anim===
 else if(!p.pending){p.wind=0;p.out=0}
 if(p.puppet||p.storm)p.out=.85+.11*Math.sin(s.elapsed*7)
 }
+// Vharzul, the dragon of every tenth wave plus five. It walks, bites, sweeps its tail, breathes fire and spits fireballs; below 70% health it
+// also takes off, rains fire and dives. Every attack has a wind-up to read. act.k is the action, act.t its age.
+function dragon(p){
+if(p.poison){let v=p.poison;v.left-=dt;v.t+=dt;if(v.t>=.5){v.t-=.5;hit(s.p[v.id],p,Math.round(v.dps*.5),p,14)}if(v.left<=0||!p.hp)delete p.poison}
+let b=p.buff,q=s.p[0],a=p.act,d=dist(p,q),t=angle(p,q),err=Math.atan2(Math.sin(t-p.yaw),Math.cos(t-p.yaw)),was=a.t
+p.kx=p.kz=p.dx=p.dz=0;p.held=0;p.u=0;p.mp=100;if(!b.armor)p.shield=0
+p.rage=p.hp<p.max*.35?1:0;p.look=Math.max(-1,Math.min(1,err))
+if(!p.hp||b.stun)return
+a.t+=dt*(p.rage?1.22:1)*(b.slow?.75:1)
+let at_=x=>was<x&&a.t>=x,go=(k,o)=>{p.last=a.k;p.act={k,t:0,...o}},turn=r=>{p.yaw+=Math.max(-r*dt,Math.min(r*dt,err))}
+let move=(v,dir=p.yaw)=>{p.dx=Math.sin(dir)*v;p.dz=Math.cos(dir)*v;p.x+=p.dx*dt;p.z+=p.dz*dt;let r=Math.hypot(p.x,p.z);if(r>16){p.x*=16/r;p.z*=16/r}}
+let front=(r,arc)=>gap(p,q)<r&&Math.abs(err)<arc,strike=(n,from=p)=>q.hp&&hit(p,q,n,from)
+if(!p.y||a.k=='dive')for(let k of s.blocks)if(k.hp&&dist(k,p)<2.9)crush(k,p,angle(p,k))
+if(b.ground&&p.y>3&&a.k=='fly')go('fall')                        // gravity magic brings it down
+switch(a.k){
+case 'roar':turn(1.5);if(at_(.35))emit('beast',p,p,{k:'roar'});if(a.t>1.9)go('walk');break
+case 'walk':{turn(p.rage?2.7:2.1);if(d>5.2&&Math.abs(err)<1.1)move(Math.min(1,a.t*2)*(p.rage?6.2:4.6))
+let wait=p.rage?.45:.75
+if(a.t>wait&&(d<5.4||a.t>wait+.9)){
+let air=p.hp<p.max*.7&&s.elapsed-p.flown>(p.rage?15:21),list=Math.abs(err)>1.7&&d<8?['tail']:d<5.6?['bite','bite','tail','breath']:d<13?['breath','balls','breath']:['balls','balls','breath']
+if(air)go('rise');else if(Math.abs(err)<.8||list[0]=='tail'){let l=list.filter(k=>k!=p.last2);l=l.length?l:list;let k=l[Math.floor(Math.random()*l.length)];p.last2=k;go(k,k=='balls'?{n:p.rage?5:3}:{})}}break}
+case 'bite':if(a.t<.45)turn(2.2);if(at_(.1))emit('beast',p,p,{k:'growl'});if(a.t>.45&&a.t<.6)move(9);if(at_(.55)&&front(4.4,.8)&&q.y<4)strike(82);if(a.t>1.15)go('walk');break
+case 'tail':if(at_(.05))emit('beast',p,p,{k:'growl'});if(at_(.8)){emit('beast',p,p,{k:'swing'});if(gap(p,q)<5.2&&q.y<1.2)strike(66)}if(a.t>1.45)go('walk');break // jump over it
+case 'breath':{if(a.t<.75)turn(2.4);else if(a.t<3)turn(p.rage?.95:.72);if(at_(.1))emit('beast',p,p,{k:'inhale'});if(at_(.78))emit('beast',p,p,{k:'fire'})
+if(a.t>.85&&a.t<3.05){p.scorch=(p.scorch||0)+dt;if(p.scorch>.12){p.scorch=0;if(d<15.5&&Math.abs(err)<.2+1.2/Math.max(2,d)&&q.y<4.5&&!s.blocks.some(k=>k.hp&&dist(p,k)<d&&dist(p,k)>2&&Math.abs(Math.atan2(Math.sin(angle(p,k)-t),Math.cos(angle(p,k)-t)))<.9/dist(p,k)))strike(9)}
+for(let x of [1.4,2.1,2.8])if(at_(x)){let o=bound(at(p,Math.min(12,Math.max(5,d))));s.zones.push({u:++s.uid,x:o.x,z:o.z,size:2.4,delay:.2,kind:'fire',count:5,gap:.5,n:11,id:p.id,i:5,w:.3})}}
+if(a.t>3.4)go('walk');break}
+case 'balls':turn(2.4);for(let j=0;j<a.n;j++)if(at_(.42+j*.35)){let o=at(p,4.6),y=3.4,lead=dist(o,q)/25,x=q.x+q.dx*lead*.55-o.x,z=q.z+q.dz*lead*.55-o.z,h=q.y+1.2-y,l=Math.hypot(x,h,z)||1;emit('beast',p,o,{k:'spit'})
+for(let m of p.rage&&j==a.n-1?[-.28,0,.28]:[0]){let c=Math.cos(m),e=Math.sin(m),X=x*c+z*e,Z=z*c-x*e;s.shots.push({u:++s.uid,x:o.x,z:o.z,y,vx:X/l*25,vy:h/l*25,vz:Z/l*25,id:p.id,i:5,t:Math.atan2(X,Z),width:1.45,kind:'fireball',n:46,w:.7,ttl:2.6,r:.5,chain:0})}}
+if(a.t>a.n*.35+.75)go('walk');break
+case 'rise':turn(1.5);if(at_(.15))emit('beast',p,p,{k:'flap'});if(a.t>.4)p.y=Math.min(6.5,p.y+8*dt);if(a.t>1.3)go('fly',{turn:Math.random()<.5?1:-1,rain:.4});break
+case 'fly':{let r=Math.hypot(p.x,p.z)||1,o=Math.atan2(p.x,p.z)+a.turn*.55,goal=angle(p,{x:Math.sin(o)*13,z:Math.cos(o)*13}),e=Math.atan2(Math.sin(goal-p.yaw),Math.cos(goal-p.yaw));p.yaw+=Math.max(-2.2*dt,Math.min(2.2*dt,e));move(9.5)
+if((a.rain-=dt)<=0){a.rain=p.rage?.55:.8;emit('beast',p,p,{k:'spit'});let c=bound({x:q.x+q.dx*.45+(Math.random()-.5)*2.5,z:q.z+q.dz*.45+(Math.random()-.5)*2.5});s.zones.push({u:++s.uid,x:c.x,z:c.z,sx:p.x,sz:p.z,size:3,delay:.95,kind:'meteor',count:1,n:44,id:p.id,i:5,w:.6})}
+if(Math.floor(a.t/.98)>Math.floor(was/.98))emit('beast',p,p,{k:'flap'})
+if(a.t>(p.rage?5:6.5))go('hover');break}
+case 'hover':turn(4);p.y=Math.min(7.5,p.y+2*dt);if(at_(.1))emit('beast',p,p,{k:'roar'})
+if(at_(.55)){let c=bound({x:q.x+q.dx*.3,z:q.z+q.dz*.3});a.to={x:c.x*.94,z:c.z*.94};s.zones.push({u:++s.uid,...a.to,size:6,delay:1.05/(p.rage?1.22:1),kind:'dive',count:1,n:0,id:p.id,i:5,w:0})}
+if(a.t>1.15)go('dive',{to:a.to,sx:p.x,sz:p.z,sy:p.y});break
+case 'dive':{let v=Math.min(1,a.t/.45);p.yaw=dist(a.to,p)>.5?angle(p,a.to):p.yaw;p.dx=(a.to.x-a.sx)*2;p.dz=(a.to.z-a.sz)*2;p.x=a.sx+(a.to.x-a.sx)*v;p.z=a.sz+(a.to.z-a.sz)*v;p.y=a.sy*(1-v*v)
+if(v>=1){p.y=0;p.dx=p.dz=0;p.flown=s.elapsed;go('land');emit('beast',p,p,{k:'slam'});emit('burst',p,p,{n:6,i:5,w:1,t:p.yaw,g:1});smash(p,p,1,p.yaw);if(dist(p,q)<6&&q.y<2)strike(95)}break}
+case 'fall':p.y=Math.max(0,p.y-15*dt);if(!p.y){p.flown=s.elapsed;go('rest',{long:1});emit('beast',p,p,{k:'slam'});emit('burst',p,p,{n:5,i:5,w:1,t:p.yaw,g:1})}break
+case 'land':if(a.t>.7)go('rest');break
+case 'rest':if(a.t>(a.long?2.6:1.7))go('walk');break                 // the opening to hit it hard
+}}
 // id is a team
 function end(id,final=false){s.winner=id;if(final)s.score[id]=3;else s.score[id]++;phase(s.score[id]>=3?'result':'win',3)}
 // AI levels 1-4 (Easy, Normal, Hard, Expert): [think delay s, aim error rad, share of time attacking, special chance, dodge chance, awakening chance, damage]
@@ -333,8 +379,9 @@ let id=p.id,u=inputs[id],b=p.buff,h=hist[id];h.push({...at(p),hp:p.hp,y:p.y});if
 for(let k in b)if((b[k]-=dt)<1e-7)delete b[k]
 if(!b.armor)p.shield=0;if(!b.gate&&p.gates.length===2){p.gates=[];emit('closed',p)}
 p.lock=Math.max(0,(p.lock||0)-dt);p.held=Math.max(0,p.held||0)
-p.mp=Math.min(100,p.mp+dt*8);p.cd=p.cd.map((v,k)=>Math.max(0,v-dt*(k===0&&b.fast?2:1)));p.yaw=u.yaw||0;p.ack=u.seq
+p.mp=Math.min(100,p.mp+dt*8);p.cd=p.cd.map((v,k)=>Math.max(0,v-dt*(k===0&&b.fast?2:1)));if(!p.dragon)p.yaw=u.yaw||0;p.ack=u.seq
 if(s.ai[id]&&p.by&&Math.random()<(1.5+s.ai[id]*1.6)*dt)p.clicks=Math.min(4,(p.clicks||0)+1) // the AI struggles too, faster on harder levels
+if(p.dragon){dragon(p);continue}
 struggle(p)
 if(p.poison){let v=p.poison;v.left-=dt;v.t+=dt;if(v.t>=.5){v.t-=.5;hit(s.p[v.id],p,Math.round(v.dps*.5),p,14)}if(v.left<=0||!p.hp)delete p.poison}
 if(b.ground){delete b.fly;if(p.y>0)p.vy=Math.min(p.vy||0,-16)}
@@ -348,7 +395,7 @@ s.shots=s.shots.filter(o=>{
 let p=s.p[o.id],them=foes(p)
 if(p.buff.stun)return true                          // stopped time also holds the rival's magic in the air
 if(o.kind=='rift'||o.kind=='dune'){                 // a crescent crossing 52 m in .57 s; sand waves are slower and shorter
-let vx=Math.sin(o.t),vz=Math.cos(o.t),r=o.l+(o.spd||52/.57)*dt,meet=(e,w)=>{let x=e.x-o.ox,z=e.z-o.oz,l=x*vx+z*vz;return l>=o.l&&l<=r+1&&Math.abs(x*vz-z*vx)<w}
+let vx=Math.sin(o.t),vz=Math.cos(o.t),r=o.l+(o.spd||52/.57)*dt,meet=(e,w)=>{let x=e.x-o.ox,z=e.z-o.oz,l=x*vx+z*vz;return l>=o.l&&l<=r+1&&Math.abs(x*vz-z*vx)<w+(e.big||0)}
 for(let q of them)if(q.cut!=o.id+':'+o.c&&meet(q,o.band||3)&&hit(p,q,o.n,{x:o.ox,z:o.oz}))q.cut=o.id+':'+o.c
 if(o.kind=='rift')for(let b of s.blocks)if(b.hp&&meet(b,4.1))crush(b,p,o.t)
 o.l=r;o.x=o.ox+vx*r;o.z=o.oz+vz*r;return r<(o.len||52)&&Math.hypot(o.x,o.z)<34}
@@ -367,10 +414,10 @@ else if(wall||o.y<=.04){emit('impact',p,o,{i:o.i,w:o.w||.54,kind:wall?'stone':'g
 if(wall){if((o.w||0)>=.78)crush(wall,p,o.t);else if((wall.hp-=o.n)<=0){wall.hp=1;crush(wall,p,o.t)}}
 else smash(p,o,o.w||0,o.t);return false}
 for(let q of them){if(N>2&&!q.hp)continue
-if(q.buff.fate&&dist(o,q)<3.4){emit('snare',q,o);return false}
-if(q.buff.null&&dist(o,q)<6){emit('dispel',q,o);return false}
+if(q.buff.fate&&gap(o,q)<3.4){emit('snare',q,o);return false}
+if(q.buff.null&&gap(o,q)<6){emit('dispel',q,o);return false}
 if(q.buff.copies&&[[0,0],[-3,1],[3,1]].some(([d,c])=>c&&dist(o,at(q,d,q.yaw+Math.PI/2))<3)){reflect(q,3.3,o);return true}
-if(dist(o,q)<o.width&&(o.kind=='glass'||Math.abs(o.y-q.y-1.35)<1.1)){
+if(gap(o,q)<o.width&&(o.kind=='glass'||Math.abs(o.y-q.y-1.35)<1.1||q.big&&o.y>q.y-.4&&o.y<q.y+4.4)){
 let t=o.t,leg=o.back?2:1;if(o.kind=='hand'){if(!((o.hits||[]).includes(q.id+':'+leg))){o.hits=[...(o.hits||[]),q.id+':'+leg];hit(p,q,o.n,{x:o.x-Math.sin(t)*2,z:o.z-Math.cos(t)*2},4)}continue step}
 if(o.pierce){if(!(o.hits||[]).includes(q.id)){o.hits=[...(o.hits||[]),q.id];hit(p,q,o.n,{x:o.x-Math.sin(t)*2,z:o.z-Math.cos(t)*2},o.i)}continue step}
 let landed=hit(p,q,o.n,{x:o.x-Math.sin(t)*2,z:o.z-Math.cos(t)*2},o.i)
@@ -382,15 +429,15 @@ return false}}}
 return true})
 s.zones=s.zones.filter(o=>{
 let p=s.p[o.id]
-if(o.kind=='well'||o.kind=='miasma'||o.kind=='quicksand')for(let q of foes(p))if(q.hp&&dist(o,q)<o.size&&o.delay<.25+1e-6){if(o.kind=='quicksand'){q.buff.slow=.2;q.buff.ground=.2;if(!q.buff.free&&dist(o,q)>.6){let g=1-Math.exp(-dt*1.4);q.x+=(o.x-q.x)*g;q.z+=(o.z-q.z)*g}}else if(o.kind=='well'){q.buff.ground=.2;q.buff.slow=.2}else{q.buff.weak=.3;if(!q.poison||q.poison.dps<14)q.poison={left:1.5,dps:14,id:p.id,t:q.poison?.t||0};else q.poison.left=Math.max(q.poison.left,1.5)}}
+if(o.kind=='well'||o.kind=='miasma'||o.kind=='quicksand')for(let q of foes(p))if(q.hp&&gap(o,q)<o.size&&o.delay<.25+1e-6){if(o.kind=='quicksand'){q.buff.slow=.2;q.buff.ground=.2;if(!q.big&&!q.buff.free&&dist(o,q)>.6){let g=1-Math.exp(-dt*1.4);q.x+=(o.x-q.x)*g;q.z+=(o.z-q.z)*g}}else if(o.kind=='well'){q.buff.ground=.2;q.buff.slow=.2}else{q.buff.weak=.3;if(!q.poison||q.poison.dps<14)q.poison={left:1.5,dps:14,id:p.id,t:q.poison?.t||0};else q.poison.left=Math.max(q.poison.left,1.5)}}
 if((o.delay-=dt)>0)return true
 if(o.kind=='strike')emit('arc',p,o,{sx:o.x,sy:16,sz:o.z})
-for(let q of foes(p))if(dist(o,q)<o.size&&(!o.tag||q.cut!=o.tag)&&hit(p,q,o.n,o,o.i)){if(o.tag)q.cut=o.tag;if(o.root&&!q.buff.free){q.buff.web=Math.max(q.buff.web||0,o.root);emit('snare',p,q)}}
+for(let q of foes(p))if(gap(o,q)<o.size&&(!o.tag||q.cut!=o.tag)&&hit(p,q,o.n,o,o.i)){if(o.tag)q.cut=o.tag;if(o.root&&!q.buff.free){q.buff.web=Math.max(q.buff.web||0,o.root);emit('snare',p,q)}}
 emit('burst',p,o,{n:o.size,i:o.i,w:o.w,t:p.yaw,kind:o.kind,g:o.n>20?1:0});if(o.n>20)smash(p,o,o.w)
 o.delay+=o.gap||0;return --o.count>0})
-for(let a of s.p)for(let b of s.p)if(a.id<b.id&&(N==2||a.hp&&b.hp)&&!s.ghost&&dist(a,b)<1.46&&Math.abs(a.y-b.y)<1.9){let dir=dist(a,b)<.001?a.yaw:angle(a,b),gap=(1.46-dist(a,b))*.5;Object.assign(a,at(a,-gap,dir));Object.assign(b,at(b,gap,dir));collide(a);collide(b)}
+for(let a of s.p)for(let b of s.p)if(a.id<b.id&&(N==2||a.hp&&b.hp)&&!s.ghost&&dist(a,b)<1.46+(a.big||b.big||0)*.6&&Math.abs(a.y-b.y)<1.9){let dir=dist(a,b)<.001?a.yaw:angle(a,b),big=a.big||b.big||0,over=(1.46+big*.6-dist(a,b))*(big?1:.5);if(!a.big)Object.assign(a,at(a,-over,dir));if(!b.big)Object.assign(b,at(b,over,dir));if(!a.big)collide(a);if(!b.big)collide(b)}
 if(s.survival){let me=s.p[0];s.foes=s.p.filter(p=>p.team==1&&p.hp).length // Survival ends when the survivor falls; a cleared wave rests two seconds
-if(!me.hp){s.kills+=s.p.filter(p=>p.team==1&&!p.hp).length;s.winner=1;phase('result',0)}else if(!s.foes){s.winner=0;phase('win',3)}return}
+if(!me.hp){s.kills+=s.p.filter(p=>p.team==1&&!p.hp).length;s.winner=1;phase('result',0)}else if(!s.foes){s.winner=0;let d=s.p.find(p=>p.dragon);if(d)emit('beast',d,d,{k:'roar'});phase('win',d?5:3)}return}
 let health=s.score.map((_,k)=>s.p.reduce((n,p)=>n+(p.team==k?p.hp:0),0)),alive=health.map((h,k)=>h>0?k:-1).filter(k=>k>=0)
 if(s.left<=0){let top=Math.max(...health);if(s.radius==20&&health.filter(h=>h==top).length==1)return end(health.indexOf(top))
 s.radius=Math.max(.1,s.radius-dt*.83)

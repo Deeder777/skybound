@@ -38,4 +38,8 @@ console.log('Sky shots and all '+R+' ultimates passed')
 for(let w=1;w<=5;w++){while(s.phase!='fight')g.tick();assert.equal(s.wave,w);assert.equal(s.p[0].i,3);assert.ok(s.p.slice(1).every(o=>o.team==1&&o.i!=3));if(w==5)assert.ok(s.p[1].boss&&s.p[1].max>1500)
 s.p[0].hp=500;s.p.forEach(o=>{if(o.team)o.hp=0});g.tick();assert.equal(s.phase,'win');while(s.phase=='win')g.tick()}
 assert.equal(s.p[0].hp,800);assert.equal(s.kills,2+2+3+3+1);while(s.phase!='fight')g.tick();s.p[0].hp=0;g.tick();assert.equal(s.phase,'result')
-console.log('Survival waves, bosses, healing and game over passed')}
+// The dragon: opens on request, can be beaten, cannot be dragged, and never leaves the arena
+for(let i=0;i<20;i++){let g=D.game(['Me'],0,i,{survival:true,from:5}),s=g.s;while(s.phase!='fight')g.tick();let d=s.p[1];assert.ok(d.dragon&&d.max>2500);assert.equal(s.p.length,2);s.ai[0]=4;s.p[0].max=s.p[0].hp=9000
+let n=0,seen=new Set;while(s.phase=='fight'&&n++<60*150){let x=d.x,z=d.z;g.tick();seen.add(d.act.k);assert.ok(Math.hypot(d.x,d.z)<20&&Number.isFinite(d.y+d.yaw));assert.ok(Math.hypot(d.x-x,d.z-z)<2)}
+assert.equal(d.hp,0,D.roster[i].name+' cannot beat the dragon');assert.equal(s.phase,'win');assert.ok(s.stats[0].damage>2500)}
+console.log('Survival waves, bosses, the dragon, healing and game over passed')}

@@ -45,3 +45,7 @@ button:disabled{cursor:default;opacity:.5}button.on:disabled{opacity:1}.choose .
 
 /* controller: show which button is selected in menus */
 body.pad :is(button,input,select,[onclick]):focus{outline:3px solid #ffd27a;outline-offset:3px;box-shadow:0 0 18px #ffd27a88}
+
+.drake .duo .fighter:last-child .health{height:16px;border-color:#ff9a5c}.drake .duo .fighter:last-child .health span{background:linear-gradient(90deg,#ffb04a,#e0311c)}.drake .duo .fighter:last-child .mana{display:none}
+.wavebanner.low{top:auto;bottom:4%;transform:translate(-50%,0)}
+.wavebanner.low h1{margin:0;font-size:72px}

@@ -274,13 +274,13 @@ if(e.kind=='garden'){stampGround(p,e.n,0xff4f7a,halo,3,.5);for(let j=0;j<24;j++)
 if(e.kind=='bloom'){shake=.3;stampGround(p,e.n,0x4f8a26,halo,4,.55);for(let j=0;j<18;j++){let a=j*tau/18;later(j*.02,()=>plume(p.clone().add(V(sin(a)*e.n*.55,.5,cos(a)*e.n*.55)),0x6fbf3a,4,1.6))}break}
 if(e.kind=='prism'){thorns(p,e.n,0xcff6ff,true);debris(p.clone().add(up),9,'glass',V(0,1,0),12);cue({i:16},'glass',p);break}
 if(e.kind=='bones'){thorns(p,e.n,0xe8e0c8,true);debris(p,0,'stone',V(0,1,0),5);break}
-if(e.kind=='meteor'){shake=.4;impact({i:19,dir:flat3(e.t)},p,'ground',1);flareAt(p.clone().add(up),5,4,.5);debris(p,5,'stone',V(0,1,0),16,true);break}
+if(e.kind=='meteor'){shake=.4;impact({i:e.i,dir:flat3(e.t)},p,'ground',e.i==5?.5:1);flareAt(p.clone().add(up),5,4,.5);debris(p,5,'stone',V(0,1,0),e.i==5?6:16,e.i!=5);break}
 if(e.kind=='quicksand'){plume(p.clone().add(V(0,.3,0)),0xc49a5a,3,.8);break}
 if(e.kind=='moon'){shake=.4;lens=.4;rippleAt.copy(p).add(up);stampGround(p,e.n,0x8a0a1e,halo,4,.55);for(let j=0;j<16;j++)later(j*.03,()=>spark(p.clone().add(V((rand()-.5)*e.n*1.4,6,(rand()-.5)*e.n*1.4)),0xff2a4a,4,-5,.08));break}
 if(e.kind=='tomb'){shake=.6;rippleAt.copy(p).add(up);for(let j=0;j<10;j++)plume(p.clone().add(V((rand()-.5)*6,.5+rand()*2,(rand()-.5)*6)),0xc49a5a,5,1.6);debris(p,0,'stone',V(0,1,0),20,true);break}
 if(e.kind=='hole'){shake=.6;lens=.5;rippleAt.copy(p).add(up);flareAt(p.clone().add(up),3,6,.6);pulse(p,'#ffffff',6);debris(p,0,'stone',V(0,1,0),24,true);break}
 if(e.kind=='ember'){plume(p.clone(),0x322533,3);impact({i:5,dir:flat3(e.t)},p,'ground',e.w)}else if(e.kind=='rend'){flareAt(p.clone().add(V(0,1.2,0)),7,3.2,.34);spark(p.clone().add(up),c,26,6);impact({i:7,dir:flat3(e.t)},p,'ground',.54)}else if(e.g)ground(p,e.i,e.w,flat3(e.t));else if(e.kind=='fire')flareAt(p.clone().add(up),5,3);if(e.i===5&&e.w>=1)heave(p);break
-case 'hit':{let d=flat3(e.t),q=p.clone().add(V(0,1.36,0)).addScaledVector(d,-.61);if(e.n+e.absorb>=9.5){impact({i:e.i,c,dir:d,origin:tip(e.from??1-e.id)},q,'enemy',e.w);feedback(q,e.w,e.dead)}else spark(q,c,5,3);break}
+case 'hit':{let d=flat3(e.t),q=p.clone().add(V(0,e.big?1.9:1.36,0)).addScaledVector(d,e.big?-1.9:-.61);if(e.n+e.absorb>=9.5){impact({i:e.i,c,dir:d,origin:tip(e.from??1-e.id)},q,'enemy',e.w);feedback(q,e.w,e.dead)}else spark(q,c,5,3);break}
 case 'impact':impact({i:e.i,dir:flat3(e.t)},p,e.kind,e.w);break
 case 'struggle':spark(p.clone().add(up),'#ffffff',5,3,.05);break
 case 'escape':cue({i:9},'impact',p);cue({i:1},'release',p);pulse(p,'#ffffff',4);energy(p.clone().add(up),c,2.4);debris(p.clone().add(up),9,'glass',V(0,1,0),16);if(e.id==me)lens=.5;break
@@ -301,6 +301,7 @@ let live=new Map()
 function keep(key,make){let v=live.get(key);if(!v){v={o:make()};live.set(key,v)}v.used=true;return v}
 function crescent(i=3){let o=group(),pts=[];for(let j=-9;j<=9;j++)pts.push(V(j*3*.16,j*.16*3*.16,1-j*j*.019));trailMesh(o,pts,.52,palette[i],0);trailMesh(o,pts.map(k=>k.clone().add(V(0,0,-.06))),.38,i==3?0x0b0116:0x6a4a20,0);let f=flux(o,3,palette[i],3.6);if(i!=3)f.visible=false;f.position.z=.2;f.material.uniforms.fade.value=.55;return o}
 function dart(s){let o=group(),c=palette[s.i],w=s.r||.16;if(s.kind=='glass'){obj(o,gem,0xcafaff,0,0,0,.29,.29,.62,false);obj(o,ring,0x63ecff,0,0,0,.38,.38,.38,false);glow(o,0x63ecff,1.9);return o}
+if(s.kind=='fireball'){obj(o,sphere,0xffe27a,0,0,0,.42,.42,.42,false);obj(o,leaf,0xff7a1c,0,0,-.12,.62,.62,.7,false);glow(o,0xff5a12,4.2,.85);return o}
 if(s.kind=='gale'){let q=[];for(let j=-8;j<=8;j++)q.push(V(j*.13,j*.03,.55-j*j*.012));trailMesh(o,q,.2,c,0);trailMesh(o,q.map(k=>k.clone().add(V(0,.02,-.05))),.07,0xffffff,0);glow(o,c,1.5,.5);return o}
 if(s.kind=='needle'){obj(o,gem,0xffffff,0,0,0,.035,.035,.62,false);obj(o,gem,c,0,0,-.5,.07,.07,.16,false);glow(o,c,.9,.6);return o}
 if(s.kind=='orb'){obj(o,sphere,0x120822,0,0,0,.3,.3,.3,false);let k=obj(o,ring,c,0,0,0,.46,.46,.46,false);o.userData.spin=k;glow(o,c,2.2,.7);return o}
@@ -321,7 +322,7 @@ const silverMat=wardMat.clone();silverMat.uniforms.tint.value=C('#e6f4ff') // Me
 const dialTex=tex(512,g=>{g.translate(256,256);g.strokeStyle='#ffcc54';g.fillStyle='#ffe8a7';g.lineWidth=4;for(let r of [116,128,199,244]){g.beginPath();g.arc(0,0,r,0,tau);g.stroke()}g.font='bold 29px Georgia';g.textAlign='center';for(let j=0;j<60;j++){g.fillRect(-1.5,-198,3,j%5?10:18);if(j%5==0)g.fillText(['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][j/5],0,-206);g.rotate(tau/60)}for(let j=0;j<8;j++){g.strokeRect(-78,-78,156,156);g.rotate(Math.PI/16)}})
 function clockface(){let o=group(),d=own(new T.Mesh(flat,new T.MeshBasicMaterial({map:dialTex,side:T.DoubleSide,transparent:true,depthWrite:false})));for(let j=0;j<12;j++){let a=j*tau/12;obj(o,box,0xffdb6d,sin(a)*2,.07,cos(a)*2,.09,.08,.37,false).rotation.y=a}loop(o,0xffdc71,0,.08,0,2.4);d.scale.setScalar(6.7);d.rotation.x=-Math.PI/2;d.position.y=.17;o.add(d);let n=group(o);obj(n,box,gold,0,.19,-1.04,.054,.039,2.14,false);o.userData.needle=n;return o}
 let ghosts=new Map(),ghostN=0
-function ghostTrail(id,c,life=.29,a=.5){let h=heroes[id];if(!h||quality<1)return;let list=ghosts.get(h)||[];ghosts.set(h,list);let g=list.find(k=>!k.busy);if(!g){if(list.length>=4)return;g=Heroes.ghost(h,c,a);list.push(g)}
+function ghostTrail(id,c,life=.29,a=.5){let h=heroes[id];if(!h||h.dragon||quality<1)return;let list=ghosts.get(h)||[];ghosts.set(h,list);let g=list.find(k=>!k.busy);if(!g){if(list.length>=4)return;g=Heroes.ghost(h,c,a);list.push(g)}
 g.busy=true;g.own.ghost.value.set(c);g.copyPose();g.root.position.copy(h.root.position);g.root.rotation.copy(h.root.rotation);scene.add(g.root);let o=new T.Group;scene.add(o);effect(o,life,t=>{g.own.ghostA.value=a*(1-t);if(t>=1){g.busy=false;g.root.removeFromParent()}})}
 let heroes=[],timer=0,ghostAt=0,tickAt=0,gray=0,moving=0
 function frame(dt,s,render,models_,me,now){
@@ -378,7 +379,7 @@ else if(z.kind=='quicksand'){let v=keep('z'+z.u,()=>{let o=group(scene,z.x,0,z.z
 else if(z.kind=='meteor'){let v=keep('z'+z.u,()=>{let o=group();obj(o,leaf,0x5a3a2a,0,0,0,.9,.9,.9);glow(o,palette[19],4,.8);let r=group(scene,z.x,0,z.z),l=loop(r,palette[19],0,.08,0,z.size);l.scale.set(z.size,z.size,.6);o.userData.ring=r;return o}),t=clamp(1-(z.delay-late)/.7);v.o.position.set(z.sx+(z.x-z.sx)*t,1+16*(1-t),z.sz+(z.z-z.sz)*t);v.o.rotation.x+=dt*4;if(pulseNow)plume(v.o.position.clone(),0xffb050,2.4,.5);v.o.userData.ring.userData.keep=1;keep('zr'+z.u,()=>v.o.userData.ring)}
 else if(z.kind=='miasma'){let v=keep('z'+z.u,()=>{let o=group(scene,z.x,0,z.z),l=loop(o,palette[14],0,.1,0,z.size);l.scale.set(z.size,z.size,.6);return o});if(pulseNow)for(let j=0;j<2;j++)plume(V(z.x+(rand()-.5)*z.size*1.4,.3+rand(),z.z+(rand()-.5)*z.size*1.4),j?0x5aa02a:0x2e5a1a,2.8,1.1)}
 else if(z.kind=='drop'){let v=keep('z'+z.u,()=>{let o=group();obj(o,sphere,0xeaf8ff,0,0,0,.16,.22,.16,false);glow(o,'#9ff6ff',1,.6);return o}),t=clamp(1-(z.delay-late)/.5);v.o.position.set(z.x,.2+11*(1-t),z.z)}
-else if(['briar','blade','strike','garden','bloom','prism','bones','moon'].includes(z.kind)){let v=keep('z'+z.u,()=>{let o=group(scene,z.x,0,z.z),l=loop(o,palette[z.i],0,.08,0,z.size);l.scale.set(z.size,z.size,.6);return o});v.o.scale.setScalar(.6+.4*sin(time*14)**2)}
+else if(['briar','blade','strike','garden','bloom','prism','bones','moon','dive'].includes(z.kind)){let v=keep('z'+z.u,()=>{let o=group(scene,z.x,0,z.z),l=loop(o,palette[z.i],0,.08,0,z.size);l.scale.set(z.size,z.size,.6);return o});v.o.scale.setScalar(.6+.4*sin(time*14)**2)}
 else{let v=keep('z'+z.u,()=>fire(z));v.o.scale.y=.8+.4*sin(time*47)*.3;v.o.children.forEach(f=>f.quaternion.setFromAxisAngle(up,Math.atan2(cam.position.x-z.x,cam.position.z-z.z)));let r=keep('zr'+z.u,()=>{let o=group(scene,z.x,0,z.z);let l=loop(o,palette[5],0,.1,0,z.size);l.scale.set(z.size,z.size,.7);return o});r.o.rotation.y+=dt}}
 for(let [k,v] of live)if(!v.used){if(/copy/.test(k)){let g=v.o.userData.ghost;debris(v.o.position.clone().add(up),9,'glass',V(0,0,1),21);cue({i:9},'impact',v.o.position);g.dispose()}else{if(/gate/.test(k))pulse(v.o.position,0x84c8ff,1.5);v.o.material===wardMat?v.o.removeFromParent():teardown(v.o)}live.delete(k)}
 for(let e of [...fx]){e.t+=dt;e.fn(Math.min(1,e.t/e.d));if(e.t>=e.d)remove(fx,e)}
@@ -422,7 +423,14 @@ if(!warmed){warmed=group(scene,0,-50,0);flux(warmed,7,'#ffffff',1);trailMesh(war
 for(let m of [{map:halo,transparent:true,depthWrite:false,polygonOffset:true},{transparent:true,depthWrite:false},{transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.BackSide},{map:dialTex,side:T.DoubleSide,transparent:true,depthWrite:false}])warmed.add(new T.Mesh(flat,new T.MeshBasicMaterial(m)));let w=new T.Mesh(sphere,wardMat);warmed.add(w);let s=new T.Sprite(new T.SpriteMaterial({map:halo,transparent:true,depthWrite:false}));warmed.add(s)}
 for(let h of pair)if(!ghosts.has(h)){let g=Heroes.ghost(h,'#ffffff',.4);ghosts.set(h,[g])}
 for(let h of pair)scene.add(ghosts.get(h)[0].root);renderer.compile(scene,cam);for(let h of pair)ghosts.get(h)[0].root.removeFromParent();warmed.visible=false}
+// the dragon's voice and weight: sound plus camera shake
+function beast(e){let p=at(e),d=p.distanceTo(P),near=clamp(1.15-d/34,.35,1);if(master&&!mute)DragonSound(audio,buses.effects,e.k,near)
+if(e.k=='roar'){shake=.55;lens=.35;rippleAt.copy(p).add(V(0,3.4,0));pulse(p,0xff8a3c,7)}
+else if(e.k=='slam'){shake=.7;for(let j=0;j<16;j++){let a=j*tau/16;plume(p.clone().add(V(sin(a)*3.4,.4,cos(a)*3.4)),0x8a6f66,4,1.3)}debris(p,0,'stone',V(0,1,0),10);stampGround(p,6,0x2a1410,halo,8)}
+else if(e.k=='swing'){shake=.3;for(let j=0;j<12;j++){let a=j*tau/12;plume(p.clone().add(V(sin(a)*5,.3,cos(a)*5)),0x9a8078,2.4,.8)}}
+else if(e.k=='flap')for(let j=0;j<10;j++){let a=j*tau/10;plume(V(p.x+sin(a)*3,.3,p.z+cos(a)*3),0xb9a79a,2.6,.9)}
+else if(e.k=='fire')shake=.25}
 function party(){if(master&&!mute)VictoryBeat(audio,buses.music)}
-return {party,warm,frame,event,clear,display,music,setVolume,cue,bend,palette,opts,flux,glow,pulse,energy,ghosts,
+return {party,beast,warm,frame,event,clear,display,music,setVolume,cue,bend,palette,opts,flux,glow,pulse,energy,ghosts,
 hidden:id=>hidden[id]>.13,camera:()=>({shake,kick,kickClock,stop}),setYaw(v){yaw=v},ground(k){kindOfGround=k},set quality(v){quality=v},get quality(){return quality},get audio(){return audio},get master(){return master}}
 })()

@@ -1,5 +1,8 @@
 # Build notes, 22 December 2026
 
+- Dragon boss Vharzul: waves 5, 15, 25… of Survival, "Fight the Dragon" in the Survival menu, and the last wave of Classic Survival. The model (`client/dragon.js`) is built and animated in code. The fight is `dragon(p)` in `shared/rules.js`: bite, tail sweep (jump it), fire breath, fireballs; below 70% health it flies, rains fire and dives onto a marked circle, then rests; below 35% it is enraged. Health is `DRAGON.hp + DRAGON.wave * wave`. Holds and pulls do not move it; gravity magic knocks it out of the air. `q.big` widens a body for every hit test. Sounds: `DragonSound` in `client/sounds.js`.
+- Fixed: the word FIGHT stayed on screen for the whole of a Survival wave.
+
 - Victory dance: the winner of a round or match dances for three seconds (weapons put away, camera on the face) before the score card appears. The moves follow the "Я тебя могну" trend from a reference clip the owner supplied: forearm across the chest to the opposite shoulder, other arm hanging, same-side knee up, swapping slow-slow-slow-quick-quick at about 174 BPM, with an original synthesised funk loop (`VictoryBeat` in `client/sounds.js`). Classic Survival plays it when the shrine is cleared. Moves are in `DANCE` in `client/heroes.js`.
 - Orin has a medium layered haircut.
 - Private rooms now accept all 20 knights as a pick (the server only allowed the first ten).

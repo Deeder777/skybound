@@ -44,7 +44,7 @@ All arena modes are first to three rounds; Survival modes run until you fall or 
 | Private room · 1v1 | 2 | One player creates a room, presses Copy invitation and sends the link; the friend opens it and presses Join. |
 | Private room · 2v2 | 4 | Gold team vs Blue team. No friendly fire. Players can switch teams in the lobby. |
 | Private room · 1v1v1 / 1v1v1v1 | 3 / 4 | Free-for-all. Knocked-out knights stay down until the round ends. |
-| Survival Mode | 1 | Endless waves of AI knights. Each wave adds enemies (up to 6), every fifth wave brings a boss, and clearing a wave heals you 300 HP. Pick one knight or a random one each wave. |
+| Survival Mode | 1 | Endless waves of AI knights. Each wave adds enemies (up to 6), every fifth wave brings a boss (waves 5, 15, 25… the dragon Vharzul; "Fight the Dragon" starts there), and clearing a wave heals you 300 HP. Pick one knight or a random one each wave. |
 | Classic Survival | 1 | The original valley game: defend the shrine through five waves of monsters, or train freely on the Practice grounds. All 20 knights are available. |
 | Character Gallery | — | Rotate and zoom any knight, see their stats and preview each technique. |
 | Spellbook | — | The field manual: every knight’s moves and how the controls work. |
@@ -205,6 +205,7 @@ The server and the browser run the same rules: the server decides what happens, 
 | server.js | Web server and online rooms (modes, AI seats, picks, reconnects, 300-room cap) |
 | client/ui.js | Menus, lobby, gallery, spellbook, settings, results |
 | client/play.js | Match loop, controls, camera, HUD, online connection (the `ONLINE` address is at its top) |
+| client/dragon.js | The dragon boss Vharzul: model and animation, all in code |
 | client/world.js, fx.js, heroes.js | Arenas, visual effects and sound, the knight models and their animations |
 | client/lang.js | Language dictionary (English → Russian, Uzbek). New on-screen text needs an entry here. |
 | client/sounds.js | The 20 generated shot sounds |
