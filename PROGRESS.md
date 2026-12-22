@@ -2,7 +2,7 @@
 
 ## Six men redesigned with their own silhouettes
 - Nox and Lucent shared one hair design; Orin, Garrick and Ossian shared one hair mesh; Nox, Orin and Ossian shared the long black coat with spiked shoulders.
-- Nox: hooded assassin with scarf and throwing knives. Lucent: short blue hair and a mirror-shard crown. Orin: tan, bare-armed king with rising silver hair, violet robe and orbiting arm rings. Chronis: brown hair and a clockwork top hat. Garrick: bearded, plumed steel helm. Ossian: long green hair, stag-skull headdress, fur mantle, torn skirts.
+- Nox: hooded assassin with scarf and throwing knives. Lucent: short blue hair and a mirror-shard crown. Orin: bare-armed king with long drifting silver hair, a slim horned crown, violet robe and orbiting arm rings. Chronis: brown hair and a clockwork top hat. Garrick: swept-back blond hair, winged steel circlet, full plate (an earlier bearded, helmeted version was dropped). Ossian: long green hair, stag-skull headdress, fur mantle, torn skirts.
 - tailor.py gained hood, dome and beard builders. Looks only; attacks, damage and hit sizes are unchanged. All designs are original.
 
 ## Rosalind and Morwen redesigned
