@@ -35,9 +35,9 @@ g.input(0,{cast:4,yaw:0,range:6,ax:0,az:5.5});for(let t=0;t<240;t++){g.input(0,{
 console.log('Sky shots and all '+R+' ultimates passed')
 // Survival on the shared rules: waves grow, a boss every fifth, the survivor is healed and the run ends when they fall
 {let g=D.game(['Me'],0,3,{survival:true}),s=g.s
-for(let w=1;w<=5;w++){while(s.phase!='fight')g.tick();assert.equal(s.wave,w);assert.equal(s.p[0].i,3);assert.ok(s.p.slice(1).every(o=>o.team==1&&o.i!=3));if(w==5)assert.ok(s.p[1].boss&&s.p[1].max>1500)
+for(let w=1;w<=5;w++){while(s.phase!='fight'){g.tick();if(s.phase=='draft'){assert.equal(new Set(s.cards).size,3);assert.ok(g.reroll()||!s.rerolls);assert.ok(g.choose(0));assert.equal(Object.values(s.perk).reduce((a,b)=>a+b),w-1)}}assert.equal(s.wave,w);assert.equal(s.p[0].i,3);assert.ok(s.p.slice(1).every(o=>o.team==1&&o.i!=3));if(w==5)assert.ok(s.p[1].boss&&s.p[1].max>1500)
 s.p[0].hp=500;s.p.forEach(o=>{if(o.team)o.hp=0});g.tick();assert.equal(s.phase,'win');while(s.phase=='win')g.tick()}
-assert.equal(s.p[0].hp,800);assert.equal(s.kills,2+2+3+3+1);while(s.phase!='fight')g.tick();s.p[0].hp=0;g.tick();assert.equal(s.phase,'result')
+assert.equal(s.phase,'draft');s.cards=['might'];g.choose(0);assert.equal(s.p[0].hp,800);assert.equal(s.kills,2+2+3+3+1);while(s.phase!='fight')g.tick();s.p[0].hp=0;g.tick();assert.equal(s.phase,'result')
 // The dragon: opens on request, can be beaten, cannot be dragged, and never leaves the arena
 for(let i=0;i<20;i++){let g=D.game(['Me'],0,i,{survival:true,from:5}),s=g.s;while(s.phase!='fight')g.tick();let d=s.p[1];assert.ok(d.dragon&&d.max>2500);assert.equal(s.p.length,2);s.ai[0]=4;s.p[0].max=s.p[0].hp=9000
 let n=0,seen=new Set;while(s.phase=='fight'&&n++<60*150){let x=d.x,z=d.z;g.tick();seen.add(d.act.k);assert.ok(Math.hypot(d.x,d.z)<20&&Number.isFinite(d.y+d.yaw));assert.ok(Math.hypot(d.x-x,d.z-z)<2)}

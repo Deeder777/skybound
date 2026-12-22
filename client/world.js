@@ -127,7 +127,7 @@ let staged=s.p.map(p=>body(p));heroT+=SFX.camera().stop>0&&!intro?dt*.06:dt     
 for(let p of s.p){let m=staged[p.id];if(!m)continue
 let o=m.root;if(!o.parent)scene.add(o);if(m.base==null)m.base=o.scale.x;o.scale.setScalar(m.base*(p.boss&&!p.dragon?1.4:1));o.position.set(p.x,p.y,p.z);o.rotation.y=p.yaw;if(p.by&&p.grip){o.position.x+=sin(t*70)*.05*p.grip;o.position.z+=cos(t*61)*.05*p.grip}
 let held=(s.p.some(o=>o.puppet?.v==p.id)||p.held>0)&&s.phase=='fight'
-m.pose(heroT,{...p,held,flinch:p.buff.stagger?.4:0,hold:p.storm||p.puppet?1:0,awMax:10},intro?1:0,['win','result'].includes(s.phase)&&s.winner>=0&&!(s.phase=='win'&&s.left>3)?p.team==s.winner?1:-1:0)
+m.pose(heroT,{...p,held,flinch:p.buff.stagger?.4:0,hold:p.storm||p.puppet?1:0,awMax:10},intro?1:0,['win','result','draft'].includes(s.phase)&&s.winner>=0&&!(s.phase=='win'&&s.left>3)?p.team==s.winner?1:-1:0)
 o.visible=!SFX.hidden(p.id);if(m.dragon){if(!m.fire.parent)scene.add(m.fire);m.flames(dt,cam)}}
 if(staged.every(Boolean))SFX.frame(dt,s,s.p,staged,me,late)}
 // the dragon has its own model; everyone else is a knight

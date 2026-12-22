@@ -1,5 +1,8 @@
 # Build notes, 22 December 2026
 
+- Survival power cards: after every wave the game enters phase `draft`; choose one of three (click, 1/2/3, controller), with three rerolls per run (R). The 18 cards, their ranks and limits are `POWERS` in `shared/rules.js`; effects read `pk(p,'name')`. Look and icons are in `client/powers.js`. Bosses and later waves deal rarer cards. Enemies gain 2% health per card after the third.
+- Survival balance: shadows in a group hit softer (`s.crowd`) and AI levels rise every four waves, not three. Before this, waves 8+ killed even an expert AI in about ten seconds.
+
 - Dragon boss Vharzul: waves 5, 15, 25… of Survival, "Fight the Dragon" in the Survival menu, and the last wave of Classic Survival. The model (`client/dragon.js`) is built and animated in code. The fight is `dragon(p)` in `shared/rules.js`: bite, tail sweep (jump it), fire breath, fireballs; below 70% health it flies, rains fire and dives onto a marked circle, then rests; below 35% it is enraged. Health is `DRAGON.hp + DRAGON.wave * wave`. Holds and pulls do not move it; gravity magic knocks it out of the air. `q.big` widens a body for every hit test. Sounds: `DragonSound` in `client/sounds.js`.
 - Fixed: the word FIGHT stayed on screen for the whole of a Survival wave.
 

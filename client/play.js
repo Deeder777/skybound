@@ -52,7 +52,7 @@ else{send(m);queue.push({...m,at:performance.now()});if(queue.length>60)queue.sh
 // Esc while the mouse is captured only releases it, so losing the capture during a duel opens this menu. Practice really pauses
 function pauseMenu(){if(!state||view!='battle'||state.phase=='result')return;keys={};held=held2=orbiting=false;flushInput();document.exitPointerLock?.()
 popup.innerHTML=card('<small>'+(local?'Practice':'Online match')+'</small><h2>Paused</h2>'+(local?'':'<p>The match keeps going for the other players.</p>')+btn('Resume','resume()','gold')+btn('Settings','settings()')+btn('Leave match','home()'))}
-function resume(){popup.innerHTML='';if(state&&state.phase!='result')renderer.domElement.requestPointerLock()?.catch(()=>{})}
+function resume(){popup.innerHTML='';if(state&&!['result','draft'].includes(state.phase))renderer.domElement.requestPointerLock()?.catch(()=>{})}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!popup.innerHTML&&state&&view=='battle'&&['reveal','count','fight','win'].includes(state.phase))pauseMenu()})
 function active(){return state?.phase=='fight'&&!popup.innerHTML}
 function flushInput(){
@@ -61,6 +61,7 @@ window.onkeydown=e=>{
 if(!state)return
 if(e.code=='Escape'){if(popup.innerHTML)resume();else pauseMenu();return}
 if(e.code=='Tab'||e.code=='Space')e.preventDefault()
+if(state.phase=='draft'&&!popup.innerHTML&&!e.repeat){let j=['Digit1','Digit2','Digit3'].indexOf(e.code);if(j>=0)takePower(j);else if(e.code=='KeyR')rerollPowers();return}
 if(!active())return
 keys[e.code]=true;if(e.repeat)return
 if(e.code=='KeyV'){faceView=!faceView;return}
@@ -71,7 +72,7 @@ onmousedown=e=>{
 unlock()
 if(e.target.closest('button,input,.card,nav'))return
 if(view=='gallery'){drag=true;return}
-if(!state||popup.innerHTML||state.phase=='result')return
+if(!state||popup.innerHTML||['result','draft'].includes(state.phase))return
 if(!document.pointerLockElement)renderer.domElement.requestPointerLock()?.catch(()=>{})
 if(e.button==1){e.preventDefault();orbiting=true;return}
 if(active()){if(e.button==0){held=true;castKey=0;taps++}else if(e.button==2){held2=true;castKey=1}flushInput()}}
@@ -90,7 +91,7 @@ if(e.type=='closed'){if(e.id==me&&state?.p[e.id]?.i===7)note('Portals closed');r
 SFX.event(e,me,id=>{let h=state&&body(state.p[id])||example&&model(example.s.p[id].i);return h?h.tip():V(e.x,1.3,e.z)},id=>(show||state?.p||example.s.p)[id])
 if(e.type=='cast'&&e.k===4&&state){let n=document.createElement('div');n.className='ultname';n.style.setProperty('--c',R[e.i].color);n.innerHTML='<small>'+state.names[e.id]+'</small>'+R[e.i].moves[4];hud.append(n);setTimeout(()=>n.remove(),2200)}
 if(e.type=='hit'&&state&&e.n>0){
-let n=document.createElement('div'),big=e.n>=60;n.className='float'+(big?' big':'');n.textContent=e.n;n.style.color=e.id==me?'#ff6672':SFX.palette[e.i];Object.assign(n.style,projected(e,(e.big?3.6:2.1)+Math.random()*.3));n.style.marginLeft=(Math.random()*50-25)+'px';hud.append(n);setTimeout(()=>n.remove(),900)
+let n=document.createElement('div'),big=e.n>=60;n.className='float'+(big?' big':'')+(e.crit?' crit':'');n.textContent=e.n+(e.crit?'!':'');n.style.color=e.id==me?'#ff6672':SFX.palette[e.i];Object.assign(n.style,projected(e,(e.big?3.6:2.1)+Math.random()*.3));n.style.marginLeft=(Math.random()*50-25)+'px';hud.append(n);setTimeout(()=>n.remove(),900)
 if(e.id==me){injury=t;if(typeof Pad!='undefined')Pad.rumble(Math.min(1,e.n/120),.5,big?260:120)}else if(e.from==null||e.from==me){combo=t-lastHit<1.65?combo+1:1;lastHit=t}}}
 const p_yaw=o=>o.yaw
 const BUFFS={null:'Null field',fly:'Flight',armor:'Tide armor',fast:'Haste',volt:'Overdrive',gate:'Portals',fate:'Fate weave',copies:'Clones',stun:'Frozen',awake:'Awakened',free:'Unbound'}
@@ -118,7 +119,7 @@ let m=ease(lookMix*1.6);cam.position.lerp(c.clone().addScaledVector(e,r),m);look
 // awakening: a short low orbit around the transforming knight, then back behind the shoulder
 let u=p.buff.awake||0,since=10-u,w=u&&since<.95?ease(since/.2)*(1-ease((since-.55)/.4)):0;cinema=w
 if(w>0){let g=camYaw+Math.PI*(1-w)+w*(.62-since*.55),dist=2.5+1.5*ease((since-.45)/.3),c=V(a.x+sin(g)*dist,a.y+.7+since*.5,a.z+cos(g)*dist);cam.position.lerp(c,Math.min(1,w*2.5));look.lerp(V(a.x,a.y+1.4,a.z),Math.min(1,w*2));fov+=(46-fov)*w}
-let party=s.phase=='win'?3-s.left:s.phase=='result'&&!s.survival?(performance.now()-wonAt)/1000:-1
+let party=s.phase=='draft'?3.4:s.phase=='win'?3-s.left:s.phase=='result'&&!s.survival?(performance.now()-wonAt)/1000:-1
 if(party>=0&&s.winner>=0){let h=render.p.find(o=>o.team==s.winner&&o.hp)||render.p.find(o=>o.team==s.winner),k=ease(party/.7),g=h.yaw+.45-.9*ease(party/3);cam.position.lerp(V(h.x+sin(g)*3.6,h.y+1.35,h.z+cos(g)*3.6),k);look.lerp(V(h.x,h.y+1.25,h.z),k);fov+=(42-fov)*k;fresh=s.phase=='win'&&s.left<.05||fresh}
 let slain=s.phase=='win'&&s.left>3&&render.p.find(o=>o.dragon)
 if(slain){let k=ease((5-s.left)/.5),g=Duel.angle(slain,a)+.35;cam.position.lerp(V(slain.x+sin(g)*11.5,4.2,slain.z+cos(g)*11.5),k);look.lerp(V(slain.x,1.7,slain.z),k)}
@@ -131,7 +132,8 @@ prevPhase=key
 if(phase=='reveal'){
 combo=0;lastHit=-10;injury=-10;panel.innerHTML=popup.innerHTML='';hud.className='';hud.innerHTML=reel(s,step);yaw=me?Math.PI:0;pitch=.084;held=held2=false;castKey=null;queue=[];SFX.clear();fresh=true;shown=null
 sound(step<0?p.i:step%R.length,step<0?4:1,0,step<0?.6:.2)
-}else if(phase=='result'){document.exitPointerLock?.();popup.innerHTML='';hud.innerHTML=''
+}else if(phase=='draft'){keys={};held=held2=orbiting=false;document.exitPointerLock?.();hud.innerHTML='';draft(s);panel.classList.add('settling');setTimeout(()=>panel.classList.remove('settling'),450);sound(9,4)}
+else if(phase=='result'){document.exitPointerLock?.();popup.innerHTML='';hud.innerHTML=''
 // the winner dances for three seconds before the score card comes up
 let show=()=>{if(view!='battle'||state?.phase!='result')return;result(state);panel.classList.add('settling');setTimeout(()=>panel.classList.remove('settling'),1400)}
 clearTimeout(partyTimer);wonAt=performance.now();if(!s.survival&&s.winner>=0){SFX.party();partyTimer=setTimeout(show,3000)}else show()
@@ -162,7 +164,7 @@ cam.updateMatrixWorld();SFX.setYaw(camYaw+Math.PI)
 drawGame(render,t,d,phase=='reveal',late,me)
 let hero=models[p.i];if(hero&&phase!='reveal')hero.root.visible&&=camLen>1.5||cinema>0||lookMix>.3
 for(let e of events.splice(0))handle(e,t)
-if(phase=='result'||phase=='reveal')return
+if(['result','reveal','draft'].includes(phase))return
 {let v=Math.hypot(a.dx,a.dz);if(v>2&&!a.y&&!p.buff.fly&&t-lastStep>2.1/Math.max(5,v)+.06){SFX.cue({i:0},s.map==1?'grass':'stone',V(a.x,0,a.z),.11);lastStep=t}}
 for(let o of s.p){
 $('h'+o.id).style.width=o.hp/(o.max||1000)*100+'%';$('m'+o.id).style.width=o.mp+'%'
@@ -172,6 +174,7 @@ $('timer').textContent=s.survival?s.kills+s.p.filter(o=>o.team&&!o.hp).length+' 
 hud.classList.toggle('danger',p.hp<240);hud.querySelector('.cross').classList.toggle('lock',locked&&!p.storm&&!p.puppet)
 let grab=hud.querySelector('.struggle'),by=phase=='fight'&&p.by;grab.hidden=!by;if(by){grab.querySelector('span').textContent={time:'Break out of stopped time',wind:'Tear free of the cyclone',thread:'Snap the threads'}[by];$('grip').style.width=Math.min(100,(p.grip||0)*100)+'%'}
 let look=hud.querySelector('.looking'),down=phase=='fight'&&!p.hp&&s.p.length>2;look.hidden=!down&&(lookMix<.5||!faceView);look.textContent=down?'Knocked out · watching until the round ends':'Face view · V to return · wheel to zoom'
+let own=JSON.stringify(s.perk||0);if(hud.dataset.own!=own||s.survival&&!hud.querySelector('.owned')){hud.dataset.own=own;hud.querySelector('.owned')?.remove();if(s.perk&&Object.keys(s.perk).length)hud.insertAdjacentHTML('beforeend','<div class=owned>'+ownedPowers(s.perk)+'</div>')}
 hud.classList.toggle('drake',!!s.p[1].dragon)
 let mid=hud.querySelector('.middle');mid.classList.toggle('won',phase=='win');mid.textContent=s.pause|| (phase=='count'?Math.ceil(s.left):phase=='win'?s.survival?'Wave '+s.wave+' cleared':s.winner<0?'Draw':wins(s,s.winner):s.left>(s.survival?9998.3:119.3)?'FIGHT':'')
 for(let tag of hud.querySelectorAll('.tag')){let id=+tag.dataset.id,k=s.p[id],many=s.p.length>2;Object.assign(tag.style,projected(render.p[id],k.big?5.6:2.8));if(cinema>.05||phase=='win'||many&&!k.hp)tag.style.display='none';tag.textContent=s.names[id]+(many?' · '+k.hp:'')+(k.by&&k.grip>.1?' · breaking free '+Math.round((k.grip||0)*100)+'%':'');tag.classList.toggle('ally',k.team==p.team);tag.classList.toggle('aim',many&&id==q.id)}hud.querySelector('.cross').style.opacity=cinema>.05||lookMix>.3||phase!='fight'?0:1;let chain=hud.querySelector('.combo');chain.hidden=!(combo>1&&t-lastHit<1.6);chain.innerHTML='<b>'+combo+'</b> hits'

@@ -29,6 +29,15 @@ if(i==6)r.moves[0]='Arc Bolt'
 return [[[66,20,35,48,24,25,39,34,20,23,46,32,13,50,18,36,13,30,44,32][i],[5.8,19,52,52,14,3.6,52,18,30,35,22,8,30,30,32,24,20,30,30,30][i],0,[.51,.4,.14,.79,.7,.305,.34,.5,.34,.53,.62,.46,.5,.68,.45,.55,.5,.48,.62,.5][i]],
 [[52,0,0,55,52,58,0,55,73,0,14,40,40,65,0,12,35,0,20,70][i],35,22,[12,11,14,8,14,9,14,8,15,15,12,11,12,12,13,12,12,14,13,11][i]],[0,0,0,9],i==4?[0,0,22,9]:null,[0,0,0,0]]})
 const slots=i=>i===4?[0,1,3,2,4]:[0,1,4]
+// Survival power cards. rank 0 common, 1 rare, 2 legendary; max is how often one can be taken. pk() reads a knight's stack.
+const POWERS={
+might:{name:'Might',text:'+18% damage',rank:0,max:5},vigor:{name:'Vigor',text:'+200 max health and heal 200',rank:0,max:5},swift:{name:'Swift Boots',text:'+12% movement speed',rank:0,max:3},
+haste:{name:'Quick Hands',text:'All cooldowns 15% shorter',rank:0,max:4},clarity:{name:'Clear Mind',text:'Mana returns 60% faster',rank:0,max:2},sigil:{name:'Bright Sigil',text:'Awakening charges 40% faster',rank:0,max:3},
+harvest:{name:'Soul Harvest',text:'Heal 70 for every foe you defeat',rank:0,max:3},ember:{name:'Burning Touch',text:'Hits set foes on fire for 3 s',rank:0,max:3},frost:{name:'Frostbite',text:'Hits slow foes for 1 s',rank:0,max:1},
+leech:{name:'Vampire',text:'Heal for 8% of the damage you deal',rank:1,max:3},trail:{name:'Fire Trail',text:'Your dash leaves burning ground',rank:1,max:2},dash:{name:'Light Feet',text:'Dash comes back twice as fast',rank:1,max:1},
+thorns:{name:'Revenge',text:'When you are hit, a shockwave strikes nearby foes',rank:1,max:3},fury:{name:'Critical Eye',text:'15% chance to deal double damage',rank:1,max:3},slayer:{name:'Giant Slayer',text:'+30% damage to bosses',rank:1,max:2},
+twin:{name:'Twin Strike',text:'30% chance to attack twice',rank:2,max:2},storm:{name:'Storm Crown',text:'Lightning strikes a foe every 3 s',rank:2,max:3},phoenix:{name:'Phoenix',text:'Once per wave, survive a deadly blow with 300 HP',rank:2,max:1}}
+const pk=(p,k)=>p.perk?p.perk[k]||0:0
 const DRAGON={hp:2300,wave:180}
 // Escaping a hold: clicks needed, and the longest a hold can last without one
 const ESCAPE={clicks:8,hold:3,immune:2.5}
@@ -36,7 +45,7 @@ const maps=['The Sky Temple','Emerald Valley','The Obsidian Crater','Crystal San
 function bound(a,r=19.4){let l=Math.hypot(a.x,a.z);if(l>r){a.x*=r/l;a.z*=r/l}return a}
 // Movement is shared with the client so prediction follows exactly the same path.
 function stride(p,u){
-let b=p.buff,l=Math.max(1,Math.hypot(u.x||0,u.z||0)),v=(b.dash?33:b.volt?21:b.fast?16:b.fly?12:u.sprint?11:u.walk?3:6.8)/l
+let b=p.buff,l=Math.max(1,Math.hypot(u.x||0,u.z||0)),v=(b.dash?33:b.volt?21:b.fast?16:b.fly?12:u.sprint?11:u.walk?3:6.8)*(p.perk&&!b.dash?1+.12*pk(p,'swift'):1)/l
 if(b.stagger&&!b.dash||b.web)v=0
 if(b.slow&&!b.dash)v*=.5
 let blend=1-Math.exp(-dt*(b.dash?43:18)),forward=b.dash&&!u.x&&!u.z
@@ -74,18 +83,26 @@ hist=names.map(()=>[]);inputs=names.map(()=>({}));phase('reveal',5)
 }
 // Survival: each wave brings more and stronger AI knights, a boss every fifth wave. The survivor is healed between waves.
 function wave(){
-let w=++s.round,drake=w%10==5,boss=w%5==0,count=drake?(w>10?3:1):boss?1+Math.floor(w/10):Math.min(1+Math.ceil(w/2),6),me=s.p?.[0]
+s.rerolls??=3
+let w=++s.round,took=Object.values(s.perk||{}).reduce((a,b)=>a+b,0),tough=1+.02*Math.max(0,took-3),top=1000+200*(s.perk?.vigor||0),drake=w%10==5,boss=w%5==0,count=drake?(w>10?3:1):boss?1+Math.floor(w/10):Math.min(1+Math.ceil(w/2),6),me=s.p?.[0]
 if(me)s.kills+=s.p.filter(p=>p.team==1).length
 if(!me)s.random=pick[0]<0
 let mine=!s.random&&pick[0]>=0?pick[0]:!s.random&&me?me.i:Math.floor(Math.random()*R),pool=[...Array(R).keys()].filter(c=>c!=mine).sort(()=>Math.random()-.5).slice(0,count)
-s.wave=w;N=1+count;names=s.names=[names[0],...pool.map((i,k)=>drake&&!k?'Dragon Vharzul':(boss&&!drake?'Boss ':'Shadow ')+roster[i].name)];teams=s.teams=names.map((_,k)=>k?1:0)
-ai=s.ai=names.map((_,k)=>k?drake&&k==1?0:Math.min(4,1+Math.floor((w-1)/3)):0);pick=s.pick=[s.random?-1:mine,...pool];s.score=[0,0];s.stats=[s.stats[0]||{damage:0,hits:0,ults:0,played:[]},...pool.map(()=>({damage:0,hits:0,ults:0,played:[]}))]
+s.wave=w;N=1+count;s.crowd=count>1?(1.35/count)**.65:1 // shadows in a group each hit softer, so a crowd is a threat and not a wall
+names=s.names=[names[0],...pool.map((i,k)=>drake&&!k?'Dragon Vharzul':(boss&&!drake?'Boss ':'Shadow ')+roster[i].name)];teams=s.teams=names.map((_,k)=>k?1:0)
+ai=s.ai=names.map((_,k)=>k?drake&&k==1?0:Math.min(4,1+Math.floor((w-1)/4)):0);pick=s.pick=[s.random?-1:mine,...pool];s.score=[0,0];s.stats=[s.stats[0]||{damage:0,hits:0,ults:0,played:[]},...pool.map(()=>({damage:0,hits:0,ults:0,played:[]}))]
 if(!s.map&&s.map!==0||drake)s.map=drake?2:Math.floor(Math.random()*4);s.radius=20;s.shots=[];s.zones=[];if(!s.blocks||!me)s.blocks=[-1,1].flatMap(x=>[-1,1].map(z=>({x:x*9,z:z*7,hp:125,lift:0})))
 let fresh=(i,id,o)=>({id,i,team:id?1:0,y:0,mp:100,u:0,cd:[0,0,0,0,0,0],buff:{},gates:[],shield:0,vy:0,n:0,charge:0,survival:true,dx:0,dz:0,kx:0,kz:0,held:0,grip:0,clicks:0,by:'',...o})
-let hp=boss?1200+150*w:260+45*w
-s.p=[fresh(mine,0,{x:0,z:0,yaw:0,hp:me?Math.min(1000,me.hp+300):1000,max:1000,u:me?me.u:0}),...pool.map((i,k)=>{let a=k/count*2*Math.PI;return fresh(i,k+1,{x:Math.sin(a)*14,z:Math.cos(a)*14,yaw:a+Math.PI,hp,max:hp,boss:boss?1:0,...drake?k?{hp:260+45*w,max:260+45*w,boss:0}:{x:0,z:12,yaw:Math.PI,i:5,boss:1,dragon:1,big:2,hp:DRAGON.hp+DRAGON.wave*w,max:DRAGON.hp+DRAGON.wave*w,act:{k:'roar',t:0},last:'',flown:0}:{}})})]
+let hp=Math.round((boss?1200+150*w:260+45*w)*tough),beast=Math.round((DRAGON.hp+DRAGON.wave*w)*tough)
+s.p=[fresh(mine,0,{x:0,z:0,yaw:0,hp:me?Math.min(top,me.hp+300):top,max:top,u:me?me.u:0,perk:s.perk||{}}),...pool.map((i,k)=>{let a=k/count*2*Math.PI;return fresh(i,k+1,{x:Math.sin(a)*14,z:Math.cos(a)*14,yaw:a+Math.PI,hp,max:hp,boss:boss?1:0,...drake?k?{hp:Math.round((260+45*w)*tough),max:Math.round((260+45*w)*tough),boss:0}:{x:0,z:12,yaw:Math.PI,i:5,boss:1,dragon:1,big:2,hp:beast,max:beast,act:{k:'roar',t:0},last:'',flown:0}:{}})})]
 s.stats[0].played.push(mine);hist=names.map(()=>[]);inputs=names.map(()=>({}));clock=names.map(()=>0);phase('reveal',drake?4:!me?3:2.5)}
 // 1v1 as before; two teams face each other in lines; a free-for-all starts round a circle
+// ---- power cards: three to choose from after every wave, rarer ones more often on later waves and after a boss
+function deal(){let own=s.perk||{},bag=Object.keys(POWERS).filter(k=>(own[k]||0)<POWERS[k].max),luck=(s.wave%5?0:1)+Math.min(1,s.wave/20),out=[]
+while(out.length<3&&bag.length){let w=bag.map(k=>[10,4+3*luck,1.2+2*luck][POWERS[k].rank]),r=Math.random()*w.reduce((a,b)=>a+b,0),j=0;while((r-=w[j])>0&&j<bag.length-1)j++;out.push(bag.splice(j,1)[0])}
+s.cards=out;return out.length}
+function choose(j){let k=s.phase=='draft'&&s.cards[j];if(!k)return false;let me=s.p[0];s.perk={...s.perk,[k]:(s.perk?.[k]||0)+1};if(k=='vigor')me.hp+=200;s.cards=[];round();return true}
+function reroll(){if(s.phase!='draft'||!(s.rerolls>0))return false;s.rerolls--;deal();return true}
 function spawn(id){
 if(N==2)return {x:0,z:id?9:-9,yaw:id?Math.PI:0}
 let k=teams[id],mates=teams.filter(t=>t==k).length
@@ -102,15 +119,25 @@ const PUSH=[14,1,24,7,1,10,5,19,0,6,4,6,3,16,1,8,4,6,12,9],STAGGER=[.24,.04,.23,
 function hit(p,q,n,from=p,by=p.i){
 let b=q.buff;if(!n||!q.hp||b.dash||b.veil||q.team==p.team)return false
 let raw=n,strong=Math.min(1,Math.max(.3,raw/86)),t=dist(from,q)<.1?p.yaw:angle(from,q)
-n=Math.round(n*(p.buff.awake?1.14:1)*(p.buff.weak?.75:1)*(p.buff.pact?1.35:1)*(p.boss?1.2:1)*(s.ai[p.id]?AI[s.ai[p.id]][6]:1)*(b.awake?.89:1)*(b.iron?.6:1))
+let crit=raw>=10&&!dot&&p.perk&&Math.random()<.15*pk(p,'fury'),pow=p.perk?(1+.18*pk(p,'might'))*(q.boss?1+.3*pk(p,'slayer'):1)*(crit?2:1):1
+n=Math.round(n*pow*(p.buff.awake?1.14:1)*(p.buff.weak?.75:1)*(p.buff.pact?1.35:1)*(p.boss?1.2:1)*(s.crowd&&p.team&&!p.dragon?s.crowd:1)*(s.ai[p.id]?AI[s.ai[p.id]][6]:1)*(b.awake?.89:1)*(b.iron?.6:1))
 let absorb=Math.min(q.shield,n);q.shield-=absorb;n=Math.min(q.hp,n-absorb);q.hp-=n;if(!q.shield)delete b.armor
+if(p.perk||q.perk)powered(p,q,raw,n)
 let a=s.stats[p.id];a.damage+=n;a.hits++
-if(raw>=10&&!b.iron){q.kx=Math.sin(t)*PUSH[by]*strong;q.kz=Math.cos(t)*PUSH[by]*strong
+if(raw>=10&&!b.iron&&!(dot&&p.perk)){q.kx=Math.sin(t)*PUSH[by]*strong;q.kz=Math.cos(t)*PUSH[by]*strong
 // Enemies in Survival stay staggered; against a player a short recovery window stops endless locks.
 if(!b.steady){b.stagger=STAGGER[by];b.steady=STAGGER[by]+.5}}
-if(!p.buff.awake)p.u=Math.min(100,p.u+n*.138+(raw>=10?3:.9))
+if(!p.buff.awake)p.u=Math.min(100,p.u+(n/pow*.138+(raw>=10?3:.9))*(p.perk?1+.4*pk(p,'sigil'):1))
 if(!b.awake)q.u=Math.min(100,q.u+n*.08)
-emit('hit',q,q,{big:q.big,from:p.id,i:by,n,absorb,w:strong,t,dead:q.hp?0:1});return true}
+emit('hit',q,q,{crit:crit?1:0,big:q.big,from:p.id,i:by,n,absorb,w:strong,t,dead:q.hp?0:1});return true}
+// what the power cards do when a blow lands
+let dot=false // burning and poison ticks set off no further powers
+function powered(p,q,raw,n){
+if(pk(p,'leech'))p.hp=Math.min(p.max,p.hp+Math.round(n*.08*pk(p,'leech')))
+if(raw>=10&&!dot){if(pk(p,'frost'))q.buff.slow=Math.max(q.buff.slow||0,1);if(pk(p,'ember')&&q.hp){let dps=16*pk(p,'ember');if(!q.poison||q.poison.dps<=dps)q.poison={left:3,dps,id:p.id,t:q.poison?.t||0,fire:1}}}
+if(!q.hp&&pk(p,'harvest'))p.hp=Math.min(p.max,p.hp+70*pk(p,'harvest'))
+if(!q.hp&&pk(q,'phoenix')&&!q.reborn){q.reborn=1;q.hp=300;q.buff.veil=1.5;emit('phoenix',q);s.zones.push({u:++s.uid,...at(q),size:6,delay:.05,kind:'fire',count:1,n:80,id:q.id,i:5,w:.6})}
+if(pk(q,'thorns')&&raw>=10&&!dot&&q.hp&&!(q.revenge>s.elapsed)){q.revenge=s.elapsed+1.2;s.zones.push({u:++s.uid,...at(q),size:5.5,delay:.05,kind:'bones',count:1,n:28*pk(q,'thorns'),id:q.id,i:18,w:.5})}}
 function transit(o){if(o.lock>0)return;if(o.gated&&s.p.some(p=>p.gates.some(g=>dist(o,g)<1.6)))return;o.gated=0;for(let p of s.p)if(p.gates.length==2)for(let j=0;j<2;j++)if(dist(o,p.gates[j])<1.45&&Math.abs(1.54-o.y)<1.8){let g=p.gates[1-j];o.x=g.x;o.z=g.z;o.lock=.65;if(o.buff)o.gated=1;emit('transit',p,o);return true}}
 function collide(p){bound(p);for(let b of s.blocks)if(b.hp&&dist(b,p)<1.55&&p.y<2.9)Object.assign(p,at(b,1.56,angle(b,p)))}
 function solid(o,r=.32){return s.blocks.find(b=>b.hp&&dist(b,o)<1.13+r&&o.y<2.8)}
@@ -150,7 +177,7 @@ function cast(p,k,u){
 let b=p.buff,i=p.i
 let shatter=i===4&&k===1&&foes(p).some(q=>q.buff.stun>0&&q.stunBy==p.id)
 if(k==null||b.stun||p.cd[k]>1e-6&&!shatter||k===0&&p.by&&i!==0||(k===3||k===2)&&i!==4)return
-if(k===5){b.dash=.18;b.veil=Math.max(b.veil||0,.32);delete b.stagger;p.cd[5]=1.25;emit('cast',p,p,{k});return}
+if(k===5){b.dash=.18;b.veil=Math.max(b.veil||0,.32);delete b.stagger;p.cd[5]=1.25;emit('cast',p,p,{k});if(pk(p,'trail')){s.zones.push({u:++s.uid,...at(p),size:2.3,delay:.1,kind:'fire',count:2+2*pk(p,'trail'),gap:.4,n:16,id:p.id,i:5,w:.3});p.trail=.17}return}
 if(k===4){if(p.u<100||b.awake)return;b.awake=10;p.u=0;s.stats[p.id].ults++;emit('cast',p,p,{k});p.ult=.55;return} // the mega skill follows the transformation
 if(k===2){b.fast=5;p.cd[2]=9;emit('cast',p,p,{k});return}
 if(p.pending||p.leap||p.charge||p.storm||p.puppet)return
@@ -165,10 +192,12 @@ function animateCast(p,u){
 let q=foe(p),b=p.buff,a=p.pending,i=p.i
 if(!a)return
 a.left-=dt;p.wind=Math.min(1,1-a.left/a.windup)
-if(i===2&&!a.k){p.charge=Math.min(1,p.charge+dt*.94);if(u.hold)return}
+if(i===2&&!a.k&&!a.echo){p.charge=Math.min(1,p.charge+dt*.94);if(u.hold)return}
 if(a.left>1e-7)return
+if(a.echo&&i===2)p.charge=.45
 let k=a.k,aim=target(p,u),locked=locks(p,u),t=locked&&i!==3?angle(p,q):p.yaw,power=k?1:i===2?.29+.71*p.charge:.54
-delete p.pending;b.strike=k?.62:.4;p.strikeMax=b.strike;p.anim=k?1:0
+delete p.pending;if(!k&&!a.echo&&Math.random()<.3*pk(p,'twin'))p.twin=.13
+b.strike=k?.62:.4;p.strikeMax=b.strike;p.anim=k?1:0
 let stopped=foes(p).filter(o=>o.buff.stun>0&&o.stunBy==p.id),shatter=i===4&&k===1&&stopped.length>0
 if(locked&&i!==3&&!(k&&(i===7||i===8)))aim={...at(q),y:q.y}
 p.casts=(p.casts||0)+1
@@ -313,7 +342,7 @@ if(p.puppet||p.storm)p.out=.85+.11*Math.sin(s.elapsed*7)
 // Vharzul, the dragon of every tenth wave plus five. It walks, bites, sweeps its tail, breathes fire and spits fireballs; below 70% health it
 // also takes off, rains fire and dives. Every attack has a wind-up to read. act.k is the action, act.t its age.
 function dragon(p){
-if(p.poison){let v=p.poison;v.left-=dt;v.t+=dt;if(v.t>=.5){v.t-=.5;hit(s.p[v.id],p,Math.round(v.dps*.5),p,14)}if(v.left<=0||!p.hp)delete p.poison}
+if(p.poison){let v=p.poison;v.left-=dt;v.t+=dt;if(v.t>=.5){v.t-=.5;dot=true;hit(s.p[v.id],p,Math.round(v.dps*.5),p,v.fire?5:14);dot=false}if(v.left<=0||!p.hp)delete p.poison}
 let b=p.buff,q=s.p[0],a=p.act,d=dist(p,q),t=angle(p,q),err=Math.atan2(Math.sin(t-p.yaw),Math.cos(t-p.yaw)),was=a.t
 p.kx=p.kz=p.dx=p.dz=0;p.held=0;p.u=0;p.mp=100;if(!b.armor)p.shield=0
 p.rage=p.hp<p.max*.35?1:0;p.look=Math.max(-1,Math.min(1,err))
@@ -372,23 +401,27 @@ input(id,{yaw:t+(Math.random()-.5)*aim,range:d,x:Math.sin(dir),z:Math.cos(dir),c
 function tick(){
 if(s.phase=='result'||s.pause)return
 s.seq++;s.elapsed+=dt;s.left-=dt
-if(s.phase!='fight'){if(s.left<.00001){if(s.phase=='win')round();else if(s.phase=='reveal')phase('count',3);else phase('fight',s.survival?9999:120)}return}
+if(s.phase=='draft')return
+if(s.phase!='fight'){if(s.left<.00001){if(s.phase=='win'&&s.survival&&deal()){phase('draft',9999);return}if(s.phase=='win')round();else if(s.phase=='reveal')phase('count',3);else phase('fight',s.survival?9999:120)}return}
 s.ai.forEach((v,id)=>v&&think(id))
 for(let p of s.p){
 let id=p.id,u=inputs[id],b=p.buff,h=hist[id];h.push({...at(p),hp:p.hp,y:p.y});if(h.length>241)h.shift()
 for(let k in b)if((b[k]-=dt)<1e-7)delete b[k]
 if(!b.armor)p.shield=0;if(!b.gate&&p.gates.length===2){p.gates=[];emit('closed',p)}
 p.lock=Math.max(0,(p.lock||0)-dt);p.held=Math.max(0,p.held||0)
-p.mp=Math.min(100,p.mp+dt*8);p.cd=p.cd.map((v,k)=>Math.max(0,v-dt*(k===0&&b.fast?2:1)));if(!p.dragon)p.yaw=u.yaw||0;p.ack=u.seq
+p.mp=Math.min(100,p.mp+dt*8*(p.perk?1+.6*pk(p,'clarity'):1));p.cd=p.cd.map((v,k)=>Math.max(0,v-dt*(k===0&&b.fast?2:1)*(!p.perk?1:k==5?1+pk(p,'dash'):1/.85**pk(p,'haste'))))
+if(pk(p,'storm')&&p.hp&&(p.bolt=(p.bolt??1.5)-dt)<=0){let q=foes(p).filter(q=>q.hp&&dist(p,q)<26).sort((a,b)=>dist(p,a)-dist(p,b))[0];p.bolt=q?3:.4;if(q)for(let j=0;j<pk(p,'storm');j++)s.zones.push({u:++s.uid,...at(q),size:2.4,delay:.22+j*.16,kind:'strike',count:1,n:42,id:p.id,i:6,w:.5})}
+if(p.trail>0&&(p.trail-=dt)<=0&&p.hp){delete p.trail;s.zones.push({u:++s.uid,...at(p),size:2.3,delay:.1,kind:'fire',count:2+2*pk(p,'trail'),gap:.4,n:16,id:p.id,i:5,w:.3})};if(!p.dragon)p.yaw=u.yaw||0;p.ack=u.seq
 if(s.ai[id]&&p.by&&Math.random()<(1.5+s.ai[id]*1.6)*dt)p.clicks=Math.min(4,(p.clicks||0)+1) // the AI struggles too, faster on harder levels
 if(p.dragon){dragon(p);continue}
 struggle(p)
-if(p.poison){let v=p.poison;v.left-=dt;v.t+=dt;if(v.t>=.5){v.t-=.5;hit(s.p[v.id],p,Math.round(v.dps*.5),p,14)}if(v.left<=0||!p.hp)delete p.poison}
+if(p.poison){let v=p.poison;v.left-=dt;v.t+=dt;if(v.t>=.5){v.t-=.5;dot=true;hit(s.p[v.id],p,Math.round(v.dps*.5),p,v.fire?5:14);dot=false}if(v.left<=0||!p.hp)delete p.poison}
 if(b.ground){delete b.fly;if(p.y>0)p.vy=Math.min(p.vy||0,-16)}
 if(b.stun){u.cast=null;continue}
 if(!p.hp&&N>2)continue
 stride(p,u);collide(p);transit(p);if(!p.hp)continue
 let key=u.cast??(u.hold?0:null)
+if(p.twin>0&&(p.twin-=dt)<=0){delete p.twin;if(!p.pending&&!p.leap&&!p.storm&&!p.puppet&&!p.charge&&!b.stun)p.pending={k:0,windup:.06,left:.06,echo:1}}
 cast(p,key,u);u.cast=null;animateCast(p,u);channels(p,u)
 }
 s.shots=s.shots.filter(o=>{
@@ -445,8 +478,8 @@ for(let p of s.p)if(Math.hypot(p.x,p.z)>s.radius&&s.seq%15==0)p.hp=Math.max(0,p.
 if(!alive.length){phase('win',2);s.winner=-1}
 else if(alive.length==1)end(alive[0])
 }
-return {s,input,tick,events,end}}
+return {s,input,tick,events,end,choose,reroll}}
 function predict(p,u,blocks,ticks){let m={...p,buff:{...p.buff}};if(m.buff.stun)return m;for(let j=0;j<ticks;j++){m.yaw=u.yaw;stride(m,u);bound(m);for(let b of blocks)if(b.hp&&dist(b,m)<1.55&&m.y<2.9)Object.assign(m,at(b,1.56,angle(b,m)))}return m}
-return {game,slots,kit,ESCAPE,predict,windups,roster,maps,angle,dist,at,bound}
+return {POWERS,game,slots,kit,ESCAPE,predict,windups,roster,maps,angle,dist,at,bound}
 })()
 if(typeof module!='undefined')module.exports=Duel

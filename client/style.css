@@ -49,3 +49,21 @@ body.pad :is(button,input,select,[onclick]):focus{outline:3px solid #ffd27a;outl
 .drake .duo .fighter:last-child .health{height:16px;border-color:#ff9a5c}.drake .duo .fighter:last-child .health span{background:linear-gradient(90deg,#ffb04a,#e0311c)}.drake .duo .fighter:last-child .mana{display:none}
 .wavebanner.low{top:auto;bottom:4%;transform:translate(-50%,0)}
 .wavebanner.low h1{margin:0;font-size:72px}
+/* power cards */
+.draft{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:radial-gradient(#0a0a2466,#04051ae8);text-align:center;padding:2vh 3vw;overflow:auto}
+.draft>small{letter-spacing:2px;text-transform:uppercase;color:#d9c08a}.draft h2{margin:0;font-size:min(46px,6vh)}
+.powers{display:flex;gap:22px;justify-content:center;width:min(960px,94vw)}
+.powercard{--r:#9fb4d8;position:relative;flex:1;max-width:290px;min-height:min(390px,56vh);display:flex;flex-direction:column;align-items:center;gap:1.2vh;padding:22px 20px 20px;margin:0;background:linear-gradient(170deg,color-mix(in srgb,var(--r) 24%,#12132c),#0a0b1f 62%);border:2px solid var(--r);border-radius:14px;color:#f4efe2;text-transform:none;letter-spacing:0;cursor:pointer;transition:transform .16s,box-shadow .16s;animation:dealt .42s cubic-bezier(.2,.9,.3,1.2) backwards}
+.powercard:nth-child(2){animation-delay:.08s}.powercard:nth-child(3){animation-delay:.16s}@keyframes dealt{from{transform:translateY(60px) rotate(4deg);opacity:0}}
+.powercard:hover,.powercard:focus{transform:translateY(-10px);box-shadow:0 14px 44px color-mix(in srgb,var(--r) 55%,transparent);outline:none;background:linear-gradient(170deg,color-mix(in srgb,var(--r) 40%,#12132c),#0c0d26 70%)}
+.powercard small{color:var(--r);letter-spacing:2px;text-transform:uppercase;font-size:12px}.powercard i{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--r) 34%,transparent),transparent 70%)}
+.powercard svg{width:68px;height:68px}.powercard svg,.own svg{fill:none;stroke:var(--r);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.powercard b{font:600 25px Georgia,serif;color:#fff}.powercard p{margin:0;font-size:16px;line-height:1.4;color:#d9d8e8;flex:1}
+.pips{display:flex;gap:6px;height:10px}.pips u{width:9px;height:9px;border:1px solid var(--r);transform:rotate(45deg)}.pips .on{background:var(--r)}.pips .next{background:var(--r);animation:glint 1s infinite alternate}@keyframes glint{from{opacity:.25}}
+.powercard kbd{font:600 14px system-ui;border:1px solid #fff5;border-radius:5px;padding:2px 9px;color:#fff}
+.r1{--r:#c58bff}.r2{--r:#ffc24a}.reroll{letter-spacing:1px}
+.owned{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.own{--r:#9fb4d8;position:relative;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--r);border-radius:8px;background:#0a0b1fcc}.own.r1{--r:#c58bff}.own.r2{--r:#ffc24a}.own svg{width:22px;height:22px}.own sub{position:absolute;right:-4px;bottom:-5px;background:var(--r);color:#0a0b1f;font:700 11px/14px system-ui;min-width:14px;border-radius:7px;text-align:center}
+.cross~.owned{position:absolute;left:3vw;bottom:4%;max-width:230px;justify-content:flex-start}
+.float.crit{font-size:46px;color:#ffd24a!important;text-shadow:0 0 14px #ff7a1c}
+@media(max-height:600px){.powercard i{width:64px;height:64px}.powercard svg{width:44px;height:44px}.powercard{padding:12px}.powercard b{font-size:20px}.powercard p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.powercard,.pips .next{animation:none}}
