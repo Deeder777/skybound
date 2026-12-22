@@ -390,7 +390,7 @@ emit('burst',p,o,{n:o.size,i:o.i,w:o.w,t:p.yaw,kind:o.kind,g:o.n>20?1:0});if(o.n
 o.delay+=o.gap||0;return --o.count>0})
 for(let a of s.p)for(let b of s.p)if(a.id<b.id&&(N==2||a.hp&&b.hp)&&!s.ghost&&dist(a,b)<1.46&&Math.abs(a.y-b.y)<1.9){let dir=dist(a,b)<.001?a.yaw:angle(a,b),gap=(1.46-dist(a,b))*.5;Object.assign(a,at(a,-gap,dir));Object.assign(b,at(b,gap,dir));collide(a);collide(b)}
 if(s.survival){let me=s.p[0];s.foes=s.p.filter(p=>p.team==1&&p.hp).length // Survival ends when the survivor falls; a cleared wave rests two seconds
-if(!me.hp){s.kills+=s.p.filter(p=>p.team==1&&!p.hp).length;s.winner=1;phase('result',0)}else if(!s.foes){s.winner=0;phase('win',2)}return}
+if(!me.hp){s.kills+=s.p.filter(p=>p.team==1&&!p.hp).length;s.winner=1;phase('result',0)}else if(!s.foes){s.winner=0;phase('win',3)}return}
 let health=s.score.map((_,k)=>s.p.reduce((n,p)=>n+(p.team==k?p.hp:0),0)),alive=health.map((h,k)=>h>0?k:-1).filter(k=>k>=0)
 if(s.left<=0){let top=Math.max(...health);if(s.radius==20&&health.filter(h=>h==top).length==1)return end(health.indexOf(top))
 s.radius=Math.max(.1,s.radius-dt*.83)

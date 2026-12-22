@@ -55,7 +55,7 @@ if(m.action=='mode'&&r.open&&setup&&p===r.members[0]&&MODES[m.mode]>=r.members.l
 if(m.action=='level'&&r.open&&setup&&p===r.members[0]&&[1,2,3,4].includes(m.level)){r.level=m.level;notify(r)}
 if(m.action=='team'&&r.mode=='2v2'&&setup&&!p.ready&&!p.again&&r.members.filter(a=>a.team==1-p.team).length<2){p.team=1-p.team;notify(r)}
 // Private rooms: choose a character in the lobby or between matches. Each one can be taken once
-if(m.action=='pick'&&r.open&&Number.isInteger(m.pick)&&m.pick>=-1&&m.pick<10&&(r.g?r.g.s.phase=='result'&&!p.again:!p.ready)){
+if(m.action=='pick'&&r.open&&Number.isInteger(m.pick)&&m.pick>=-1&&m.pick<D.roster.length&&(r.g?r.g.s.phase=='result'&&!p.again:!p.ready)){
 if(m.pick>=0&&r.members.some(a=>a!==p&&a.pick==m.pick))send(w,{notice:'Your rival already has that character'});else{p.pick=m.pick;notify(r)}}
 if(m.action=='again'&&r.g?.s.phase=='result'){if(r.mode=='1v1'&&r.members.some(a=>!a.w))return err('Opponent left');p.again=true;notify(r);if(r.members.every(a=>a.again||!a.w)){r.members=r.members.filter(a=>a.w);start(r)}}
 if(m.action=='input'&&r.g&&!r.g.s.pause)r.g.input(r.members.indexOf(p),{...m,lag:Math.round((w.rtt||0)*.03)})

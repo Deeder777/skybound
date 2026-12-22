@@ -40,13 +40,13 @@ def orin():
     # floating fragments held by his own gravity
     for s in(1,-1):
         for q in range(3):f.add(f.attach(hard(plate([(-.02,0),(.02,.01),(.015,.05),(-.015,.04)],.01,.5,['#3a2f55','#1e182c',sv][q],.25)),'torso',.86-.08*q,s*(118+18*q),.11+.03*q,roll=s*.4*q,bone=U,ref=t))
-    # long silver hair drifting weightlessly outward, framed by a slim crown
+    # medium layered silver hair, tips kicking outward, under a slim crown
     hd=f.b('C_Head');c0,dk='#eceaf8','#7a6cae';W=Wig(f,c0,dk,'#fff',tip='#9a74ff');W.cap('#a79cc8',low=-20)
     b_=vroid_hair(f,'HairSample_Male',c0,dk,'#cdbcff',xf=lambda P:P*[1.03,1.0,1.03]);rng=np.random.default_rng(10)
-    for r_ in range(2):
+    for r_ in range(3):
         for k in range(17):
-            u=k/16*2-1;a=180+u*92;p=W.skull(a,46+14*r_,.004);q=W.skull(a,10,.02+.01*r_);d=np.array([math.sin(math.radians(a)),0,math.cos(math.radians(a))]);l=(.62-.16*abs(u))*(.85+.3*rng.random());sp=.1+.16*abs(u)+.05*rng.random()
-            W.strand([p,q,q+d*sp*.25+[0,-l*.35,0],q+d*sp*.7+[0,-l*.72,-.02],q+d*sp*1.35+[0,-l*.92,-.03],q+d*sp*2.0+[0,-l*.86+.05*rng.random(),-.03]],.034*(.85+.3*rng.random()),.45,n=18,peak=.45,dark=r_==0 and k%3==0).chain=3+min(4,int((u+1)/2*5))
+            u=k/16*2-1;a=180+u*98;p=W.skull(a,50+9*r_,.004);q=W.skull(a,14-6*r_,.018+.008*r_);d=np.array([math.sin(math.radians(a)),0,math.cos(math.radians(a))]);l=(.2-.04*r_)*(.85+.3*rng.random());sp=.012+.016*rng.random()
+            W.strand([p,q,q+d*.012+[0,-l*.5,0],q+d*(sp*.5+.004)+[0,-l*.85,0],q+d*(sp*1.5+.01)+[0,-l*1.08,0]],.036*(.85+.3*rng.random()),.4,n=16,peak=.45,dark=r_==0 and k%3==0)
     f.hairmesh=join(b_,rigplus(W))
     f.add(tube([W.skull(a,40-.003*a*a*.5,.034) for a in np.linspace(-84,84,25)],.005,6,smooth=False,c=g,a=.5).bone(H),gem(.011,.02,.009,gl).move(*W.skull(0,40,.042)).bone(H))
     for s in(1,-1):f.add(horn([W.skull(s*58,34,.03),W.skull(s*66,46,.06),W.skull(s*66,62,.1)+[0,.03,0]],.009,g,.5,6,10).bone(H),torus(.011,.0025,14,5,g).rot('y',pi/2).move(s*.093,hd[1]+.028,.0).bone(H))

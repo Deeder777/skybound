@@ -265,6 +265,14 @@ const HANG=P(body(-.35,0,0,.0,.3),arm('L',.2,1.5,0,.3),arm('R',.2,1.5,0,.3),leg(
 const GATHER=P(body(.5,0,0,-.28),arm('L',.9,.1,.4,1.7),arm('R',.9,.1,.4,1.7),leg('L',.85,.14,1.4),leg('R',.35,.18,1.25))
 const BURST=P(body(-.4,0,0,.06,.1),arm('L',.15,1.4,0,.35,0,-.3),arm('R',.15,1.4,0,.35,0,-.3),leg('L',.2,.18,.2,-.5),leg('R',-.25,.2,.35,-.6))
 const WIN=[0,1,2,3,4,5,6,7,8,9].map(i=>P(body(-.08,i%2?.2:-.2),i==5||i==6?P(arm('L',.5,.5,0,1.9),arm('R',2.9,.15,0,.2)):i==0?P(arm('L',.1,.3,0,.6),arm('R',2.5,.25,0,.35,.3,0)):P(arm('L',.2,.25,.3,1.5),arm('R',2.1,.45,0,.5)),leg('L',.12,.1,.08),leg('R',-.08,.12,.06)))
+// Victory dance, three seconds: easy arm swings, "you" (point at the rival), "I'm taller" (flat hand overhead), then a call-me hand.
+const DANCE=(()=>{
+let sway=q=>P(body(.04,.3*q,.16*q,-.03,.05),arm('L',q>0?.95:.55,q>0?.6:.2,0,q>0?1.15:1.35),arm('R',q>0?.55:.95,q>0?.2:.6,0,q>0?1.35:1.15),leg('L',.1,.16,.22),leg('R',.1,.16,.22))
+let you=P(body(.1,.35,-.08,-.03),arm('R',1.5,.12,0,.12),arm('L',-.25,.62,0,1.75),leg('L',.3,.16,.35),leg('R',-.15,.2,.12))
+let tall=P(body(-.08,-.12,.1,.0,-.05),arm('R',2.35,.55,0,1.25,0,.6),arm('L',-.25,.62,0,1.75),leg('L',.02,.14,.05),leg('R',.06,.24,.3))
+let call=P(body(-.06,.18,-.12,-.02,-.02),arm('R',.75,.55,0,2.25),arm('L',-.25,.62,0,1.75),leg('L',.06,.2,.12),leg('R',.12,.22,.3))
+return [[0,sway(1)],[.36,sway(-1)],[.72,sway(1)],[1.08,sway(-1)],[1.42,you],[1.8,you],[2.02,tall],[2.4,tall],[2.62,call],[9e9,call]]})()
+const FINGERS={you:{Index:0},call:{Thumb:0,Little:0},tall:{Thumb:0,Index:0,Middle:0,Ring:0,Little:0}}
 // Weapon direction then edge direction, in body space (x left, y up, z forward)
 const AIM=[
 {idle:[-.35,-.62,.7, 0,-.7,-.6],wind:[-.35,.8,-.75, 0,.5,.8],hit:[.75,-.45,.6, .6,-.75,-.2],alt:[.85,.45,-.3, -.4,.2,.8],althit:[-.95,-.05,.45, -.5,-.1,-.8],swind:[0,.75,-.75, 0,.6,.7],shit:[0,-.75,.65, 0,-.6,-.7]},
@@ -337,6 +345,7 @@ let pos=V(),wind=V(),accum={}
 function layer(p,w){if(w<=.0005||!p)return;for(let k in p){let a=p[k],o=accum[k];if(k=='_y'){accum._y=(accum._y||0)+a*w;continue}o??=accum[k]=[0,0,0];o[0]+=a[0]*w;o[1]+=a[1]*w;o[2]+=a[2]*w}}
 function morph(n,v){for(let m of faceMesh){let k=m.morphTargetDictionary[n];if(k!=null)m.morphTargetInfluences[k]=v}}
 const ease=(a,b,r,d)=>a+(b-a)*(1-exp(-r*d))
+let danced=0
 function pose(t,p={},intro=0,outcome=0){
 let d=st.last===null?0:clamp(t-st.last,0,.05),snap=st.last===null;st.last=t;if(opts.still)d=0
 let b=p.buff||{},yaw=root.rotation.y+(h.yawOffset||0),vx=p.dx||0,vz=p.dz||0,sp=Math.hypot(vx,vz),f=(vx*sin(yaw)+vz*cos(yaw))/max(sp,.001),r=(vx*cos(yaw)-vz*sin(yaw))/max(sp,.001)
@@ -346,6 +355,8 @@ E('move',clamp(sp/3.2),13);E('run',clamp((sp-4)/6),9);E('fwd',sp>.3?f:st.fwd,12)
 E('fly',fly,8);E('air',air,14);E('dash',b.dash||p.dashing?1:0,b.dash?38:11);E('stun',b.stun?1:0,16);E('hang',p.held?1:0,12)
 if(b.stun&&!outcome){own.flash.value*=.8;return}                           // frozen in time: hold the exact pose
 E('fall',outcome<0?1:0,7);E('win',outcome>0?1:0,5);E('intro',intro?1:0,7)
+danced=outcome>0?danced+d:0;let dancing=outcome>0&&danced<3.6
+for(let k of ['Weapon','WeaponL','ShieldL'])if(find[k])find[k].visible=!(outcome>0)            // both hands free for the dance
 E('wind',p.wind||0,45);E('out',p.out||0,45);E('hold',p.hold||p.charge?1:0,15)
 st.n=p.n||0;if(p.hp!=null){if(p.hp<st.hp-9)st.hurt=1;st.hp=p.hp}if(p.flinch)st.hurt=max(st.hurt,p.flinch);st.hurt*=exp(-8*d)
 let aw=b.awake||0,since=aw?(p.awMax||10)-aw:9,gather=aw&&since<.62?smooth(since/.18)*(1-smooth((since-.5)/.12)):0,burst=aw?smooth((since-.52)/.12)*(1-smooth((since-1.15)/.4)):0
@@ -361,9 +372,9 @@ let wPose=special?cfg.swind:odd&&cfg.alt?cfg.alt:cfg.wind,hPose=special?cfg.shit
 let ch=st.hold*(1-st.wind*(p.charge?0:1)),hPoseHold=p.charge?cfg.wind:cfg.hold||cfg.hit
 let top_=clamp(st.fall+st.win*(1-st.fall)+gather+burst+st.dash*.95+st.hang),free=1-top_,a1=st.wind*free*(1-ch),a2=st.out*(1-ch)*free*(1-st.wind*.5),a3=ch*free,rest=max(0,free-a1-a2-a3),hurt=st.hurt*.6*rest
 layer(cfg.idle,(rest-hurt)*(1-st.fly*.75));layer(FLY,(rest-hurt)*st.fly*.75);layer(HURT,hurt);layer(wPose,a1);layer(hPose,a2);layer(hPoseHold,a3)
-layer(DOWN,st.fall);layer(WIN[i],st.win*(1-st.fall));layer(GATHER,gather);layer(BURST,burst);layer(DASH,st.dash*.95*(1-st.fall));layer(HANG,st.hang*(1-st.dash))
+layer(DOWN,st.fall);if(outcome>0){let j=0;while(DANCE[j+1][0]<=danced)j++;let [t0,a0]=DANCE[j],[t1,b0]=DANCE[j+1],q=smooth((danced-t0)/min(.3,t1-t0)),w=st.win*(1-st.fall);layer(a0,w*(1-q));layer(b0,w*q)}else layer(WIN[i],st.win*(1-st.fall));layer(GATHER,gather);layer(BURST,burst);layer(DASH,st.dash*.95*(1-st.fall));layer(HANG,st.hang*(1-st.dash))
 // locomotion on the legs, opposing arms and hips
-let m=st.move*(1-st.fly)*(1-st.air)*(1-st.dash)*(1-st.fall),run=st.run;st.cycle+=d*(5.6+min(sp,13)*.78)*(st.fwd<-.3?-1:1)
+let m=(outcome>0?1-st.win:1)*st.move*(1-st.fly)*(1-st.air)*(1-st.dash)*(1-st.fall),run=st.run;st.cycle+=d*(5.6+min(sp,13)*.78)*(st.fwd<-.3?-1:1)
 let c=st.cycle,S=sin(c),C=cos(c),add=(k,x,y=0,z=0)=>{let o=accum[k]??=[0,0,0];o[0]+=x;o[1]+=y;o[2]+=z}
 for(let s=0;s<2;s++){let n=side(s),q=s?-1:1,sw=q*S,up=max(0,q*C)
 let L=accum['leg'+n]??=[0,0,0],K=accum['kn'+n]??=[0,0,0],F=accum['ft'+n]??=[0,0,0],w=m*.94
@@ -372,6 +383,7 @@ K[0]+=(.16+up*(.75+1.0*run)+.12*run-K[0])*w;F[0]+=(-.1+.42*max(0,-sw)-.2*up-F[0]
 let arms=m*(1-act)*(1-a3)*(i==8?.35:1);add('arm'+n,sw*(.34+.5*run)*arms,0,0);add('el'+n,0,(s?1:-1)*(.25+.5*run)*arms)
 if(i==5||i==6)add('arm'+n,0,0,(s?-1:1)*-.1*run*arms)
 if(st.air){L[0]+=(s?-.75:-.1)*st.air*.8;K[0]+=(s?1.1:.55)*st.air*.8;F[0]+=.4*st.air}}
+if(outcome>0){let w=st.win,u=danced*2*PI/.36,h2=.5-.5*cos(u);accum._y-=.045*h2*w;for(let n of 'LR'){add('leg'+n,-.16*h2*w);add('kn'+n,.32*h2*w);add('ft'+n,-.16*h2*w)}add('head',.09*h2*w);add('chest',.04*h2*w)}
 let br=sin(t*(1.7+i*.05)+i),calm=(1-m)*(1-act)
 add('up',.018*br);add('chest',.014*br+(.1+.16*run+(i==6?.16:0))*m*st.fwd,S*.1*m);add('hips',0,-S*.14*m,S*.04*m);add('head',-.02*br-.08*m*st.fwd,.07*sin(t*.63+i*2)*calm)
 for(let s=0;s<2;s++){let n=side(s),q=s?1:-1;add('sh'+n,0,0,-q*.02*br);add('arm'+n,.02*sin(t*1.3+s*2),0,q*.025*br)}
@@ -381,7 +393,8 @@ if(burst)add('head',-.15*burst);if(gather){let z=.02*sin(t*70)*gather;add('chest
 add('hips',0,-st.str*.35*m);add('chest',0,st.str*.3*m)
 for(let k in B){let o=accum[k],n=bones[B[k]];if(!n)continue;if(!o){n.rotation.set(0,0,0);continue}n.rotation.set(o[0],o[1],o[2])}
 let pack=max(st.fall*.3,0)
-for(let [n,s,f_,k] of fingers){let g=cfg.grip[s];if(aw&&burst)g=min(g,.15+.85*(cfg.grip[s]>.9&&i!=5?1:0));let relax=.16+.07*({Index:0,Middle:1,Ring:2,Little:3}[f_]||0)+.03*sin(t*1.4+k+s),q=s?1:-1
+let sign=outcome>0?danced>2.5?'call':danced>1.95?'tall':danced>1.3?'you':'':''
+for(let [n,s,f_,k] of fingers){let g=cfg.grip[s];if(outcome>0)g=s&&sign?FINGERS[sign][f_]??1:sign?.8:.25;if(aw&&burst)g=min(g,.15+.85*(cfg.grip[s]>.9&&i!=5?1:0));let relax=.16+.07*({Index:0,Middle:1,Ring:2,Little:3}[f_]||0)+.03*sin(t*1.4+k+s),q=s?1:-1
 if(f_=='Thumb'){n.rotation.set(0,q*(k==1?.25+.35*g:.2+.55*g),-q*-.15*g*(k==1));continue}
 let claw=i==8?(k==1?.05+.25*sin(t*3.1+k+({Index:0,Middle:1.4,Ring:2.6,Little:3.9})[f_])*(.5+st.hold):.35):0
 n.rotation.set(0,0,q*(g>.12?relax*(1-g)+g*(k==1?1.15:k==2?1.42:.85):relax)*(i==8?.6:1)+q*claw)}

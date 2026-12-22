@@ -1056,7 +1056,10 @@ if(dist(P,q)<1.05&&Math.abs(P.y+1.12-q.y)<1.14){remove(shots,s);if(ClassicKits.g
 if(!enemies.length){if(wave>=5&&!practice)return finish(true);delay+=d;if(delay>1.4){delay=0;if(practice)wave=0;next()}}}
 
 
-function finish(win){cancelHold();mode='end';document.exitPointerLock?.();$('menu').hidden=false;$('hud').hidden=true;$('hurt').style.opacity=0;$('desc').textContent=(win?'Shrine defended!':'You fell on wave '+wave+'.')+'　'+kills+' foes defeated.';$('start').textContent='Try again';held=false;keys={};$('practice').textContent='Practice grounds'}
+let party=0
+// clearing the shrine: three seconds of victory dance before the menu
+function finish(win){if(!win)return ending(win);cancelHold();mode='dance';party=3;held=false;keys={};action=null;charge=0;flight=false;P.y=height(P.x,P.z);velocity.set(0,0,0);document.exitPointerLock?.();$('hud').hidden=true;$('hurt').style.opacity=0;if(master&&!mute)VictoryBeat(audio,buses.music)}
+function ending(win){cancelHold();mode='end';document.exitPointerLock?.();$('menu').hidden=false;$('hud').hidden=true;$('hurt').style.opacity=0;$('desc').textContent=(win?'Shrine defended!':'You fell on wave '+wave+'.')+'　'+kills+' foes defeated.';$('start').textContent='Try again';held=false;keys={};$('practice').textContent='Practice grounds'}
 function play(){mixer.hidden=true;mixer.open=false;clock.getDelta();mode='play';$('menu').hidden=$('book').hidden=true;$('hud').hidden=false;music();try{renderer.domElement.requestPointerLock()?.catch(()=>say('Move mouse to aim'))}catch{}}
 function pause(){if(mode!='play')return;cancelHold();mixer.hidden=false;mode='paused';held=false;keys={};document.exitPointerLock?.();$('menu').hidden=false;$('hud').hidden=true;$('desc').textContent='Paused　·　R to restart during play';$('start').textContent='Resume';$('practice').textContent=practice?'Enter arena':'Practice grounds'}
 function book(){cancelHold();if(mode=='book'){mode=prev;$('book').hidden=true;if(mode=='play')play();else $('menu').hidden=false;return}prev=mode;mode='book';held=false;keys={};document.exitPointerLock?.();$('menu').hidden=$('hud').hidden=true;$('book').hidden=false}
@@ -1090,7 +1093,7 @@ let a=action,wind=0,out=0
 if(a){let t=a.age-a.launch;wind=a.sent?1-smooth(t/.123):smooth(a.age/a.windup);out=a.sent?smooth(t/.078)*(1-smooth((t-a.impactDelay-.04)/(a.right?.32:.2))):0;if(storm||puppet)out=.85+.11*sin(time*7)}
 let form=mode!='menu'&&([nullify,flightLeft,armorLeft,0,Math.max(haste,freeze),0,over,portalLeft,fate,mirror][idx]??ClassicKits.active(idx))>0;since=form?since+Math.max(0,time-t0):0;t0=time
 hero.updateMatrixWorld(true);current.yawOffset=hero.rotation.y
-current.pose(time,{survival2:true,awMax:10,dx:velocity.x,dz:velocity.z,y:mode=='menu'?0:P.y-height(P.x,P.z),hp:mode=='play'?hp*10:1000,buff:{fly:flight?1:0,dash:dash>1.07?1:0,awake:form?Math.max(4,10-since):0},charge,hold:storm||puppet?1:0,anim:a?.right?1:0,n:a?.combo||0,wind,out},0,death>.05?-1:0)
+current.pose(time,{survival2:true,awMax:10,dx:velocity.x,dz:velocity.z,y:mode=='menu'?0:P.y-height(P.x,P.z),hp:mode=='play'?hp*10:1000,buff:{fly:flight?1:0,dash:dash>1.07?1:0,awake:form?Math.max(4,10-since):0},charge,hold:storm||puppet?1:0,anim:a?.right?1:0,n:a?.combo||0,wind,out},0,mode=='dance'||mode=='end'&&hp>0?1:death>.05?-1:0)
 for(let k of clones)k.o.userData.g?.copyPose()
 }
 })()
@@ -1113,6 +1116,7 @@ needle.rotation.y=freeze>0?-.3:sim*4;clockface.visible=freeze>0||haste>0;clockfa
 aura.visible=false;aura.position.copy(P).add(up);aura.rotation.y+=d*4;aura.scale.setScalar(charge?.4+charge:1);for(let r of aura.children)r.material.color.set(fate>0?0xff90da:nullify>0?0xff3756:over>0?gold:mint)
 }
 if(mode=='end'&&hp<=0){hero.visible=true;death=damp(death,1,4,d);pose(d)}
+if(mode=='dance'){pose(d);hero.visible=true;let g=hero.rotation.y+Math.PI+.45-.9*smooth(1-party/3);cam.position.lerp(V(P.x+Math.sin(g)*4,P.y+1.45,P.z+Math.cos(g)*4),1-Math.exp(-7*d));cam.lookAt(P.x,P.y+1.25,P.z);if((party-=d)<=0)ending(true)}
 if(mode=='menu'){cam.position.set(-1+.23*sin(time*.21),1.76+sin(time*.55)*.045,5.6);cam.lookAt(-Math.min(3.5,cam.aspect*1.6),1.8,0);hero.rotation.y=-.38;pose(d);aura.visible=clockface.visible=false}
 for(let o of motes.children){o.position.y+=d*.2;if(o.position.y>4)o.position.y=0}
 wardrobe();landscape(d);soundFrame();display(d)}

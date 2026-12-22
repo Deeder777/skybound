@@ -422,6 +422,7 @@ if(!warmed){warmed=group(scene,0,-50,0);flux(warmed,7,'#ffffff',1);trailMesh(war
 for(let m of [{map:halo,transparent:true,depthWrite:false,polygonOffset:true},{transparent:true,depthWrite:false},{transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.BackSide},{map:dialTex,side:T.DoubleSide,transparent:true,depthWrite:false}])warmed.add(new T.Mesh(flat,new T.MeshBasicMaterial(m)));let w=new T.Mesh(sphere,wardMat);warmed.add(w);let s=new T.Sprite(new T.SpriteMaterial({map:halo,transparent:true,depthWrite:false}));warmed.add(s)}
 for(let h of pair)if(!ghosts.has(h)){let g=Heroes.ghost(h,'#ffffff',.4);ghosts.set(h,[g])}
 for(let h of pair)scene.add(ghosts.get(h)[0].root);renderer.compile(scene,cam);for(let h of pair)ghosts.get(h)[0].root.removeFromParent();warmed.visible=false}
-return {warm,frame,event,clear,display,music,setVolume,cue,bend,palette,opts,flux,glow,pulse,energy,ghosts,
+function party(){if(master&&!mute)VictoryBeat(audio,buses.music)}
+return {party,warm,frame,event,clear,display,music,setVolume,cue,bend,palette,opts,flux,glow,pulse,energy,ghosts,
 hidden:id=>hidden[id]>.13,camera:()=>({shake,kick,kickClock,stop}),setYaw(v){yaw=v},ground(k){kindOfGround=k},set quality(v){quality=v},get quality(){return quality},get audio(){return audio},get master(){return master}}
 })()

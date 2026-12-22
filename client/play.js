@@ -93,7 +93,7 @@ let n=document.createElement('div'),big=e.n>=60;n.className='float'+(big?' big':
 if(e.id==me){injury=t;if(typeof Pad!='undefined')Pad.rumble(Math.min(1,e.n/120),.5,big?260:120)}else if(e.from==null||e.from==me){combo=t-lastHit<1.65?combo+1:1;lastHit=t}}}
 const p_yaw=o=>o.yaw
 const BUFFS={null:'Null field',fly:'Flight',armor:'Tide armor',fast:'Haste',volt:'Overdrive',gate:'Portals',fate:'Fate weave',copies:'Clones',stun:'Frozen',awake:'Awakened',free:'Unbound'}
-let lastStep=-1,cinema=0,orbit=0
+let lastStep=-1,cinema=0,orbit=0,wonAt=0,partyTimer=0
 const damp=(a,b,s,d)=>a+(b-a)*(1-Math.exp(-s*d)),ease=x=>(x=Math.max(0,Math.min(1,x)))*x*(3-2*x)
 function blocked(q,s,r){if(q.y<3.1)for(let b of s.blocks)if(b.hp&&Math.hypot(q.x-b.x,q.z-b.z)<1.1+r)return true;let l=Math.hypot(q.x,q.z);if(l>21.2&&q.y<8.2&&map!=1){let a=Math.atan2(q.x,q.z)/(tau/20)-.5,k=(Math.round(a)+.5)*tau/20;if(Math.hypot(q.x-sin(k)*23,q.z-cos(k)*23)<1.05+r)return true}return false}
 // Survival's shoulder camera
@@ -117,8 +117,9 @@ let m=ease(lookMix*1.6);cam.position.lerp(c.clone().addScaledVector(e,r),m);look
 // awakening: a short low orbit around the transforming knight, then back behind the shoulder
 let u=p.buff.awake||0,since=10-u,w=u&&since<.95?ease(since/.2)*(1-ease((since-.55)/.4)):0;cinema=w
 if(w>0){let g=camYaw+Math.PI*(1-w)+w*(.62-since*.55),dist=2.5+1.5*ease((since-.45)/.3),c=V(a.x+sin(g)*dist,a.y+.7+since*.5,a.z+cos(g)*dist);cam.position.lerp(c,Math.min(1,w*2.5));look.lerp(V(a.x,a.y+1.4,a.z),Math.min(1,w*2));fov+=(46-fov)*w}
-if(['win'].includes(s.phase)&&s.winner>=0){let h=render.p.find(o=>o.team==s.winner&&o.hp)||render.p.find(o=>o.team==s.winner),k=ease((3-s.left)/.9),g=h.yaw+.5+(3-s.left)*.22;cam.position.lerp(V(h.x+sin(g)*3.6,h.y+1.35,h.z+cos(g)*3.6),k);look.lerp(V(h.x,h.y+1.25,h.z),k);fov+=(42-fov)*k;fresh=s.left<.05||fresh}
-cam.lookAt(look);cam.fov=w||s.phase=='win'?fov:damp(cam.fov,fov,7,d);cam.updateProjectionMatrix()}
+let party=s.phase=='win'?3-s.left:s.phase=='result'&&!s.survival?(performance.now()-wonAt)/1000:-1
+if(party>=0&&s.winner>=0){let h=render.p.find(o=>o.team==s.winner&&o.hp)||render.p.find(o=>o.team==s.winner),k=ease(party/.7),g=h.yaw+.45-.9*ease(party/3);cam.position.lerp(V(h.x+sin(g)*3.6,h.y+1.35,h.z+cos(g)*3.6),k);look.lerp(V(h.x,h.y+1.25,h.z),k);fov+=(42-fov)*k;fresh=s.phase=='win'&&s.left<.05||fresh}
+cam.lookAt(look);cam.fov=w||party>=0?fov:damp(cam.fov,fov,7,d);cam.updateProjectionMatrix()}
 function battle(s,t,d,now){
 let p=s.p[me],q=rival(s),phase=s.phase,step=phase=='reveal'&&s.left>3?Math.floor(14*Math.sqrt((5-s.left)/2)): -1
 let key=s.round+phase+step+(phase=='count'?Math.ceil(s.left):'')
@@ -127,8 +128,12 @@ prevPhase=key
 if(phase=='reveal'){
 combo=0;lastHit=-10;injury=-10;panel.innerHTML=popup.innerHTML='';hud.className='';hud.innerHTML=reel(s,step);yaw=me?Math.PI:0;pitch=.084;held=held2=false;castKey=null;queue=[];SFX.clear();fresh=true;shown=null
 sound(step<0?p.i:step%R.length,step<0?4:1,0,step<0?.6:.2)
-}else if(phase=='result'){document.exitPointerLock?.();popup.innerHTML='';result(s);panel.classList.add('settling');setTimeout(()=>panel.classList.remove('settling'),1400);hud.innerHTML='';sound(s.winner==p.team?4:3,4)}
-else{bars(s);sound(phase=='win'?s.winner==p.team?1:3:phase=='count'?4:5,phase=='win'?4:1)}
+}else if(phase=='result'){document.exitPointerLock?.();popup.innerHTML='';hud.innerHTML=''
+// the winner dances for three seconds before the score card comes up
+let show=()=>{if(view!='battle'||state?.phase!='result')return;result(state);panel.classList.add('settling');setTimeout(()=>panel.classList.remove('settling'),1400)}
+clearTimeout(partyTimer);wonAt=performance.now();if(!s.survival&&s.winner>=0){SFX.party();partyTimer=setTimeout(show,3000)}else show()
+sound(s.winner==p.team?4:3,4)}
+else{bars(s);if(phase=='win'&&s.winner>=0)SFX.party();sound(phase=='win'?s.winner==p.team?1:3:phase=='count'?4:5,phase=='win'?4:1)}
 }
 if(phase=='fight'&&(local||now-lastCall>30||castKey!=null)){controls(p,q);lastCall=now}
 let render={...s,p:s.p.map(a=>({...a}))},a=render.p[me],b=render.p[q.id],late=local?debt:Math.min(.1,(now-seen)/1000)

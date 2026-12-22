@@ -1,5 +1,9 @@
 # Build notes, 22 December 2026
 
+- Victory dance: the winner of a round or match dances for three seconds (weapons put away, camera on the face) before the score card appears. It is our own animation in the style of the "Я тебя могну" trend, with an original synthesised beat (`VictoryBeat` in `client/sounds.js`). Classic Survival plays it when the shrine is cleared. Moves are in `DANCE` in `client/heroes.js`.
+- Orin has a medium layered haircut.
+- Private rooms now accept all 20 knights as a pick (the server only allowed the first ten).
+
 ## Six men redesigned with their own silhouettes
 - Nox and Lucent shared one hair design; Orin, Garrick and Ossian shared one hair mesh; Nox, Orin and Ossian shared the long black coat with spiked shoulders.
 - Nox: hooded assassin with scarf and throwing knives. Lucent: short blue hair and a mirror-shard crown. Orin: bare-armed king with long drifting silver hair, a slim horned crown, violet robe and orbiting arm rings. Chronis: brown hair and a clockwork top hat. Garrick: swept-back blond hair, winged steel circlet, full plate (an earlier bearded, helmeted version was dropped). Ossian: long green hair, stag-skull headdress, fur mantle, torn skirts.

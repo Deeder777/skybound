@@ -27,7 +27,7 @@ f.send('ready');e.send('ready');await wait(()=>f.last()?.s)
 let g=await connect(),h=await connect();g.send('create',{name:'A'});await wait(()=>g.last()?.open);let pr=g.last().room
 h.send('join',{code:pr});await wait(()=>h.last()?.players?.length==2);assert.deepEqual(h.last().picks,[-1,-1])
 g.send('pick',{pick:3});await wait(()=>h.last().picks?.[0]==3)
-h.send('pick',{pick:3});await wait(()=>h.last().notice);h.send('pick',{pick:99});h.send('pick',{pick:8});await wait(()=>g.last().picks?.[1]==8)
+h.send('pick',{pick:3});await wait(()=>h.last().notice);h.send('pick',{pick:99});h.send('pick',{pick:15});await wait(()=>g.last().picks?.[1]==15);h.send('pick',{pick:8});await wait(()=>g.last().picks?.[1]==8)
 g.send('ready');await wait(()=>h.last().players?.[0][1]);g.send('pick',{pick:1});await sleep(80);assert.equal(h.last().picks[0],3)
 h.send('ready');await wait(()=>g.last()?.s);assert.deepEqual(g.last().s.p.map(p=>p.i),[3,8])
 g.send('pick',{pick:1});h.ws.send(JSON.stringify({action:'leave'}));await wait(()=>g.last()?.s?.phase=='result')
