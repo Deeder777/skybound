@@ -169,13 +169,15 @@ def lucent():
         for k in range(2):f.add(f.attach(hard(plate([(-.045,.04),(.045,.04),(.05,-.07),(0,-.12),(-.05,-.07)],.008,.4,s_,.5)),'torso',.05-.04*k,s*(62+34*k),.04,tilt=-.2,ref=f.ref('torso'),bone=f'J_Bip_{"L" if s>0 else "R"}_UpperLeg'))
     f.add(pauldron(f,'L',s_,'#86d8f5',3,1.2,'#86ecff',2),pauldron(f,'R',s_,'#86d8f5',3,1.08,'#86ecff',0));[f.add(vambrace(f,z,s_,'#86d8f5',1.14,1.9,.016,stone='#86ecff'),glove(f,z,b)) for z in 'LR']
     f.add(cape(f,'#8fb4e8',1.0,.95,w,g,i,cols=5,rows=5,em_size=.36,flare=.3))
-    c0,dk='#e8efff','#8494c4';hd=f.b('C_Head');W=Wig(f,c0,dk,'#fff',tip='#b9d2ff');W.cap('#b9c4e4',low=-20)
-    backhair(W,.72,15,.085,.031,.01,5,3,100,-.05,.1,9);bangs(W,[(-66,.026,.2,-.02),(-50,.028,.17,-.035),(-33,.032,.15,-.05),(-14,.028,.1,-.04),(6,.022,.17,.012),(17,.028,.11,.05),(36,.032,.15,.05),(54,.028,.18,.03),(69,.024,.2,.02)],out=.028);locks(W,1,3,.34,70,.02,chain=1);locks(W,-1,3,.34,70,.02,chain=0)
-    for s in(1,-1):
-        pts=[W.skull(s*60,40,.026),W.skull(s*95,26,.03),W.skull(s*135,18,.032),W.skull(s*172,12,.034)];cv=curve(pts,30)
-        for q in range(3):path=[cv[k]+np.array([0,sin(k*.6+q*tau/3)*.009,0])+(cv[k]-W.c)*(.05*cos(k*.6+q*tau/3)) for k in range(31)];m=tube(path,.0095,6,smooth=False,c=c0);m.UV[:,1]*=.4;m.capm=True;m.bone(H);W.m.append(m)
-    f.hairmesh=W.rig(rows=5)
-    f.add(tube([W.skull(a,44-.0025*a*a*.6,.04) for a in np.linspace(-62,62,21)],.004,6,smooth=False,c=g,a=.5).bone(H),gem(.011,.02,.009,'#86ecff').move(*W.skull(0,40,.046)).bone(H))
+    # clear blue hair, centre parted to the jaw, with a crown of mirror shards
+    c0,dk='#7cc4f0','#2a5a9a';hd=f.b('C_Head');W=Wig(f,c0,dk,'#fff',tip='#e6f8ff');W.cap('#4a86c0',low=-20,out=-.002)
+    b_=vroid_hair(f,'Sendagaya_Shibu',c0,dk,'#e0f4ff',xf=lambda P:P*[1.02,1.0,1.03]);rng=np.random.default_rng(9)
+    for k in range(13):
+        a=100+160*k/12;q=W.skull(a,2,.012);d_=np.array([math.sin(math.radians(a)),0,math.cos(math.radians(a))]);W.strand([W.skull(a,30,.008),q,q+d_*.012+[0,-.06,0],q+d_*(.04+.02*rng.random())+[0,-.1-.02*rng.random(),0]],.026,.45,n=9,dark=k%4==0)
+    f.hairmesh=join(b_,rigplus(W))
+    f.add(tube([W.skull(a,46-.004*a*a*.5,.03) for a in np.linspace(-80,80,25)],.0055,6,smooth=False,c=g,a=.5).bone(H))
+    for k in range(7):
+        a_=(k-3)*20;L=.095-.017*abs(k-3);f.add(hard(plate([(-.011,-.012),(.011,-.012),(.014,L*.5),(0,L),(-.014,L*.5)],.007,.5,['#ffffff','#bfe9ff','#86ecff'][k%3],.25)).rot('z',-(k-3)*.17).rot('y',math.radians(a_)).move(*W.skull(a_,46-.004*a_*a_*.5,.032)).bone(H))
     at=skin_atlas(f,'#f6d6c2','#3fb4d8','#ffffff','diamond','#9aa4c6',lash='#2d3a5c')
     rp=[blade_([(0,.12,0),(0,.5,0),(0,1.12,0)],.017,.009,'#dff4ff',.5,14,edge='#86ecff',prof=lambda t_:(1-t_)**.35),tube([(0,-.09,0),(0,.1,0)],.0115,8,6,b,.75),gem(.018,.026,.018,'#86ecff').move(0,-.115,0),torus(.05,.0055,28,6,g).rot('x',pi/2).scale(1,1,1.25).move(0,.11,0)]+[tube([(0,.11,s*.0),(s*.05,.1,.0),(s*.07,.02,0),(s*.02,-.085,0)],.0048,6,14,g,.5) for s in(1,-1)]+[plate([(-.01,0),(0,.05),(.01,0),(0,-.03)],.006,.4,'#a9e8ff',.25).rot('z',k*tau/6).move(0,0,0).rot('x',pi/2).move(.045*sin(k*tau/6),.115,.055*cos(k*tau/6)) for k in range(6)]
     rp=join(rp).rot('y',pi/2).mat(align((0,0,1)))

@@ -359,3 +359,30 @@ def corset(f,c,trim,h0=.14,h1=.56,ref=None,point=.06,lace=None,a=.75,off=.012):
     return o
 def sigilclasp(f,i,c,stone,h=.9,ref=None,size=.062):
     return [f.attach(join(torus(size*.5,size*.08,28,6,c,.5),emblem(i,size*.92,c),plate([(cos(t)*size*.47,sin(t)*size*.47) for t in np.linspace(0,tau,24,False)],.003,.2,stone,.75).move(0,0,-.004)),'torso',h,0,.022,ref=ref)]
+
+# ---- headgear -------------------------------------------------------
+def hood(f,W,c,lining,trim,tip=.09,size=1.):
+    """pointed cowl, open at the face and falling to the shoulders"""
+    c0=W.c+[0,-.004,-.006];ph0=math.radians(56)
+    def fn(u,v):
+        t=u*tau;ph=ph0+(pi-ph0)*v;x=sin(ph)*cos(t);y=sin(ph)*sin(t);z=cos(ph);dn=max(0,-sin(t));up=max(0,sin(t));bk=max(0,-z)
+        return c0+np.array([x*.142*(1+.16*dn*v),y*(.158+.075*dn)+tip*.55*bk**3*(1-v)**.3-.02*dn*bk,z*.155-tip*bk**6+.02*up*(1-v)**2])*size
+    m=grid(48,18,fn,closed=True)
+    if (m.normals()*(m.P-c0)).sum()<0:m.flip()
+    m.color(c);m.UV[:]=.515;o=thick(m,.007);o.C[len(o.P)//2:,:3]=rgb(lining)
+    r=tube([fn(k/64,0) for k in range(65)],.0065,6,smooth=False,c=trim,a=.5);return [o.bone(H),r.bone(H)]
+def dome(W,c,low,out=.024,a=.5,nu=48,nv=12,t=.006,az0=-180,az1=180):
+    """shell over the skull; low(az) gives the lower edge in degrees of elevation"""
+    def fn(u,v):az=az0+(az1-az0)*u;e=low(az);return W.skull(az,e+(89.5-e)*v,out)
+    m=grid(nu,nv,fn)
+    if (m.normals()*(m.P-W.c)).sum()<0:m.flip()
+    m.color(c,a);m.UV[:]=.515;return thick(m,t).bone(H),fn
+def beard(f,W,c,L=.05,n=19,span=78,w=.017,rows=2,chin=1.5):
+    """strands rooted on the jaw line"""
+    hd=f.b('C_Head');face=join(*[m.copy() for k,m in f.o.items() if 'Face' in k and 'Eye' not in k][:1]) if any('Face' in k for k in f.o) else f.body
+    for r in range(rows):
+        az=np.radians(np.linspace(-span,span,n)+(r%2)*span/n);o=hd+np.array([0,.012-.01*r,.012]);D=np.stack([np.sin(az),0*az-.42-.12*r,np.cos(az)],1);D/=np.linalg.norm(D,axis=1)[:,None]
+        d=np.fmax(np.nan_to_num(rays(np.tile(o,(n,1)),D,face),nan=0),np.nan_to_num(rays(np.tile(o,(n,1)),D,f.body),nan=0));d=np.where(d<.02,.07,d);d=np.minimum(d,.13)
+        for k in range(n):
+            p=o+D[k]*(d[k]-.002);u=min(1,abs(az[k])/math.radians(span));l=L*(chin*(1-u)**1.5+.45);q=np.array([-p[0]*.25*(1-u),-l,.012*(1-u)])
+            m=W.strand([p+[0,.006,-.004],p+D[k]*.007+q*.4,p+q],w,.55,n=7,peak=.3,c=c);m.capm=True;m.bone(H)

@@ -25,22 +25,34 @@ def rose(c,c2,size=.03):
     for k in range(7):a=k*2.4;r=size*(.35+.09*k);m.append(torus(r,size*.16,14,5,c,1.).rot('x',pi/2+.25*sin(a)).rot('y',a).move(0,-.004*k,0))
     return join(m)
 def orin():
-    i=10;f=Figure('m',dict(torso=(1.04,1.04),arms=1.08,jaw=.95,head=.96,chin=.003));k_,v,gl,sv,g='#15111e','#5b3a9a','#b48cff','#cfd2e6','#c9a86a'
-    t=top(f,'#241c34',low=.1);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.97))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<f.arm('L',1.8)[0]))
-    f.add(pants(f,k_),boots(f,k_,1.05,sv,sole='#0b0810',c2=v),[greave(f,z,'#2b2440',sv,stone=gl) for z in 'LR'])
-    f.add(belt(f,.14,'#2b2238',g,.06,stone=gl,ref=t),sigilclasp(f,i,sv,gl,.74,ref=t,size=.07))
-    f.add(coat(f,k_,lambda u:.98+.04*sin(u*29),sv,lining=v,open_=40,flare=.2,h=.16,folds=8,amp=.016,cols=10,rows=5,ref=t,band=(.93,)))
-    f.add(collar(f,k_,sv,.11,30,.02,lining=v,point=.03),lapel(f,v,sv,t,w=.08,h0=.6,h1=.97,off=.016))
-    f.add(pauldron(f,'L','#2b2440',sv,4,1.25,gl,2),pauldron(f,'R','#2b2440',sv,2,1.0,gl,0))
-    for z in 'LR':f.add(vambrace(f,z,'#2b2440',sv,1.12,1.9,.02,stone=gl,fins=1),glove(f,z,k_))
+    i=10;f=Figure('m',dict(torso=(1.1,1.1),arms=1.24,jaw=1.0,head=.95,chin=.004));k_,v,gl,sv,g='#241a4a','#4a34a0','#b48cff','#cfd2e6','#e0b050'
+    t=top(f,k_,sleeves=False,low=.1);f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.9))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.085))
+    f.add(pants(f,'#1a1434'),boots(f,'#1a1434',.6,g,sole='#0b0810',c2=v))
+    # sleeveless king's robe: broad gold collar, wide sash, long pleated skirts, a mantle over one shoulder
+    f.add(coat(f,v,lambda u:1.0,g,lining=k_,open_=9,flare=.3,h=.16,folds=14,amp=.02,cols=11,rows=5,ref=t,band=(.93,.9)))
+    f.add(f.wrap('torso',.06,.27,0,360,off=.026,nu=60,nv=5,c=g,a=.5,t=.006,ref=t),f.wrap('torso',.1,.23,0,360,off=.032,nu=60,nv=4,c=k_,a=1.,t=.005,ref=t),sigilclasp(f,i,g,gl,.17,ref=t,size=.085))
+    f.add(f.wrap('torso',lambda u:.78-.1*max(0,cos(u*tau))**2,lambda u:.97,0,360,off=.018,nu=60,nv=6,c=g,a=.5,t=.006,ref=t),f.wrap('torso',lambda u:.82-.1*max(0,cos(u*tau))**2,lambda u:.94,0,360,off=.024,nu=60,nv=5,c='#3a2a7a',a=.75,t=.005,ref=t))
+    f.add(f.attach(gem(.024,.036,.016,gl),'torso',.8,0,.036,ref=t),cape(f,v,1.0,.95,k_,g,i,cols=4,rows=5,side_=1.0,em_size=.3,flare=.3))
+    for z in 'LR':
+        f.add(vambrace(f,z,k_,g,1.12,1.9,.018,stone=gl),glove(f,z,'#1a1434',1.,1.95,fingerless=True),f.wrap('arm'+z,.42,.52,off=.006,nu=28,nv=2,c=g,a=.5,t=.006))
+        # rings that orbit each arm without touching it
+        for q,(tt,r) in enumerate(((.68,.088),(1.0,.1),(1.32,.092))):f.add(torus(r,.0055,36,6,[g,gl,g][q],[.5,0.,.5][q]).rot('y',pi/2).rot('z',.25*(-1)**q).move(*f.arm(z,tt)).bone(f'J_Bip_{z}_'+('UpperArm' if tt<1 else 'LowerArm')))
     # floating fragments held by his own gravity
     for s in(1,-1):
         for q in range(3):f.add(f.attach(hard(plate([(-.02,0),(.02,.01),(.015,.05),(-.015,.04)],.01,.5,['#3a2f55','#1e182c',sv][q],.25)),'torso',.86-.08*q,s*(118+18*q),.11+.03*q,roll=s*.4*q,bone=U,ref=t))
-    c0,dk='#e9e6f6','#7a7096';W=Wig(f,c0,dk,'#fff',tip='#c8b8ff');W.cap('#9a8fbc',low=-16)
-    def xf(P):P=P.copy();up=np.clip((P[:,1]-.08)/.14,0,1);P[:,2]-=.05*up*np.clip(P[:,2]/.08+1,0,1);P[:,1]+=.012*up;return P
-    b_=vroid_hair(f,'HairSample_Male',c0,dk,'#c8b8ff',xf=xf);rng=np.random.default_rng(10);spikes(W,24,rng,az0=120,span=120,el0=4,el1=50,L=.1,lift=.25,back=-.8,up=.1,w=.024,droop=.04)
-    f.hairmesh=join(b_,rigplus(W))
-    at=skin_atlas(f,'#e8c4ae','#8a5ad8','#d8c4ff','slit','#5a5070',lash='#1c1424')
+    # silver hair that falls upward
+    c0,dk='#e9e6f6','#6a5aa0';W=Wig(f,c0,dk,'#fff',tip='#a47cff');W.cap('#9a8fbc',low=-14);rng=np.random.default_rng(10)
+    for r_ in range(4):
+        for k in range(20):
+            a=k*18+9*r_;fr=abs((a+180)%360-180);e=[8,26,44,62][r_]
+            if fr<62:e=max(e,46+4*r_-.1*fr)
+            p=W.skull(a,e,.002);d=(p-W.c)/np.linalg.norm(p-W.c);l=[.2,.23,.25,.27][r_]*(.85+.35*rng.random());sw=.018*sin(k*2.1+r_)
+            W.strand([p-d*.004,p+d*.03+[0,.03,0],p+d*.03*(1-r_*.2)+[sw,l*.5,-.01],np.array([W.c[0]+(p[0]-W.c[0])*.55+sw*1.5,p[1]+l,W.c[2]+(p[2]-W.c[2])*.55-.02])],.03,.5,n=12,peak=.4,dark=k%5==0)
+    for s in(1,-1):W.strand([W.skull(s*24,52,.004),W.skull(s*30,42,.022),W.skull(s*34,20,.026),W.skull(s*30,2,.02)],.013,.5,n=10)
+    beard(f,W,'#cfc8e8',.03,9,26,.012,2,1.7)
+    f.hairmesh=rigplus(W)
+    f.add(tube([W.skull(a,44-.003*a*a*.5,.012) for a in np.linspace(-90,90,25)],.006,6,smooth=False,c=g,a=.5).bone(H),gem(.013,.022,.01,gl).move(*W.skull(0,44,.018)).bone(H))
+    at=skin_atlas(f,'#b98260','#8a5ad8','#d8c4ff','slit','#cfc8e8',lash='#1c1424')
     # scepter: a dark core held in two orbiting rings
     sc=[tube([(0,-.25,0),(0,.62,0)],.012,8,6,'#2b2440',.75),torus(.02,.006,16,6,sv).rot('x',pi/2).move(0,.58,0),ball(.06,16,'#1a0f2e',.25).move(0,.7,0)]+[torus(.1+.02*j,.006,40,6,[gl,sv][j],0. if j==0 else .5).rot('x',.6+j*1.1).rot('z',.4*j).move(0,.7,0) for j in range(2)]+[blade_([(0,.6,0),(s*.04,.66,0),(s*.07,.76,0)],.012,.004,sv,.5,8) for s in(1,-1)]
     sc=join(sc).rot('y',pi/2).mat(align((0,0,1)))
@@ -138,10 +150,19 @@ def garrick():
     f.add(pauldron(f,'L',st,g,4,1.35,'#6fa0ff',3),pauldron(f,'R',st,g,4,1.35,'#6fa0ff',3),collar(f,st,g,.09,26,.02,lining=dk))
     for z in 'LR':f.add(vambrace(f,z,st,g,1.12,1.9,.022,stone='#6fa0ff',fins=1),glove(f,z,'#4a5262',bulk=.004))
     f.add(cape(f,bl,1.05,1.05,dk,g,i,cols=5,rows=5,em_size=.36,flare=.28))
-    c0,dk2='#6b4a2e','#2e1c10';W=Wig(f,c0,dk2,'#c89a6a',tip='#a07850');W.cap('#3e2a1a',low=-14)
-    b_=vroid_hair(f,'HairSample_Male',c0,dk2,'#a07850',xf=lambda P:P*[1.0,.97,1.0]);rng=np.random.default_rng(13);spikes(W,22,rng,az0=60,span=240,el0=10,el1=60,L=.06,lift=.5,back=-.4,up=.3,w=.022,droop=.02)
-    f.hairmesh=join(b_,rigplus(W))
-    at=skin_atlas(f,'#d6a888','#3c6ad8','#a8c8ff','round','#3a2a1e',lash='#1a120c',marks=lambda d,im:d.line([(1262,1100),(1250,1180)],fill=(150,90,80,220),width=7))
+    # open-faced steel helm with cheek guards and a blue plume, over a full copper beard
+    c0,dk2='#a8562a','#4a1e0c';W=Wig(f,c0,dk2,'#e0a070',tip='#d08850');W.cap('#6a3018',low=-14)
+    bangs(W,[(-40,.02,.08,-.01),(-22,.022,.09,-.008),(-4,.022,.08,.012),(14,.022,.09,.012),(34,.02,.08,.01)],el0=60,out=.012);beard(f,W,c0,.06,19,58,.018,3,1.5)
+    low=lambda az:(lambda a:44 if a<40 else 44-(a-40)*2.6 if a<70 else -34 if a<112 else -34+(a-112)*.35 if a<150 else -20)(abs(az))
+    hm,hf=dome(W,st,low,.026,.5,96,14,.007);f.add(hm)
+    f.add(tube([hf(k/96,0) for k in range(97)],.007,6,smooth=False,c=g,a=.5).bone(H),tube([W.skull(0,e,.036) for e in np.linspace(40,90,10)]+[W.skull(180,e,.036) for e in np.linspace(84,-10,14)],.011,6,smooth=False,c=g,a=.5).bone(H))
+    f.add(plate([(-.03,.0),(0,-.03),(.03,.0),(.018,.05),(0,.07),(-.018,.05)],.01,.5,lt,.25).rot('x',-.35).move(*W.skull(0,46,.038)).bone(H),gem(.01,.016,.008,'#6fa0ff').move(*(W.skull(0,50,.052))).bone(H))
+    for s in(1,-1):f.add(ball(.017,10,g).move(*W.skull(s*88,8,.032)).bone(H),*[hard(plate([(0,-.01),(s*.03,.0),(s*(.12-.02*k),.05+.035*k),(s*.02,.02)],.007,.5,[lt,st,lt][k],.25)).rot('y',s*.5).move(*W.skull(s*96,16+12*k,.03)).bone(H) for k in range(3)])
+    for k in range(17):
+        u=k/16;e=78-0*u;p=W.skull(0,62+28*min(1,u*2),.04) if u<.5 else W.skull(180,90-70*(u-.5)*2,.04);h_=.11*(1-.55*abs(u-.35));q=p+np.array([0,h_,-.03-.03*u])
+        for x in(-.008,.008):W.strand([p+[x,-.01,0],p+[x*1.5,h_*.6,-.01],q+[x*2,.0,-.03],q+[x*2.5,-.06-.12*u,-.09-.05*u]],.022,.6,c=bl,tipc='#6fa0ff',n=12,dark=k%4==0).chain=9
+    f.hairmesh=rigplus(W)
+    at=skin_atlas(f,'#d6a888','#3c6ad8','#a8c8ff','round','#7a3a1c',lash='#1a120c',marks=lambda d,im:d.line([(1262,1100),(1250,1180)],fill=(150,90,80,220),width=7))
     sp=[tube([(0,-.5,0),(0,1.0,0)],.014,8,10,'#4a3a2c',.75),torus(.02,.006,16,6,g).rot('x',pi/2).move(0,.98,0),blade_([(0,1.0,0),(0,1.16,0),(0,1.36,0)],.05,.012,lt,.25,16,edge='#ffffff',prof=lambda t_:(1-t_)**.6),gem(.018,.03,.016,'#6fa0ff').move(0,1.02,.012)]+[blade_([(0,.98,0),(s*.06,1.0,0),(s*.1,1.06,0)],.02,.006,st,.5,8) for s in(1,-1)]
     sp=join(sp).rot('y',pi/2).mat(align((0,0,1)))
     hd=f.b('C_Head');f.bones['Halo']=(U,hd+[0,.0,-.3]);hl=join(torus(.46,.01,64,6,g,.5),*[blade_([(0,.36,0),(0,.5,0),(0,.66,0)],.026,.006,lt,.25,10,edge='#ffffff',prof=lambda t_:(1-t_)**.5).rot('z',-k*tau/10) for k in range(10)])
