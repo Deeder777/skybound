@@ -70,6 +70,13 @@ class Figure:
         y=s.b('C_UpperChest')[1]-.02
         for m in s.meshes():
             g=np.exp(-((m.P[:,1]-y)/.075)**2)*(np.abs(m.P[:,0])<.16)*np.clip(m.P[:,2]/.05,0,1);m.P[:,2]=m.P[:,2]*(1-g*(1-k))
+    def shape_figure(s,k):
+        """rounded, separate bust volumes instead of one flat shelf; clothes follow because every mesh is moved"""
+        y=s.b('C_UpperChest')[1]-.035
+        for m in s.meshes():
+            w=np.array([sum(v for b,v in q.items() if any(x in b for x in('Chest','Bust','Spine'))) for q in m.W])
+            dy=m.P[:,1]-y;g=np.exp(-((np.abs(m.P[:,0])-.056)/.043)**2-(dy/np.where(dy>0,.07,.043))**2)*np.clip(m.P[:,2]/.05,0,1)*np.clip(w,0,1)
+            m.P[:,2]+=k*g;m.P[:,0]+=np.sign(m.P[:,0])*k*.22*g
     def shape_hips(s,k):
         """wider hips and fuller upper thighs, kept off the waist"""
         y=s.b('C_Hips')[1]-.04;c=s.b('C_Hips')

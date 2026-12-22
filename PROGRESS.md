@@ -5,7 +5,12 @@
 - Rosalind: ginger hair pinned up with a rose crown and one thick braid, green eyes, green corset, gloves and boots, a layered petal skirt short in front and long behind.
 - Morwen: straight black hair dipped in red, straight fringe, bat-wing tiara, paler skin, black gown open in front, red corset, wide sleeves, wing-shaped collar.
 - Only the models and portraits changed; attacks, damage and hit sizes are the same. Portraits for knights 12-20 were rendered again, because some showed older outfits.
-- Celestine is now the only one with the old side-tail hairstyle.
+
+## Celestine and Astrea redesigned, fuller figures
+- Celestine: white hair fading to rose, a fan-shaped crystal crown, crystal shoulders, navy train lined in pink over a faceted white skirt.
+- Astrea: golden side ponytail fading to blue, cropped navy stage jacket with star epaulettes, full skirt with a white underskirt, star bow.
+- wear.py shape_figure: rounded bust volumes instead of one flat shape, used by the six adult women built on GIRL (Rosalind, Mercia, Vespera, Celestine, Morwen, Astrea). Always clothed.
+- All designs are original; no outside character models are used.
 
 ## Vespera redesigned as a moth witch
 - Original design: short green bob with one long glowing lock, wide tilted hat with feathered moth antennae and a nightshade flower, a cloak of folded moth wings with eyespots, bell sleeves, long violet overskirt lined in green. Awakened, large moth wings open behind her.

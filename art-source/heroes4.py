@@ -10,7 +10,7 @@ def bodice(f,c,h=.77,rise=.15,ref=None):
     return f.wrap('torso',lambda u:.5,top_,0,360,off=.006,nu=72,nv=12,c=c,a=1.,t=.003,ref=ref)
 def choker(f,c,stone):
     n=f.b('C_Neck');return [torus(.058,.006,32,6,c,.75).rot('x',pi/2).scale(1,1,.9).move(n[0],n[1]-.012,n[2]+.004).bone('J_Bip_C_Neck'),gem(.009,.014,.008,stone).move(n[0],n[1]-.03,n[2]+.056).bone('J_Bip_C_Neck')]
-GIRL=dict(bust=1.38,hips=1.13,waist=.86,head=.97,torso=(.96,.98),legs=1.04)
+GIRL=dict(bust=1.38,figure=.042,hips=1.13,waist=.86,head=.97,torso=(.96,.98),legs=1.04)
 def vine(f,z,t0,t1,c,thorn,r=.047,turns=3.2,bone=None):
     """a thorned vine spiralling round an arm"""
     pts=[];out=[]

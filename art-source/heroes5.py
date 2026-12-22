@@ -28,17 +28,33 @@ def kasim():
     props(f,i,sw,br,g,'#ffd27a',extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.0,'MTH_Fun':.25}))
 def celestine():
     i=16;f=Figure('f',dict(GIRL));wh,ic,dp,cr,g='#eaf6ff','#7fc8ff','#3a5a9a','#bff0ff','#dfe9ff'
-    t=top(f,wh,sleeves=False,low=.1,cut=neckline(f,.76));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
-    f.add(bodice(f,wh,.76,ref=t),choker(f,dp,cr),corset(f,dp,g,.1,.6,t,point=.1,lace=ic,off=.012),belt(f,.1,dp,g,.04,stone=cr,ref=t,big=.8,off=.022),shorts(f,dp,.26))
-    f.add(coat(f,wh,lambda u:.95-.55*exp(-((u-.78)/.07)**2)+.02*sin(u*27),g,lining=ic,open_=0,flare=.24,h=.11,folds=10,amp=.02,cols=11,rows=5,ref=t,band=(.93,),hem=(.95,ic)))
-    f.add(stockings(f,'#dfeefc',.44,ic),boots(f,dp,1.35,g,sole='#16244a',heel=.055,c2=wh))
+    t=top(f,dp,sleeves=False,low=.1,cut=neckline(f,.76));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
+    pk,lv='#ffb3e0','#b79cff'
+    f.add(bodice(f,dp,.76,ref=t),choker(f,wh,pk),corset(f,wh,g,.1,.6,t,point=.12,lace=pk,off=.012),belt(f,.1,dp,g,.04,stone=pk,ref=t,big=.9,off=.022))
+    f.add(shorts(f,dp,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=dp,a=1.,t=.003))
+    # navy train open in front with a rose lining, over a short faceted skirt cut into prisms
+    f.add(coat(f,dp,lambda u:.8+.12*abs(((u*7)%1)*2-1),g,lining=pk,open_=66,flare=.42,h=.16,folds=7,amp=.018,cols=11,rows=5,ref=t,off=.05,first=12))
+    f.add(coat(f,wh,lambda u:.24+.1*abs(((u*9)%1)*2-1),pk,lining=lv,open_=0,flare=.32,h=.15,folds=9,amp=.018,cols=10,rows=3,ref=t,off=.036))
+    f.add(stockings(f,'#24345f',.46,pk),boots(f,'#24345f',1.35,g,sole='#16244a',heel=.055,c2=wh))
     for z in 'LR':
-        s=1 if z=='L' else -1;f.add(glove(f,z,wh,1.,1.1),f.wrap('arm'+z,1.08,1.12,off=.008,nu=28,nv=1,c=ic,a=.25,t=.004))
-        f.add([f.attach(hard(plate([(-.02,0),(.02,0),(.012,.09-.015*k),(-.012,.08-.015*k)],.01,.5,[cr,ic,wh][k],.25)),'torso',.97,s*(70+12*k),.03,roll=s*(.3+.25*k),tilt=-.3,bone=U,ref=t) for k in range(3)])
-    c0,dk='#e6f2ff','#7f9ac4';hd=f.b('C_Head');W=Wig(f,c0,dk,'#fff',tip='#bfe6ff');W.cap('#a6b8dc',low=-18,out=-.002)
-    b_=plainhair(f,'HairSample_Female',c0,dk,'#cfeaff');backhair(W,1.02,17,.08,.034,.015,5,3,96,-.06,-.05,16);locks(W,1,3,.5,68,.02,chain=9);locks(W,-1,3,.5,68,.02,chain=10);f.hairmesh=join(b_,rigplus(W))
-    f.add([gem(.012+.006*(k%2),.04-.012*abs(k-2)+.02,.01,[cr,ic,cr,ic,cr][k]).move(*W.skull((k-2)*16,46,.035)).bone(H) for k in range(5)])
-    at=skin_atlas(f,'#fbe0d4','#4aa8ff','#dff6ff','diamond','#8aa0c8',lash='#1c2a44')
+        s=1 if z=='L' else -1;f.add(glove(f,z,dp,1.,1.5),bellsleeve(f,z,wh,g,1.04,.3,.08,lining=pk))
+        # crystal growths on the shoulders
+        for k in range(5):
+            L=.15-.022*abs(k-1.5);p0=f.b(z+'_UpperArm')+[s*(-.035+.022*k),.045-.007*k,-.012+.01*(k%2)]
+            f.add(hard(plate([(-.016,0),(.016,0),(.021,L*.55),(0,L),(-.021,L*.55)],.014,.5,[cr,pk,'#ffffff',lv,cr][k],.25)).rot('x',-.25).rot('z',-s*(.1+.3*k)).move(*p0).bone(f'J_Bip_{z}_Shoulder'))
+    # white hair fading to rose, falling in a long wave over a fan of crystals
+    c0,dk='#f2f0ff','#8f86c0';hd=f.b('C_Head');W=Wig(f,c0,dk,'#fff',tip='#ff9ad6');W.cap('#b8b0dc',low=-18,out=-.002)
+    b_=vroid_hair(f,'Sendagaya_Shibu',c0,dk,'#ffc4e6',xf=lambda P:P*[1.03,1.0,1.03])
+    backhair(W,.96,19,.1,.038,.045,5,3,100,-.13,-.1,16)
+    for s in(1,-1):
+        q=W.skull(s*74,12,.02);W.strand([W.skull(s*70,46,.008),q,q+[s*.03,-.14,.03],q+[s*.005,-.3,.075],q+[s*.045,-.46,.07],q+[s*.02,-.6,.08]],.03,.5,n=18).chain=9 if s>0 else 10
+        for k in range(3):f.add(gem(.008,.02,.007,[pk,cr,lv][k]).move(*(q+[s*.02,-.06-.045*k,.03])).bone(H))
+    f.hairmesh=join(b_,rigplus(W))
+    for k in range(9):
+        a_=(k-4)*.3;L=.2-.017*abs(k-4);p0=hd+[.085*sin(a_),.15+.075*cos(a_),-.055]
+        f.add(hard(plate([(-.013,0),(.013,0),(.02,L*.6),(0,L),(-.02,L*.6)],.012,.55,[cr,pk,lv][k%3],.25)).rot('x',-.3).rot('z',-a_).move(*p0).bone(H))
+    f.add(gem(.012,.024,.01,pk).move(*(W.skull(0,46,.022))).bone(H))
+    at=skin_atlas(f,'#fbe0d4','#8a6cff','#ffc4ec','diamond','#8aa0c8',lash='#1c2a44')
     st=join(tube([(0,-.5,0),(0,.7,0)],.01,8,10,dp,.75),*[gem(.03-.008*abs(k-1),.13-.03*abs(k-1),.025,[cr,ic,cr][k]).rot('z',(k-1)*.35).move((k-1)*.03,.8,0) for k in range(3)],torus(.045,.006,24,6,g).rot('x',pi/2).move(0,.72,0)).rot('y',pi/2).mat(align((0,0,1)))
     A=f.aw;ch=f.b('C_UpperChest')
     for s in(1,-1):
@@ -98,19 +114,45 @@ def ossian():
     props(f,i,sp,gy,bn,gl,extra={'AwakenSpin0':(hl,'Halo')});fixuv(f);finish(f,i,at,face_meshes(f,{'EYE_Sorrow':.15,'MTH_Fun':.1}))
 def astrea():
     i=19;f=Figure('f',dict(GIRL,bust=1.34));nv,gd,wh,gl='#1a2050','#ffd86a','#fffbe8','#fff1a0'
-    t=top(f,nv,sleeves=False,low=.1,cut=neckline(f,.76));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
-    f.add(bodice(f,nv,.76,ref=t),choker(f,gd,gl),corset(f,wh,gd,.1,.58,t,point=.06,lace=gd,off=.012),belt(f,.1,gd,wh,.03,stone=gl,ref=t,big=.8,off=.022),shorts(f,nv,.26))
-    f.add(coat(f,nv,lambda u:.36+.04*abs(sin(u*tau*4)),gd,lining=wh,open_=0,flare=.26,h=.1,folds=9,amp=.02,cols=10,rows=3,ref=t))
-    f.add(coat(f,wh,lambda u:.27+.03*abs(sin(u*tau*5)),gd,lining=nv,open_=0,flare=.3,h=.1,folds=9,amp=.018,cols=10,rows=3,ref=t,off=.024,first=12))
-    f.add(stockings(f,wh,.42,gd),boots(f,nv,1.3,gd,sole='#0c1030',heel=.05,c2=wh))
-    for z in 'LR':f.add(glove(f,z,wh,1.,1.15),f.wrap('arm'+z,1.13,1.17,off=.008,nu=28,nv=1,c=gd,a=.5,t=.004))
-    f.add(cape(f,nv,1.0,.95,'#2a3478',gd,i,cols=5,rows=5,em_size=.32,flare=.32))
-    c0,dk='#fff0c0','#c09a50';hd=f.b('C_Head');W=Wig(f,c0,dk,'#fff',tip='#ffe8a0');W.cap('#d8b878',low=-18,out=-.002)
-    b_=plainhair(f,'Sendagaya_Shino',c0,dk,'#fff6d0',sel=lambda P,q:P[:,1].min()>-.06 or P[:,2].min()>.0)
-    backhair(W,1.05,17,.08,.034,.02,5,3,96,-.06,.05,19);locks(W,1,3,.5,68,.02,chain=9);locks(W,-1,3,.5,68,.02,chain=10);f.hairmesh=join(b_,rigplus(W))
+    t=top(f,wh,sleeves=False,low=.1,cut=neckline(f,.76));f.add(t);f.cover(lambda P,q:(P[:,1]<f.y(.74))&(P[:,1]>f.y(0))&(np.abs(P[:,0])<.08))
     def starm(r,c,th=.006):return plate([(r*sin(a*pi/4)*(1 if a%2==0 else .4),r*cos(a*pi/4)*(1 if a%2==0 else .4)) for a in range(8)],th,.5,c,.25)
-    f.add(starm(.04,gd).move(*W.skull(-30,40,.04)).bone(H),starm(.025,gl).move(*W.skull(-50,30,.04)).bone(H))
-    at=skin_atlas(f,'#fbe2d2','#f0b830','#fff6c0','diamond','#a08850',lash='#2a2010')
+    f.add(bodice(f,wh,.76,ref=t),choker(f,nv,gd),corset(f,nv,gd,.1,.6,t,point=.08,lace=gd,off=.012),belt(f,.1,gd,wh,.03,stone=gl,ref=t,big=.8,off=.022))
+    f.add(shorts(f,nv,.26),f.wrap('torso',-.02,.24,0,360,off=.007,nu=48,nv=4,c=nv,a=1.,t=.003))
+    # cropped navy stage jacket, open over the bodice, with gold braid and star epaulettes
+    f.add(f.wrap('torso',.6,.955,42,318,off=.02,nu=60,nv=10,c=nv,a=1.,t=.005,ref=t),f.wrap('torso',.595,.625,42,318,off=.024,nu=60,nv=1,c=gd,a=.5,t=.004,ref=t))
+    for s in(1,-1):
+        f.add(piping(f,[(.6,s*42),(.72,s*42),(.84,s*42),(.95,s*42)],.0055,gd,.5,t,.024));z='L' if s>0 else 'R'
+        for k in range(2):f.add(f.attach(ball(.011,10,gd),'torso',.68+.1*k,s*50,.026,ref=t))
+        f.add(epaulette(f,z,nv,gd,gd,1.15),f.wrap('arm'+z,.0,.52,off=.014,nu=32,nv=6,c=nv,a=1.,t=.004),f.wrap('arm'+z,.47,.54,off=.018,nu=32,nv=1,c=gd,a=.5,t=.004))
+        f.add(glove(f,z,wh,1.,1.15),f.wrap('arm'+z,1.1,1.2,off=.01,nu=28,nv=1,c=nv,a=1.,t=.004),f.wrap('arm'+z,1.13,1.17,off=.013,nu=28,nv=1,c=gd,a=.5,t=.004))
+    f.add(starm(.034,gd,.008).move(*(f.b('C_UpperChest')+[.115,.015,.135])).bone(U))
+    # pleated star skirt with a white underskirt peeking out below, and a big bow with streaming tails
+    f.add(coat(f,nv,lambda u:.27+.035*abs(((u*8)%1)*2-1),gd,lining='#2a3478',open_=0,flare=.42,h=.16,folds=16,amp=.014,cols=10,rows=3,ref=t,off=.05,first=12))
+    f.add(coat(f,wh,lambda u:.31+.035*abs(sin(u*tau*6)),gd,lining=wh,open_=0,flare=.36,h=.14,folds=12,amp=.014,cols=10,rows=3,ref=t,off=.034))
+    for k in range(8):
+        a_=k*45+22;f.add(f.attach(starm(.022,gd,.005),'torso',-.02,a_,.075,ref=t))
+    for s in(1,-1):
+        o=[(s*.01,-.02),(s*.1,-.085),(s*.17,-.07),(s*.18,.02),(s*.165,.09),(s*.09,.085),(s*.01,.025)]
+        f.add(plate(o,.03,.6,gd,.5).rot('y',s*.25).move(0,f.y(.14),f.cz(.14)-.185).bone(HP),plate([(x*.92+s*.006,y*.86) for x,y in o],.03,.6,'#2a3478',1.).rot('y',s*.25).move(0,f.y(.14),f.cz(.14)-.191).bone(HP))
+        for q,(L,dx) in enumerate(((.8,.22),(.6,.42))):f.add(ribbon(f,'rb',4+(0 if s>0 else 1)+2*q,[s*.02,f.y(.12),f.cz(.14)-.17],(s*dx,-.9,-.35),L,.05,'#2a3478' if q==0 else wh,HP,gd,rows=6,wave=.05))
+    f.add(starm(.05,gd,.012).move(0,f.y(.14),f.cz(.14)-.225).bone(HP))
+    f.add(stockings(f,nv,.46,gd),boots(f,nv,1.3,gd,sole='#0c1030',heel=.055,c2=wh))
+    # golden hair in one big side ponytail that fades into a starry night blue
+    c0,dk='#ffd76a','#b0742a';hd=f.b('C_Head');W=Wig(f,c0,dk,'#fff',tip='#3a4ac0');W.cap('#d09a40',low=-18,out=-.002)
+    f.o['F00_000_Hair_00_HAIR_02']=None;f.o={k:v for k,v in f.o.items() if v is not None}
+    def keep(P,q):a=np.abs(P[:,0]);return not(P[:,1].max()>.235 and a.max()>.1 and P[:,1].min()>.09) and not(a.min()>.05 and a.max()>.135)
+    b_=vroid_hair(f,'HairSample_Female',c0,dk,'#ffe9a0',xf=lambda P:P*[1.03,1.0,1.03],sel=keep)
+    kn=W.skull(128,46,.035)
+    for r_ in range(3):
+        for k in range(15):a=62+236*k/14;p0=W.skull(a,-12+22*r_,.004);W.strand([p0,W.skull(a+(128-a)*.35,10+18*r_,.02),W.skull(128+(a-128)*.3,34+6*r_,.028),kn],.036,.4,n=11,dark=k%4==0,tipc=c0)
+    rng=np.random.default_rng(19)
+    for k in range(15):
+        a=k*2.4;r=.02+.055*(k/15)**.5;o=np.array([r*cos(a),0,r*sin(a)]);l=.62+.14*rng.random();sw=np.array([.035*sin(k*1.7),0,.035*cos(k*1.7)])
+        W.strand([kn,kn+o*.7+[.045,.045,-.03],kn+o*1.3+[.1,-.08,-.05],kn+o*1.25+sw+[.105,-l*.45,-.05],kn+o*.9-sw+[.09,-l*.75,-.02],kn+o*.4+sw*.6+[.12,-l,-.01]],.042,.5,n=18,dark=k%5==0).chain=9
+    f.hairmesh=join(b_,rigplus(W))
+    f.add(torus(.036,.011,20,6,nv,.75).rot('x',.9).rot('z',-.5).move(*(kn+[.012,.012,-.006])).bone(H),starm(.05,gd,.01).rot('y',.7).move(*(kn+[.045,.03,.03])).bone(H))
+    f.add(starm(.026,gl).move(*W.skull(-34,44,.026)).bone(H),starm(.017,gd).move(*W.skull(-50,36,.026)).bone(H),drop(f,gd,gl,.018,.04))
+    at=skin_atlas(f,'#fbe2d2','#3f6cff','#ffe58a','diamond','#a08850',lash='#2a2010')
     wd=join(tube([(0,-.12,0),(0,.32,0)],.009,8,6,wh,.5),starm(.07,gd,.01).move(0,.42,0),starm(.04,gl,.012).move(0,.42,.006),torus(.03,.005,16,6,gd).rot('x',pi/2).move(0,.3,0)).rot('y',pi/2).mat(align((0,0,1)))
     A=f.aw;ch=f.b('C_UpperChest')
     for k in range(14):a=k*tau/14;A.append(starm(.03+.015*(k%3),[gd,gl,wh][k%3]).move(*(ch+[.6*sin(a),.25+.25*cos(a*2),-.25+.15*cos(a)])).bone(U))
